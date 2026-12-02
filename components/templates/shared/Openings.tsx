@@ -64,13 +64,18 @@ function Doors(props: OpeningProps) {
 
   return (
     <div className="inv-cover inv-doors" data-open={props.open || undefined}>
-      <div className="inv-door inv-door-l" style={leaf} aria-hidden="true">
-        <span className="inv-door-scrim" />
-        {!photo && <span className="inv-door-panel" />}
-      </div>
-      <div className="inv-door inv-door-r" style={leaf} aria-hidden="true">
-        <span className="inv-door-scrim" />
-        {!photo && <span className="inv-door-panel" />}
+      {/* The leaves swing in 3D. They live in a layer of their own so a phone's
+          compositor cannot sort them in depth against the flat seal and paint
+          part of a door over it. */}
+      <div className="inv-door-set" aria-hidden="true">
+        <div className="inv-door inv-door-l" style={leaf}>
+          <span className="inv-door-scrim" />
+          {!photo && <span className="inv-door-panel" />}
+        </div>
+        <div className="inv-door inv-door-r" style={leaf}>
+          <span className="inv-door-scrim" />
+          {!photo && <span className="inv-door-panel" />}
+        </div>
       </div>
       <Seal {...props} />
     </div>

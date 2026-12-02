@@ -940,7 +940,10 @@ section[id],header[id]{scroll-margin-top:112px}
 @keyframes inv-cta{0%,100%{opacity:.55}50%{opacity:1}}
 
 /* ---------- 1. temple doors ---------- */
-.inv-doors{perspective:1500px;perspective-origin:50% 44%}
+.inv-door-set{position:absolute;inset:0;z-index:1;isolation:isolate;perspective:1500px;perspective-origin:50% 44%}
+.inv-doors .inv-seal{z-index:3;transform:translateZ(0)}
+.inv-doors .inv-seal:active{transform:scale(.97)}
+.inv-doors .inv-seal[data-open]{transform:scale(1.18)}
 .inv-door{
   position:absolute;top:0;bottom:0;width:50%;
   background-color:var(--door-b,var(--ds-brand-deep));
