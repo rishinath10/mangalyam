@@ -188,3 +188,14 @@ Beautiful digital invitations for Malaysian Indian celebrations. Pick a design, 
 🎉 Free until 31 December — make yours today at mangalyam.my
 
 #Mangalyam #Vanakkam #DigitalInvitation #MalaysianIndian #IndianWeddingMalaysia #WeddingInvitation #CelebrationsThatLastALifetime
+
+## TikTok — 20s intro video
+Vanakkam! 🙏 Your wedding invitation… but make it digital ✨
+
+Scroll it like your guests will: names, date, venue, programme, and one tap to RSVP. Share on WhatsApp and track every reply in one place 📲
+
+Kanchipuram silk & Thanjavur gold designs for weddings, engagements, 60th birthdays and more 💛
+
+🎉 FREE until 31 December · mangalyam.my (link in bio)
+
+#Mangalyam #DigitalInvitation #WeddingInvitation #MalaysianIndian #IndianWeddingMalaysia #TamilWedding #KLWedding #Kanchipuram #RSVP #fyp #fypmalaysia
