@@ -15,6 +15,13 @@ const card = (x, t, top, bot, w, kind, n1, n2, date, venue) => `<div class="a ph
 <div style="width:50px;height:1px;background:#c9a227;margin:12px 0"></div>
 <div style="font-size:13px;letter-spacing:.04em">${date}</div>
 <div style="font-size:12px;margin-top:5px;color:#ebd79b">${venue}</div></div></div>`;
+const cons = (pts, links) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff4cf" filter="url(#gl)"/>`).join("") + links.map(([a, b]) => `<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="#c9a227" stroke-opacity=".55" stroke-width="2"/>`).join("");
+const constellations = `<svg class="a" style="left:0;top:0;z-index:0" width="3240" height="1350"><defs><filter id="gl" x="-3" y="-3" width="7" height="7"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+${cons([[905, 300, 5], [985, 230, 4], [1060, 270, 6], [1130, 190, 4], [1205, 250, 5], [1150, 345, 4]], [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 4]])}
+${cons([[880, 1010, 4], [960, 1080, 6], [1050, 1040, 4], [1110, 1120, 5], [1180, 1075, 4]], [[0, 1], [1, 2], [2, 3], [3, 4]])}
+${cons([[2150, 470, 4], [2220, 560, 6], [2175, 660, 4], [2260, 760, 5], [2210, 870, 4], [2290, 960, 6], [2360, 880, 4]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]])}
+${cons([[2050, 160, 4], [2125, 230, 5], [2205, 180, 4], [2275, 110, 6]], [[0, 1], [1, 2], [2, 3]])}
+</svg>`;
 const html = `<style>
 @font-face{font-family:C;src:${font("cormorant-garamond-latin-500-normal.woff2")};font-weight:500}
 @font-face{font-family:C;src:${font("cormorant-garamond-latin-500-italic.woff2")};font-weight:500;font-style:italic}
@@ -29,7 +36,7 @@ i{position:absolute;border-radius:50%;background:#ebd79b;box-shadow:0 0 12px 3px
 .ph{border-radius:56px;border:9px solid #2b1a12;box-shadow:0 0 0 3px #c9a227,0 40px 80px rgba(0,0,0,.6);overflow:hidden}
 .pill{display:inline-block;padding:26px 56px;border-radius:99px;background:linear-gradient(180deg,#e0bd4a,#b98f1c);color:#2a0711;font-size:46px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
 .foot{display:inline-block;padding:16px 46px;border-radius:99px;border:2px solid #c9a227;background:rgba(25,4,9,.6);color:#ebd79b;font-size:32px;letter-spacing:.08em}
-</style><body>${stars}<div class="line"></div>
+</style><body>${stars}${constellations}<div class="line"></div>
 <!-- tile 1 -->
 <div class="a k" style="left:0;width:1080px;top:150px;text-align:center">Vanakkam!</div>
 <div class="a d" style="left:0;width:1080px;top:215px;text-align:center;font-size:84px;line-height:1.05">Your celebration,<br><span class="it">beautifully invited</span></div>
