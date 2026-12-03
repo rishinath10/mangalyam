@@ -28,6 +28,7 @@ i{position:absolute;border-radius:50%;background:#ebd79b;box-shadow:0 0 12px 3px
 .m{filter:drop-shadow(0 30px 34px rgba(0,0,0,.5))}
 .ph{border-radius:56px;border:9px solid #2b1a12;box-shadow:0 0 0 3px #c9a227,0 40px 80px rgba(0,0,0,.6);overflow:hidden}
 .pill{display:inline-block;padding:26px 56px;border-radius:99px;background:linear-gradient(180deg,#e0bd4a,#b98f1c);color:#2a0711;font-size:46px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.foot{display:inline-block;padding:16px 46px;border-radius:99px;border:2px solid #c9a227;background:rgba(25,4,9,.6);color:#ebd79b;font-size:32px;letter-spacing:.08em}
 </style><body>${stars}<div class="line"></div>
 <!-- tile 1 -->
 <div class="a k" style="left:0;width:1080px;top:150px;text-align:center">Vanakkam!</div>
@@ -45,6 +46,9 @@ ${card(1794,"kanchi-mayil",18,22,56,"60th Birthday","Rajendran","Turns 60","Sund
 <div class="a" style="left:2160px;width:1080px;top:395px;text-align:center"><span class="pill">Free until 31 December</span></div>
 <div class="a d it" style="left:2160px;width:1080px;top:525px;text-align:center;font-size:76px">mangalyam.my</div>
 <img class="a m" src="${d("public/mascot/wave.webp")}" style="left:2700px;top:660px;height:510px;transform:translateX(-50%)">
+<div class="a" style="left:0px;width:1080px;top:1222px;text-align:center"><span class="foot">www.mangalyam.my</span></div>
+<div class="a" style="left:1080px;width:1080px;top:1222px;text-align:center"><span class="foot">www.mangalyam.my</span></div>
+<div class="a" style="left:2160px;width:1080px;top:1222px;text-align:center"><span class="foot">www.mangalyam.my</span></div>
 </body>`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 3240, height: 1350 } });
