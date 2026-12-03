@@ -5,6 +5,16 @@ const d = (p, t = "webp") => `data:image/${t};base64,` + fs.readFileSync(R + p).
 const font = (f) => `url(data:font/woff2;base64,${fs.readFileSync(R + "app/fonts/" + f).toString("base64")})`;
 let s = 11; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
 let stars = ""; for (let i = 0; i < 90; i++) { const z = 3 + rnd() * 6; stars += `<i style="left:${rnd() * 3240}px;top:${rnd() * 1350}px;width:${z}px;height:${z}px;opacity:${0.25 + rnd() * 0.6}"></i>`; }
+const card = (x, t, top, bot, w, kind, n1, n2, date, venue) => `<div class="a ph" style="left:${x}px;top:400px;width:300px;height:530px">
+<img src="${d("public/templates/" + t + "/scene.webp")}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div style="position:absolute;left:${(100 - w) / 2}%;width:${w}%;top:${top}%;bottom:${bot}%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#faf5ea;text-shadow:0 2px 8px rgba(0,0,0,.6)">
+<div style="font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#ebd79b">${kind}</div>
+<div class="d" style="font-size:42px;line-height:1;margin-top:12px">${n1}</div>
+<div class="d it" style="font-size:20px;margin:2px 0">${n2.startsWith("Turns") ? "" : "&amp;"}</div>
+<div class="d" style="font-size:${n2.startsWith("Turns") ? 24 : 42}px;line-height:1;${n2.startsWith("Turns") ? "color:#ebd79b;font-style:italic" : ""}">${n2}</div>
+<div style="width:50px;height:1px;background:#c9a227;margin:12px 0"></div>
+<div style="font-size:13px;letter-spacing:.04em">${date}</div>
+<div style="font-size:12px;margin-top:5px;color:#ebd79b">${venue}</div></div></div>`;
 const html = `<style>
 @font-face{font-family:C;src:${font("cormorant-garamond-latin-500-normal.woff2")};font-weight:500}
 @font-face{font-family:C;src:${font("cormorant-garamond-latin-500-italic.woff2")};font-weight:500;font-style:italic}
@@ -26,10 +36,10 @@ i{position:absolute;border-radius:50%;background:#ebd79b;box-shadow:0 0 12px 3px
 <!-- tile 2 -->
 <div class="a d" style="left:1080px;width:1080px;top:120px;text-align:center;font-size:150px;letter-spacing:.03em">Mangalyam</div>
 <div class="a k" style="left:1080px;width:1080px;top:300px;text-align:center;font-size:26px;letter-spacing:.24em">Celebrations that last a lifetime</div>
-<div class="a ph" style="left:1385px;top:390px;width:300px;height:620px;transform:rotate(-7deg)"><img src="${d("public/templates/kanchi-rani/scene.webp")}" style="width:100%;height:100%;object-fit:cover"></div>
-<div class="a ph" style="left:1555px;top:370px;width:320px;height:660px;z-index:2"><img src="${d("public/templates/thanjavur/scene.webp")}" style="width:100%;height:100%;object-fit:cover"></div>
-<div class="a ph" style="left:1745px;top:400px;width:300px;height:620px;transform:rotate(7deg);z-index:1"><img src="${d("public/templates/kanchi-mayil/scene.webp")}" style="width:100%;height:100%;object-fit:cover"></div>
-<div class="a k" style="left:1080px;width:1080px;top:1080px;text-align:center;font-size:28px">Weddings · Poojas · Birthdays · More</div>
+${card(1146,"kanchi-rani",18,22,56,"Wedding","Kavitha","Arun","Sunday · 14 June 2026","Sri Murugan Hall, Klang")}
+${card(1470,"thanjavur",30,18,50,"Engagement","Priya","Karthik","Saturday · 9 May 2026","Grand Ballroom, Ipoh")}
+${card(1794,"kanchi-mayil",18,22,56,"60th Birthday","Rajendran","Turns 60","Sunday · 2 August 2026","Seri Pacific Hotel, KL")}
+<div class="a k" style="left:1080px;width:1080px;top:990px;text-align:center;font-size:28px">Weddings · Poojas · Birthdays · More</div>
 <!-- tile 3 -->
 <div class="a d" style="left:2160px;width:1080px;top:150px;text-align:center;font-size:82px;line-height:1.08">Share on WhatsApp.<br><span class="it">Track every RSVP.</span></div>
 <div class="a" style="left:2160px;width:1080px;top:395px;text-align:center"><span class="pill">Free until 31 December</span></div>

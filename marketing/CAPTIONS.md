@@ -158,3 +158,33 @@ Our opening gift. 🎁
 Make and publish your invitation before 31 December 2026 and it is yours to keep. No card details asked.
 
 Vaanga: mangalyam.my
+
+## Launch row (first 3 posts — post 3, then 2, then 1)
+
+### Post 3 (post first) — Share & track
+Share on WhatsApp. Track every RSVP. 📲✨
+
+No more chasing replies one by one. Send your invitation as a link, and see who's coming, how many, and their meal choice, all in one place. Every evening at 9 pm, a little summary lands in your inbox.
+
+🎉 Free until 31 December.
+👉 Start yours at mangalyam.my (link in bio)
+
+#Mangalyam #DigitalInvitation #MalaysianIndian #RSVP #WhatsAppInvite #IndianWeddingMalaysia #KLWedding
+
+### Post 2 (post second) — The designs
+Kanchipuram silk. Thanjavur gold. Made for your day. 💛
+
+Choose from painted designs inspired by the textures we grew up with — rani pink, peacock blue, temple-gold arches — then add your names, date and venue. Weddings, engagements, poojas, birthdays, 60th celebrations and more.
+
+✨ Free until 31 December · mangalyam.my
+
+#Mangalyam #Kanchipuram #Thanjavur #IndianWedding #DigitalInvitation #MalaysianIndianWedding #ShashtiapthaPoorthi
+
+### Post 1 (post last) — Vanakkam
+Vanakkam! 🙏 Meet Mangalyam — and Little Aiyer, your celebration guide.
+
+Beautiful digital invitations for Malaysian Indian celebrations. Pick a design, add your details, share on WhatsApp, and watch the RSVPs come in. Simple, elegant, and made with love in Malaysia. 🇲🇾
+
+🎉 Free until 31 December — make yours today at mangalyam.my
+
+#Mangalyam #Vanakkam #DigitalInvitation #MalaysianIndian #IndianWeddingMalaysia #WeddingInvitation #CelebrationsThatLastALifetime
