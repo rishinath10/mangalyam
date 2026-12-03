@@ -178,7 +178,7 @@ Choose from painted designs inspired by the textures we grew up with — rani pi
 
 ✨ Free until 31 December · mangalyam.my
 
-#Mangalyam #Kanchipuram #Thanjavur #IndianWedding #DigitalInvitation #MalaysianIndianWedding #ShashtiapthaPoorthi
+#Mangalyam #Kanchipuram #Thanjavur #IndianWedding #DigitalInvitation #MalaysianIndianWedding #60thBirthday
 
 ### Post 1 (post last) — Vanakkam
 Vanakkam! 🙏 Meet Mangalyam — and Little Aiyer, your celebration guide.
