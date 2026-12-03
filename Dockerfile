@@ -61,6 +61,8 @@ COPY --from=builder /app/next.config.ts ./next.config.ts
 # Migrations and the schema ship with the image so the container can migrate
 # itself on boot rather than depending on someone remembering to run it.
 COPY --from=builder /app/prisma ./prisma
+# Owner maintenance scripts, run by hand from Coolify (dry run by default).
+COPY --from=builder /app/scripts/reset-data.cjs ./scripts/reset-data.cjs
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh && chown -R nextjs:nodejs /app
 
