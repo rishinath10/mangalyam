@@ -32,7 +32,7 @@ i{position:absolute;border-radius:50%;background:#ebd79b;box-shadow:0 0 12px 3px
 <!-- tile 1 -->
 <div class="a k" style="left:0;width:1080px;top:150px;text-align:center">Vanakkam!</div>
 <div class="a d" style="left:0;width:1080px;top:215px;text-align:center;font-size:84px;line-height:1.05">Your celebration,<br><span class="it">beautifully invited</span></div>
-<img class="a m" src="${d("public/mascot/namaste.webp")}" style="left:300px;top:470px;height:700px">
+<img class="a m" src="${d("public/mascot/namaste.webp")}" style="left:540px;top:470px;height:700px;transform:translateX(-50%)">
 <!-- tile 2 -->
 <div class="a d" style="left:1080px;width:1080px;top:120px;text-align:center;font-size:150px;letter-spacing:.03em">Mangalyam</div>
 <div class="a k" style="left:1080px;width:1080px;top:300px;text-align:center;font-size:26px;letter-spacing:.24em">Celebrations that last a lifetime</div>
@@ -44,7 +44,7 @@ ${card(1794,"kanchi-mayil",18,22,56,"60th Birthday","Rajendran","Turns 60","Sund
 <div class="a d" style="left:2160px;width:1080px;top:150px;text-align:center;font-size:82px;line-height:1.08">Share on WhatsApp.<br><span class="it">Track every RSVP.</span></div>
 <div class="a" style="left:2160px;width:1080px;top:395px;text-align:center"><span class="pill">Free until 31 December</span></div>
 <div class="a d it" style="left:2160px;width:1080px;top:525px;text-align:center;font-size:76px">mangalyam.my</div>
-<img class="a m" src="${d("public/mascot/wave.webp")}" style="left:2470px;top:660px;height:510px">
+<img class="a m" src="${d("public/mascot/wave.webp")}" style="left:2700px;top:660px;height:510px;transform:translateX(-50%)">
 </body>`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 3240, height: 1350 } });
