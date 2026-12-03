@@ -108,7 +108,7 @@ export default async function AdminCustomer({
                     <tr>
                       <th>Date</th>
                       <th>Status</th>
-                      <th>Gateway ref</th>
+                      <th className="hide-sm">Gateway ref</th>
                       <th className="r">Amount</th>
                       <th className="r"><span className="sr-only">Actions</span></th>
                     </tr>
@@ -118,7 +118,7 @@ export default async function AdminCustomer({
                       <tr key={p.id}>
                         <td className="num">{shortDate(p.createdAt)}</td>
                         <td><span className={`pill pill-${p.status}`}>{p.status}</span></td>
-                        <td className="dim mono">{p.paymentGatewayRef || "—"}</td>
+                        <td className="dim mono hide-sm">{p.paymentGatewayRef || "—"}</td>
                         <td className="r num">{ringgit(p.amountSen)}</td>
                         <td className="r">
                           {p.status === "paid" && (
@@ -147,9 +147,9 @@ export default async function AdminCustomer({
                     <tr>
                       <th>Link</th>
                       <th>Status</th>
-                      <th>Design</th>
-                      <th>Frame</th>
-                      <th className="r">Views</th>
+                      <th className="hide-sm">Design</th>
+                      <th className="hide-sm">Frame</th>
+                      <th className="r hide-sm">Views</th>
                       <th className="r">RSVPs</th>
                       <th className="r"><span className="sr-only">Manage</span></th>
                     </tr>
@@ -157,7 +157,7 @@ export default async function AdminCustomer({
                   <tbody>
                     {event.invitations.map((inv) => (
                       <tr key={inv.id}>
-                        <td className="mono">
+                        <td className="mono" style={{ wordBreak: "break-all" }}>
                           {inv.status === "published" ? (
                             <a href={`/i/${inv.slug}`} target="_blank" rel="noreferrer">
                               /i/{inv.slug}
@@ -170,14 +170,14 @@ export default async function AdminCustomer({
                           )}
                         </td>
                         <td><span className={`pill pill-${inv.status}`}>{inv.status}</span></td>
-                        <td className="dim">
+                        <td className="dim hide-sm">
                           {inv.templateId}
                           {inv.ceremonyType ? ` · ${humanise(inv.ceremonyType)}` : ""}
                         </td>
-                        <td>
+                        <td className="hide-sm">
                           <InvitationFrame invitationId={inv.id} frameUrl={inv.frameUrl} />
                         </td>
-                        <td className="r num">{inv.viewCount}</td>
+                        <td className="r num hide-sm">{inv.viewCount}</td>
                         <td className="r num">{inv._count.rsvps}</td>
                         <td className="r"><Link className="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/invitations/${inv.id}`}>Manage</Link></td>
                       </tr>

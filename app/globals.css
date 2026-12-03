@@ -2577,7 +2577,7 @@ span.num,.cer-tile b .num,.occ b .num,.pillars .n .num{display:inline;margin:0;f
 .adm-shell .stat.hi{border-color:#E7CFD4;background:linear-gradient(180deg,#fff,#FCF5F6)}
 .adm-shell .stat.hi .stat-v{color:var(--adm-wine)}
 
-.adm-shell .tbl-wrap{background:var(--adm-card);border:1px solid var(--adm-line);border-radius:14px}
+.adm-shell .tbl-wrap{position:relative;background:var(--adm-card);border:1px solid var(--adm-line);border-radius:14px}
 .adm-shell .panel .tbl-wrap{border:0;border-radius:0}
 .adm-shell .tbl{font-size:.92rem}
 .adm-shell .tbl th{background:#FBF7EF;color:var(--adm-ink-3);font-weight:500;padding:.75rem .9rem;border-bottom:1px solid var(--adm-line)}
