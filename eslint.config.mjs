@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Marketing image and video scripts: plain Node, not part of the app.
+      "marketing/**",
     ],
   },
 ];

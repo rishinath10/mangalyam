@@ -49,3 +49,13 @@ export const slugSchema = z.object({
     .max(60)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and single hyphens only"),
 });
+
+/** A refund needs a reason, so the record says why the money went back. */
+export const refundSchema = z.object({
+  reason: z.string().trim().min(3).max(500),
+});
+
+/** Deleting a customer is confirmed by typing their email back. */
+export const deleteCustomerSchema = z.object({
+  confirmEmail: z.string().trim().max(200),
+});

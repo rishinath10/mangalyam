@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { COMPANY } from "@/lib/company";
+import { AdminNav } from "@/components/admin/AdminNav";
 
 export const metadata = {
   title: `Admin · ${COMPANY.brand}`,
@@ -28,30 +29,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="tone-dark dash-shell">
-      <header className="dash-bar">
-        <div className="dash-bar-in">
-          <Link href="/admin" className="nav-brand">
-            <span className="wm">{COMPANY.wordmark}</span>
-            <span className="tg">Owner</span>
-          </Link>
-          <nav className="admin-nav">
-            <Link href="/admin">Overview</Link>
-            <Link href="/admin/customers">Customers</Link>
-            <Link href="/admin/designs">Designs</Link>
-            <Link href="/admin/quotes">Quotes</Link>
-          </nav>
-          {/* Out of the nav: this leaves the admin area rather than moving
-              around inside it, so it is a button and not a fourth tab. */}
-          <Link href="/dashboard" className="btn btn-line btn-sm admin-leave">
-            My dashboard
-          </Link>
-          <span className="dim dash-email">{email}</span>
+    <div className="tone-cream adm-shell">
+      <aside className="adm-side">
+        <Link href="/admin" className="adm-brand">
+          <span className="wm">{COMPANY.wordmark}</span>
+          <span className="adm-tag">Admin</span>
+        </Link>
+        <AdminNav />
+        <div className="adm-side-foot">
+          <Link href="/dashboard" className="adm-btn adm-btn-ghost adm-btn-sm">My dashboard</Link>
+          <span className="adm-email" title={email}>{email}</span>
           <SignOutButton />
         </div>
-      </header>
-
-      <div className="dash-body">{children}</div>
+      </aside>
+      <main className="adm-main">{children}</main>
     </div>
   );
 }

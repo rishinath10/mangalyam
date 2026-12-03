@@ -4,6 +4,7 @@ import { paymentGateway } from "@/lib/payments";
 import { sendInBackground } from "@/lib/email/send";
 import { paymentReceipt } from "@/lib/email/notify";
 import { STANDARD_ENTITLEMENT } from "@/lib/pricing";
+import { settleRefund } from "@/lib/payments/refund";
 
 // The signature is computed over the exact bytes Stripe sent, so this route
 // must read the raw body and must not run on the edge.
@@ -22,6 +23,17 @@ export async function POST(req: Request) {
     // request, and it must never touch the database.
     console.error("Rejected payment webhook:", err);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  // A refund made in Stripe's dashboard: the charge names the payment, not
+  // our purchase, so it is found by Stripe's payment id.
+  if (event.kind === "refunded") {
+    if (event.paymentId) {
+      const refunded = await db.purchase.findUnique({ where: { paymentIntentId: event.paymentId }, select: { id: true } });
+      if (refunded) await settleRefund(refunded.id, { by: "stripe", reason: "Refunded in Stripe" });
+      else console.error("Refund webhook for unknown payment:", event.paymentId);
+    }
+    return NextResponse.json({ received: true });
   }
 
   if (event.kind === "ignored" || !event.purchaseId) {
@@ -48,7 +60,9 @@ export async function POST(req: Request) {
   }
 
   // Webhooks are delivered at least once, so settling has to be idempotent.
-  if (purchase.status === "paid") {
+  // A refunded purchase must not be turned back into a paid one by a late
+  // redelivery of the original payment event.
+  if (purchase.status === "paid" || purchase.status === "refunded") {
     return NextResponse.json({ received: true });
   }
 
@@ -72,10 +86,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true, settled: false });
   }
 
+  // How it was paid, for the payments list. Looked up before the write so a
+  // slow Stripe answer cannot hold a transaction open; never fails the payment.
+  const details = event.reference
+    ? await paymentGateway().paymentDetails(event.reference)
+    : { paymentId: null, method: null };
+
   await db.$transaction([
     db.purchase.update({
       where: { id: purchase.id },
-      data: { status: "paid", paymentGatewayRef: event.reference ?? purchase.paymentGatewayRef },
+      data: {
+        status: "paid",
+        paidAt: new Date(),
+        paymentGatewayRef: event.reference ?? purchase.paymentGatewayRef,
+        paymentIntentId: event.paymentId ?? details.paymentId ?? undefined,
+        paymentMethod: details.method,
+      },
     }),
     // upsert, because a customer who somehow pays twice should end up with the
     // entitlement they bought rather than a unique-constraint crash

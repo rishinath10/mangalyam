@@ -7,6 +7,7 @@ import { emailConfigured, sendMail, siteUrl, type Mail } from "@/lib/email/send"
 import {
   invitationLiveEmail,
   paymentReceiptEmail,
+  refundEmail,
   rsvpDigestEmail,
   welcomeEmail,
   type DigestInvitation,
@@ -61,6 +62,22 @@ export async function paymentReceipt(purchaseId: string): Promise<Mail | null> {
     amount,
     date,
     reference: p.paymentGatewayRef,
+    receiptNo: `MG-${p.id.slice(0, 8).toUpperCase()}`,
+    dashboardUrl: siteUrl(`/dashboard/events/${p.event.id}`),
+  });
+}
+
+export async function refundNotice(purchaseId: string): Promise<Mail | null> {
+  const p = await db.purchase.findUnique({
+    where: { id: purchaseId },
+    select: { id: true, amountSen: true, event: { select: { id: true, hostNames: true, user: { select: { email: true, name: true } } } } },
+  });
+  if (!p) return null;
+  const amount = new Intl.NumberFormat("en-MY", { style: "currency", currency: CURRENCY.toUpperCase() }).format(p.amountSen / 100);
+  return refundEmail(p.event.user.email, {
+    name: p.event.user.name,
+    hostNames: p.event.hostNames,
+    amount,
     receiptNo: `MG-${p.id.slice(0, 8).toUpperCase()}`,
     dashboardUrl: siteUrl(`/dashboard/events/${p.event.id}`),
   });

@@ -194,3 +194,27 @@ ${row("Receipt no.", opts.receiptNo)}${row("Date", opts.date)}${row("For", `Invi
     text: `Payment received. Thank you.\n\nReceipt no.: ${opts.receiptNo}\nDate: ${opts.date}\nFor: Invitation · ${opts.hostNames}\n${opts.reference ? `Payment ref.: ${opts.reference}\n` : ""}Total paid: ${opts.amount}\n\nIssued by ${COMPANY.legalName} (${COMPANY.registrationNumber}), ${COMPANY.country}.\nYour dashboard: ${opts.dashboardUrl}`,
   };
 }
+
+/* ----------------------------------------------------------------- refund */
+
+export function refundEmail(
+  to: string,
+  opts: { name: string | null; hostNames: string; amount: string; receiptNo: string; dashboardUrl: string },
+): Mail {
+  return {
+    to,
+    subject: `Your ${COMPANY.wordmark} refund is on its way`,
+    html: layout({
+      preheader: `We have refunded ${opts.amount}.`,
+      title: "Refund on its way",
+      body:
+        p(opts.name ? `Hello ${esc(opts.name)},` : "Hello,") +
+        p(`We have refunded <b>${esc(opts.amount)}</b> for the invitation for ${esc(opts.hostNames)} (receipt ${esc(opts.receiptNo)}).`) +
+        p("It goes back to the card or account you paid with. Banks usually take 5 to 10 working days to show it.") +
+        p("The invitation has been taken offline. Your draft is still in your dashboard if you ever want it again.") +
+        button(opts.dashboardUrl, "Go to your dashboard") +
+        small(`Questions? Just reply to this email. ${esc(COMPANY.legalName)} (${esc(COMPANY.registrationNumber)}), ${esc(COMPANY.country)}.`),
+    }),
+    text: `Hello${opts.name ? ` ${opts.name}` : ""},\n\nWe have refunded ${opts.amount} for the invitation for ${opts.hostNames} (receipt ${opts.receiptNo}). It goes back to the card or account you paid with; banks usually take 5 to 10 working days to show it.\n\nThe invitation has been taken offline. Your draft is still in your dashboard: ${opts.dashboardUrl}\n\n${COMPANY.legalName} (${COMPANY.registrationNumber}), ${COMPANY.country}.`,
+  };
+}

@@ -138,10 +138,20 @@ model Purchase {
   paymentGatewayRef String?        @map("payment_gateway_ref")
   status            PurchaseStatus @default(pending)
   createdAt         DateTime       @default(now()) @map("created_at")
+  /// Stripe's payment id, needed to refund. Read from the session when paid.
+  paymentIntentId   String?        @unique @map("payment_intent_id")
+  /// card, fpx, grabpay… — best effort, for the payments list only.
+  paymentMethod     String?        @map("payment_method")
+  paidAt            DateTime?      @map("paid_at")
+  refundedAt        DateTime?      @map("refunded_at")
+  refundReason      String?        @map("refund_reason")
+  /// Admin email, or "stripe" when the refund was made in Stripe's dashboard.
+  refundedBy        String?        @map("refunded_by")
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@index([eventId])
+  @@index([status, createdAt])
   @@map("purchases")
 }
 

@@ -4,6 +4,9 @@ import { customerDetail } from "@/lib/admin/queries";
 import { humanise, ringgit, shortDate } from "@/lib/admin/format";
 import { EventActions } from "@/components/admin/EventActions";
 import { InvitationFrame } from "@/components/admin/InvitationFrame";
+import { RefundButton } from "@/components/admin/RefundButton";
+import { DeleteCustomer } from "@/components/admin/DeleteCustomer";
+import { isAdminEmail } from "@/lib/auth/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +79,7 @@ export default async function AdminCustomer({
                       <th>Status</th>
                       <th>Gateway ref</th>
                       <th className="r">Amount</th>
+                      <th className="r"><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -85,6 +89,11 @@ export default async function AdminCustomer({
                         <td><span className={`pill pill-${p.status}`}>{p.status}</span></td>
                         <td className="dim mono">{p.paymentGatewayRef || "—"}</td>
                         <td className="r num">{ringgit(p.amountSen)}</td>
+                        <td className="r">
+                          {p.status === "paid" && (
+                            <RefundButton purchaseId={p.id} amount={ringgit(p.amountSen)} customer={user.name || user.email} />
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -145,6 +154,21 @@ export default async function AdminCustomer({
           </section>
         );
       })}
+      <section className="adm-danger-zone">
+        <h2>Delete customer</h2>
+        <p>Removes this account and everything in it, including live invitations and guest replies.</p>
+        <DeleteCustomer
+          userId={user.id}
+          email={user.email}
+          blocked={
+            isAdminEmail(user.email)
+              ? "This is an admin account, so it cannot be deleted here."
+              : user.events.some((e) => e.purchases.some((p) => p.status === "paid"))
+                ? "This customer has a paid payment. Refund it first, then you can delete them."
+                : null
+          }
+        />
+      </section>
     </div>
   );
 }

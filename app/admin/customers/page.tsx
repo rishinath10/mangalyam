@@ -29,8 +29,8 @@ export default async function AdminCustomers({
           placeholder="Search name or email"
           aria-label="Search customers"
         />
-        <button className="btn btn-line" type="submit">Search</button>
-        {q && <Link className="btn btn-line" href="/admin/customers">Clear</Link>}
+        <button className="adm-btn adm-btn-primary" type="submit">Search</button>
+        {q && <Link className="adm-btn adm-btn-ghost" href="/admin/customers">Clear</Link>}
       </form>
 
       {rows.length === 0 ? (
@@ -46,6 +46,7 @@ export default async function AdminCustomers({
                 <th>Email</th>
                 <th className="r">Events</th>
                 <th>Joined</th>
+                <th className="r"><span className="sr-only">Open</span></th>
               </tr>
             </thead>
             <tbody>
@@ -57,6 +58,9 @@ export default async function AdminCustomers({
                   <td className="dim">{u.email}</td>
                   <td className="r num">{u._count.events}</td>
                   <td className="num">{shortDate(u.createdAt)}</td>
+                  <td className="r">
+                    <Link className="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/customers/${u.id}`}>Open</Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

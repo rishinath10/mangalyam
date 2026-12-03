@@ -70,7 +70,7 @@ export default async function AdminOverview() {
       )}
 
       <div className="stat-row">
-        <div className="stat">
+        <div className="stat hi">
           <span className="stat-k">Revenue</span>
           <b className="stat-v num">{ringgit(stats.revenueSen)}</b>
           <span className="stat-n">{stats.paidCount} paid</span>
@@ -141,7 +141,10 @@ export default async function AdminOverview() {
       </section>
 
       <section className="panel" style={{ marginTop: "1.6rem" }}>
-        <h2>Recent purchases</h2>
+        <div className="panel-head" style={{ marginBottom: ".6rem" }}>
+          <h2>Recent payments</h2>
+          <Link href="/admin/payments" className="adm-btn adm-btn-ghost adm-btn-sm">All payments →</Link>
+        </div>
         {purchases.length === 0 ? (
           <p className="muted">No purchases yet.</p>
         ) : (
@@ -170,7 +173,7 @@ export default async function AdminOverview() {
                       <span className="dim"> · {humanise(p.event.eventType)}</span>
                     </td>
                     <td>
-                      <span className={`pill pill-${p.status}`}>{p.status}</span>
+                      <span className={`pill pill-${p.status}`}>{humanise(p.status)}</span>
                     </td>
                     <td className="r num">{ringgit(p.amountSen)}</td>
                   </tr>

@@ -2,8 +2,10 @@ import Stripe from "stripe";
 import type {
   CheckoutRequest,
   CheckoutSession,
+  PaymentDetails,
   PaymentEvent,
   PaymentGateway,
+  RefundResult,
 } from "@/lib/payments/types";
 import { COMPANY } from "@/lib/company";
 
@@ -84,6 +86,7 @@ export const stripeGateway: PaymentGateway = {
           purchaseId: session.metadata?.purchaseId,
           reference: session.id,
           amountSen: session.amount_total ?? undefined,
+          paymentId: idOf(session.payment_intent),
         };
       }
       case "checkout.session.async_payment_succeeded": {
@@ -93,7 +96,15 @@ export const stripeGateway: PaymentGateway = {
           purchaseId: session.metadata?.purchaseId,
           reference: session.id,
           amountSen: session.amount_total ?? undefined,
+          paymentId: idOf(session.payment_intent),
         };
+      }
+      // A refund made in Stripe's own dashboard. Only a full refund counts:
+      // a partial one leaves the purchase paid, and the admin decides.
+      case "charge.refunded": {
+        const charge = event.data.object;
+        if (!charge.refunded) return { kind: "ignored" };
+        return { kind: "refunded", paymentId: idOf(charge.payment_intent) };
       }
       case "checkout.session.async_payment_failed":
       case "checkout.session.expired": {
@@ -104,4 +115,34 @@ export const stripeGateway: PaymentGateway = {
         return { kind: "ignored" };
     }
   },
+
+  async paymentDetails(reference: string): Promise<PaymentDetails> {
+    try {
+      const session = await stripe().checkout.sessions.retrieve(reference, {
+        expand: ["payment_intent.latest_charge"],
+      });
+      const intent = session.payment_intent;
+      const charge = intent && typeof intent !== "string" ? intent.latest_charge : null;
+      const method = charge && typeof charge !== "string" ? charge.payment_method_details?.type ?? null : null;
+      return { paymentId: idOf(intent) ?? null, method };
+    } catch (err) {
+      // The key may not be allowed to read these. The payment still settles;
+      // the list just shows the method as unknown.
+      console.error("[payments] could not read payment details:", (err as Error).message);
+      return { paymentId: null, method: null };
+    }
+  },
+
+  async refund(paymentId, opts): Promise<RefundResult> {
+    const refund = await stripe().refunds.create(
+      { payment_intent: paymentId, reason: "requested_by_customer", metadata: opts.metadata },
+      { idempotencyKey: opts.idempotencyKey },
+    );
+    return { refundId: refund.id, status: refund.status ?? "pending" };
+  },
 };
+
+function idOf(v: string | { id: string } | null | undefined): string | undefined {
+  if (!v) return undefined;
+  return typeof v === "string" ? v : v.id;
+}

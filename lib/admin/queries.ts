@@ -171,3 +171,65 @@ export async function activity(days = 30) {
 
   return [...buckets.values()];
 }
+
+/* -------------------------------------------------------------- payments */
+
+export const PAYMENT_STATUSES = ["paid", "pending", "failed", "refunded"] as const;
+export type PaymentFilter = { status?: string; q?: string; from?: string; to?: string };
+
+function paymentWhere(f: PaymentFilter) {
+  const status = PAYMENT_STATUSES.find((s) => s === f.status);
+  const term = f.q?.trim();
+  const from = f.from && !Number.isNaN(Date.parse(f.from)) ? new Date(`${f.from}T00:00:00+08:00`) : undefined;
+  const to = f.to && !Number.isNaN(Date.parse(f.to)) ? new Date(`${f.to}T23:59:59.999+08:00`) : undefined;
+  return {
+    ...(status ? { status } : {}),
+    ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
+    ...(term
+      ? {
+          event: {
+            OR: [
+              { hostNames: { contains: term, mode: "insensitive" as const } },
+              { user: { email: { contains: term, mode: "insensitive" as const } } },
+              { user: { name: { contains: term, mode: "insensitive" as const } } },
+            ],
+          },
+        }
+      : {}),
+  };
+}
+
+/** Every payment matching the filter, newest first. */
+export async function payments(f: PaymentFilter, limit = 200) {
+  await requireAdmin();
+  return db.purchase.findMany({
+    where: paymentWhere(f),
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: {
+      event: { select: { id: true, hostNames: true, eventType: true, user: { select: { id: true, email: true, name: true } } } },
+    },
+  });
+}
+
+/** The money at the top of the payments page. Malaysia time for "this month". */
+export async function paymentTotals() {
+  await requireAdmin();
+  const now = new Date(Date.now() + 8 * 3_600_000);
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 8 * 3_600_000);
+  const [month, all, refunded, pending] = await Promise.all([
+    db.purchase.aggregate({ where: { status: "paid", OR: [{ paidAt: { gte: monthStart } }, { paidAt: null, createdAt: { gte: monthStart } }] }, _sum: { amountSen: true }, _count: true }),
+    db.purchase.aggregate({ where: { status: "paid" }, _sum: { amountSen: true }, _count: true }),
+    db.purchase.aggregate({ where: { status: "refunded" }, _sum: { amountSen: true }, _count: true }),
+    db.purchase.count({ where: { status: "pending" } }),
+  ]);
+  return {
+    monthSen: month._sum.amountSen ?? 0,
+    monthCount: month._count,
+    allSen: all._sum.amountSen ?? 0,
+    allCount: all._count,
+    refundedSen: refunded._sum.amountSen ?? 0,
+    refundedCount: refunded._count,
+    pending,
+  };
+}
