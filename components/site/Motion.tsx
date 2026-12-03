@@ -65,7 +65,7 @@ function countUp(el: HTMLElement) {
 /**
  * Page motion for the marketing pages: smooth scrolling on mouse and
  * trackpad, word-by-word headings, cards that arrive one after another, a
- * count-up on prices, and a slow drift on the hero. All of it is skipped for
+ * count-up on prices. All of it is skipped for
  * anyone who has asked their device for less motion.
  */
 export function Motion() {
@@ -145,15 +145,13 @@ export function Motion() {
     };
     document.addEventListener("click", onClick, true);
 
-    // 6. A slow drift on the hero cards and glow (parallax).
-    const fan = document.querySelector<HTMLElement>(".hero-fan");
+    // Smooth scrolling runs on the browser's animation frames.
     let raf = 0;
     const loop = (time: number) => {
       lenis?.raf(time);
-      if (fan && scrollY < innerHeight * 1.2) fan.style.setProperty("--py", `${Math.round(scrollY * 0.14)}px`);
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    if (lenis) raf = requestAnimationFrame(loop);
 
     return () => {
       cancelAnimationFrame(raf);

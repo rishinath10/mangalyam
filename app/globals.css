@@ -367,7 +367,7 @@ section[id],header[id]{scroll-margin-top:112px}
 
 /* the phone menu: opening a card */
 .nav-sheet{
-  position:fixed;inset:0;z-index:89;overflow:auto;
+  position:fixed;inset:0;z-index:89;overflow-x:clip;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   background:radial-gradient(ellipse 90% 60% at 50% 30%,#5b1224 0%,#2a0711 55%,#190409 100%);
   opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s;
 }
@@ -390,7 +390,7 @@ section[id],header[id]{scroll-margin-top:112px}
 .sheet-row a{flex:1;text-align:center;padding:.8rem 1rem;border-radius:99px;text-decoration:none;font-size:.92rem}
 .sheet-signin{color:#F2E7D3;border:1px solid rgba(235,215,155,.35)}
 .sheet-wa{color:#fff;background:#1FAF55}
-.nav-sheet .sheet-aiyer{position:absolute;right:-18px;top:250px;opacity:.95;pointer-events:none;transform:rotate(-10deg)}
+.nav-sheet .sheet-aiyer{position:absolute;right:0;top:250px;opacity:.95;pointer-events:none;transform:rotate(-10deg)}
 @media (min-width:901px){.nav-sheet{display:none}}
 
 .page-shell{padding-top:84px;position:relative;z-index:1;isolation:isolate}
@@ -2903,7 +2903,6 @@ html.lenis,html.lenis body{height:auto}
 .motion-on .hero-card[data-pos="1"]{--from:0%;--deal:.35s}
 .motion-on .hero-card[data-pos="2"]{--from:-58%;--deal:.7s}
 @keyframes hero-deal{from{opacity:0;translate:var(--from,0) 10%;scale:.9}to{opacity:1;translate:0 0;scale:1}}
-.motion-on .hero-fan{translate:0 var(--py,0px)}
 
 @media (prefers-reduced-motion: reduce){
   [data-split] .w > span{opacity:1 !important;transform:none !important;filter:none !important}
