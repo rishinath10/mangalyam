@@ -199,3 +199,16 @@ Kanchipuram silk & Thanjavur gold designs for weddings, engagements, 60th birthd
 🎉 FREE until 31 December · mangalyam.my (link in bio)
 
 #Mangalyam #DigitalInvitation #WeddingInvitation #MalaysianIndian #IndianWeddingMalaysia #TamilWedding #KLWedding #Kanchipuram #RSVP #fyp #fypmalaysia
+
+## Instagram Reels — 20s intro video
+Vanakkam! 🙏 This is how your guests will open your invitation ✨
+
+The doors open, your names appear, and they scroll through the date, venue and programme — then RSVP with one tap. No printing, no chasing replies. Share it on WhatsApp and every answer lands in your dashboard 📲
+
+💛 Kanchipuram silk and Thanjavur gold designs
+🪔 Weddings, engagements, poojas, birthdays & 60th celebrations
+🎉 Free until 31 December
+
+Make yours today at mangalyam.my — link in bio 👆
+
+#Mangalyam #DigitalInvitation #WeddingInvitation #MalaysianIndian #IndianWeddingMalaysia #TamilWedding #MalaysianWedding #KLWedding #Kanchipuram #Thanjavur #EInvite #ReelsMalaysia
