@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cormorant"; src: url(assets/cormorant-garamond-latin-500-normal.woff2); font-weight: 500; }
+      @font-face { font-family: "Cormorant"; src: url(assets/cormorant-garamond-latin-500-italic.woff2); font-weight: 500; font-style: italic; }
+      @font-face { font-family: "Jost"; src: url(assets/jost-latin-400-normal.woff2); font-weight: 400; }
+      @font-face { font-family: "Jost"; src: url(assets/jost-latin-500-normal.woff2); font-weight: 500; }
+      :root { --ground: #160308; --gold: #c9a227; --gold-lt: #ebd79b; --cream: #faf5ea; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Jost", sans-serif; color: var(--cream);
+        background: radial-gradient(ellipse 85% 55% at 50% 42%, #5e1326 0%, #2b0713 55%, var(--ground) 100%); }
+      .clip { position: absolute; inset: 0; }
+      .star { position: absolute; border-radius: 50%; background: var(--gold-lt); box-shadow: 0 0 12px 3px rgba(235,215,155,.5); }
+      #sweep { position: absolute; top: -20%; left: -60%; width: 60%; height: 140%; transform: rotate(18deg);
+        background: linear-gradient(90deg, transparent, rgba(255,232,170,.07), transparent); }
+      .center { position: absolute; left: 0; right: 0; text-align: center; }
+      .kick { font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: var(--gold-lt); font-size: 30px; }
+      .serif { font-family: "Cormorant", serif; font-weight: 500; }
+      .it { font-style: italic; color: var(--gold-lt); }
+      .w { display: inline-block; }
+
+      /* hook: a WhatsApp message carrying the link */
+      #chat { position: absolute; left: 170px; top: 610px; width: 700px; }
+      .bubble { margin-left: auto; width: 600px; background: #005c4b; border-radius: 26px 26px 6px 26px; padding: 12px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); }
+      .lp { background: #0b3d33; border-radius: 18px; overflow: hidden; }
+      .lp img { display: block; width: 100%; height: 260px; object-fit: cover; }
+      .lp-t { padding: 16px 20px 18px; }
+      .lp-t b { display: block; font-size: 30px; font-weight: 500; color: #e9edef; }
+      .lp-t span { display: block; font-size: 24px; color: #a6b8b2; margin-top: 6px; }
+      .lp-t i { display: block; font-style: normal; font-size: 22px; color: #8fa8a1; margin-top: 8px; letter-spacing: .04em; }
+      .msg { font-size: 30px; color: #e9edef; padding: 14px 10px 4px; }
+      .msg a { color: #53bdeb; text-decoration: none; }
+      .meta { text-align: right; font-size: 20px; color: #9fc6bd; padding: 0 8px 4px; }
+      .tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,.35); opacity: 0; }
+
+      /* the phone */
+      #phone { position: absolute; left: 214px; top: 400px; width: 652px; height: 1300px; border-radius: 90px; padding: 13px;
+        background: linear-gradient(160deg, #3a2a20, #120a07 40%, #2a1d15); box-shadow: 0 0 0 3px rgba(201,162,39,.75), 0 60px 120px -40px rgba(0,0,0,.85), inset 0 2px 6px rgba(255,255,255,.12); }
+      #phone::before, #phone::after { content: ""; position: absolute; width: 6px; border-radius: 4px; background: #2a1d15; }
+      #phone::before { left: -8px; top: 300px; height: 120px; }
+      #phone::after { right: -8px; top: 360px; height: 180px; }
+      .screen { position: relative; width: 626px; height: 1274px; border-radius: 78px; overflow: hidden; background: #6b0b0b; }
+      .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .island { position: absolute; left: 50%; top: 22px; width: 190px; height: 52px; margin-left: -95px; border-radius: 30px; background: #050302; z-index: 3; }
+      .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.09) 0%, transparent 28%, transparent 70%, rgba(255,255,255,.04) 100%); }
+
+      /* captions */
+      .cap { position: absolute; left: 0; right: 0; top: 262px; display: flex; justify-content: center; opacity: 0; }
+      .cap span { display: inline-block; padding: 20px 44px; border-radius: 99px; font-family: "Cormorant", serif; font-weight: 500; font-size: 52px; color: var(--cream);
+        background: linear-gradient(180deg, rgba(58,12,26,.82), rgba(30,6,14,.82)); border: 2px solid rgba(235,215,155,.55); box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); white-space: nowrap; }
+      .cap em { font-style: italic; color: var(--gold-lt); }
+
+      /* end card */
+      .mark { width: 64px; height: 64px; fill: #e0bd4a; filter: drop-shadow(0 0 16px rgba(224,189,74,.6)); }
+      .pill { display: inline-block; padding: 26px 58px; border-radius: 99px; background: linear-gradient(180deg, #e6c55a, #c29a22); color: #2a0711; font-size: 46px; font-weight: 500;
+        box-shadow: inset 0 2px 0 rgba(255,250,225,.5), 0 18px 40px -14px rgba(201,162,39,.7); }
+      .rule { width: 340px; height: 3px; margin: 34px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1080" data-height="1920">
+      <div class="clip" id="bg" data-start="0" data-duration="25" data-track-index="0"><div id="stars"></div><div id="sweep"></div></div>
+
+      <!-- 1. hook -->
+      <div class="clip" id="hook" data-start="0" data-duration="3" data-track-index="1">
+        <div class="center kick" id="hk" style="top:280px">POV</div>
+        <div class="center serif" id="ht" style="top:340px;font-size:80px;line-height:1.08;padding:0 150px">
+          <span class="w">Your</span> <span class="w">wedding</span> <span class="w">invitation,</span><br />
+          <span class="w it">but</span> <span class="w it">on</span> <span class="w it">WhatsApp</span>
+        </div>
+        <div id="chat">
+          <div class="bubble">
+            <div class="lp">
+              <img src="assets/thumb.jpg" alt="" />
+              <div class="lp-t"><b>Priya &amp; Karthik — Muhurtham</b><span>Sunday, 14 February 2027 · Sri Murugan Hall</span><i>mangalyam.my</i></div>
+            </div>
+            <div class="msg">You're invited! 💛 <a>mangalyam.my/i/priya-karthik</a></div>
+            <div class="meta">9:41 ✓✓</div>
+          </div>
+        </div>
+        <div class="tap" id="tap1" style="left:640px;top:1010px"></div>
+      </div>
+
+      <!-- 2. the invitation, in a phone -->
+      <div id="phoneWrap" style="position:absolute;inset:0">
+        <div id="phone">
+          <div class="screen">
+            <div class="island"></div>
+            <video id="rec" class="clip" src="assets/wedding.mp4" muted playsinline data-start="2.6" data-duration="19.7" data-track-index="3"></video>
+            <div class="glare"></div>
+          </div>
+        </div>
+        <div class="tap" id="tap2" style="left:540px;top:1060px"></div>
+      </div>
+
+      <!-- captions, timed to the recording (recording time + 2.6 s) -->
+      <div class="clip" id="caps" data-start="2.6" data-duration="20" data-track-index="4">
+        <div class="cap" id="c1"><span>Tap to open <em>✦</em></span></div>
+        <div class="cap" id="c2"><span>It opens like a <em>real card</em></span></div>
+        <div class="cap" id="c3"><span>Date, venue &amp; <em>countdown</em></span></div>
+        <div class="cap" id="c4"><span>The full <em>programme</em></span></div>
+        <div class="cap" id="c5"><span>Guests reply in <em>one tap</em></span></div>
+        <div class="cap" id="c6"><span>Every reply, <em>counted for you</em></span></div>
+      </div>
+
+      <!-- 3. end card -->
+      <div class="clip" id="end" data-start="22.4" data-duration="2.6" data-track-index="5">
+        <div class="center" id="e1" style="top:440px"><svg class="mark" viewBox="0 0 24 24"><path d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z" /></svg></div>
+        <div class="center serif" id="e2" style="top:530px;font-size:128px;letter-spacing:.04em">Mangalyam</div>
+        <div class="center" id="e3" style="top:700px"><div class="rule"></div><div class="kick" style="font-size:24px;letter-spacing:.22em">E-invitations for every celebration</div></div>
+        <div class="center" id="e4" style="top:880px"><span class="pill">Design it free</span></div>
+        <div class="center serif it" id="e5" style="top:1030px;font-size:72px">mangalyam.my</div>
+        <img id="e6" src="assets/wave.webp" alt="" style="position:absolute;left:540px;top:1150px;height:330px" />
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        let s = 21; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+        const box = document.getElementById("stars");
+        for (let i = 0; i < 60; i++) {
+          const d = document.createElement("div"); d.className = "star";
+          const z = 2 + r() * 6; d.style.width = d.style.height = z + "px";
+          d.style.left = r() * 1080 + "px"; d.style.top = r() * 1920 + "px"; d.style.opacity = 0.2 + r() * 0.6;
+          box.appendChild(d);
+        }
+      })();
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#e6", { xPercent: -50 });
+
+      // ambient: stars breathe and drift, a soft light sweeps across twice
+      tl.fromTo(".star", { scale: 0.6 }, { scale: 1.3, duration: 1.4, ease: "sine.inOut", stagger: { each: 0.04, repeat: 15, yoyo: true } }, 0);
+      tl.fromTo("#stars", { y: 0 }, { y: -60, duration: 25, ease: "none" }, 0);
+      tl.fromTo("#sweep", { x: 0 }, { x: 2400, duration: 6, ease: "power1.inOut" }, 0.4);
+      tl.fromTo("#sweep", { x: 0 }, { x: 2400, duration: 6, ease: "power1.inOut" }, 13);
+
+      // 1. hook
+      tl.fromTo("#hk", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.05);
+      tl.fromTo("#ht .w", { opacity: 0, y: 46, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, stagger: 0.07, ease: "power3.out" }, 0.1);
+      tl.fromTo("#chat", { opacity: 0, y: 160, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 0.55);
+      tl.fromTo("#tap1", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power2.out" }, 1.95);
+      tl.to("#tap1", { opacity: 0, scale: 1.8, duration: 0.35, ease: "power1.out" }, 2.13);
+      tl.to(".bubble", { scale: 0.97, duration: 0.1, yoyo: true, repeat: 1 }, 1.98);
+      tl.to("#chat", { scale: 1.5, opacity: 0, y: -80, duration: 0.45, ease: "power2.in" }, 2.3);
+      tl.to(["#hk", "#ht"], { opacity: 0, y: -40, duration: 0.35, ease: "power2.in" }, 2.25);
+
+      // 2. the phone rises in, then rests
+      tl.fromTo("#phone", { opacity: 0, y: 260, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "back.out(1.25)" }, 2.3);
+      tl.fromTo("#tap2", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.18 }, 3.75);
+      tl.to("#tap2", { opacity: 0, scale: 1.8, duration: 0.35 }, 3.93);
+      tl.to("#phone", { y: -12, duration: 3, ease: "sine.inOut", yoyo: true, repeat: 5 }, 3.1);
+
+      // captions: in with a lift and clear blur, out with a soft rise
+      const cap = (id, inAt, outAt) => {
+        tl.fromTo(id, { opacity: 0, y: 30, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, inAt);
+        tl.fromTo(id + " span", { scale: 0.92 }, { scale: 1, duration: 0.5, ease: "back.out(1.8)" }, inAt);
+        tl.to(id, { opacity: 0, y: -24, duration: 0.3, ease: "power2.in" }, outAt);
+      };
+      cap("#c1", 2.9, 4.05);
+      cap("#c2", 4.4, 7.1);
+      cap("#c3", 8.0, 12.3);
+      cap("#c4", 12.6, 15.0);
+      cap("#c5", 15.3, 19.3);
+      cap("#c6", 19.7, 22.25);
+
+      // 3. end card
+      tl.to("#phone", { opacity: 0, y: 220, scale: 0.86, duration: 0.55, ease: "power2.in" }, 22.2);
+      tl.fromTo("#e1", { opacity: 0, scale: 0.3, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, 22.5);
+      tl.fromTo("#e2", { opacity: 0, y: 40, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 22.6);
+      tl.fromTo("#e3", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 22.85);
+      tl.fromTo("#e4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 23.0);
+      tl.fromTo("#e5", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45 }, 23.2);
+      tl.fromTo("#e6", { opacity: 0, y: 80, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 23.25);
+      tl.to("#e6", { rotation: 6, transformOrigin: "50% 100%", duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, 23.8);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -212,3 +212,22 @@ The doors open, your names appear, and they scroll through the date, venue and p
 Make yours today at mangalyam.my — link in bio 👆
 
 #Mangalyam #DigitalInvitation #WeddingInvitation #MalaysianIndian #IndianWeddingMalaysia #TamilWedding #MalaysianWedding #KLWedding #Kanchipuram #Thanjavur #EInvite #ReelsMalaysia
+
+## TikTok — "POV: your wedding invitation on WhatsApp" (25s, e-card scroll)
+POV: your guests tap the link and this opens 🥹✨
+
+Doors open, your names appear, the countdown starts — and they RSVP in one tap. Every reply lands in your dashboard 📲
+
+Design yours free at mangalyam.my (link in bio) 💛
+
+#Mangalyam #DigitalInvitation #WeddingInvitation #TamilWedding #IndianWeddingMalaysia #MalaysianIndian #KLWedding #RSVP #fyp #fypmalaysia
+
+## TikTok — "Not just weddings" (21s, three e-cards)
+Not just weddings 👀
+
+60th birthday 🪔 Naming ceremony 👶 Housewarming 🏡
+One link, a beautiful card, and RSVPs included — for every celebration in the family.
+
+Design yours free at mangalyam.my (link in bio) 💛
+
+#Mangalyam #DigitalInvitation #Sashtiabdapoorthi #NamingCeremony #GrihaPravesham #Housewarming #MalaysianIndian #TamilMalaysia #fyp #fypmalaysia
