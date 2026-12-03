@@ -118,7 +118,7 @@ export function BlessingsPanel({
           <Input
             id="giftAccountName"
             label="Account holder"
-            placeholder="Rishi Nathan"
+            placeholder="Ashwin Rajendran"
             maxLength={80}
             value={settings.giftAccountName ?? ""}
             onChange={(e) => onChange({ giftAccountName: e.target.value || null })}

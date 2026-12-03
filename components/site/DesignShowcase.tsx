@@ -66,7 +66,7 @@ function sampleSource(design: TemplateManifest, date: string): InvitationSource 
         ],
     photos: [],
     greetings: [
-      { guestName: "Aunty Selvi", message: "So happy for you. We will be there!", at: "2026-01-01T00:00:00.000Z" },
+      { guestName: "Selvi Arumugam", message: "So happy for you. We will be there!", at: "2026-01-01T00:00:00.000Z" },
     ],
     settings: {
       musicEnabled: false,
