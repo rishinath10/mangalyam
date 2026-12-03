@@ -49,7 +49,16 @@
       .phone { position: absolute; left: 320px; top: 510px; width: 420px; height: 800px; border-radius: 64px; background: #0d0205;
         border: 10px solid #2b1a12; box-shadow: 0 0 0 3px var(--gold), 0 40px 80px rgba(0,0,0,.6); overflow: hidden; }
       .phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      .tag { position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); padding: 12px 28px; border-radius: 99px;
+      .dc { position: absolute; inset: 0; }
+      .ct { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--cream); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+      .ck { font-size: 17px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-lt); }
+      .nm { font-family: var(--font-display); font-size: 56px; line-height: 1; margin-top: 14px; }
+      .amp { font-family: var(--font-display); font-style: italic; color: var(--gold-lt); font-size: 30px; margin: 2px 0; }
+      .turns { font-family: var(--font-display); font-style: italic; color: var(--gold-lt); font-size: 34px; margin-top: 6px; }
+      .cr { width: 70px; height: 2px; background: var(--gold); margin: 16px 0; }
+      .cd { font-size: 17px; letter-spacing: .04em; }
+      .cv { font-size: 15px; margin-top: 6px; color: var(--gold-lt); }
+      .tag { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); padding: 12px 28px; border-radius: 99px;
         background: rgba(25,4,9,.78); border: 2px solid var(--gold); font-size: 30px; white-space: nowrap; color: var(--gold-lt); letter-spacing: .06em; }
 
       /* Scene 3: share + RSVPs */
@@ -96,9 +105,12 @@
       <div id="s2" class="clip" data-start="5" data-duration="4" data-track-index="1">
         <div class="center display" id="s2t" style="top:320px;font-size:64px">Beautiful <span class="italic">digital</span> invitations</div>
         <div class="phone" id="phone">
-          <img id="d1" src="assets/kanchi-rani.webp" />
-          <img id="d2" src="assets/kanchi-mayil.webp" />
-          <img id="d3" src="assets/thanjavur.webp" />
+          <div id="d1" class="dc"><img src="assets/kanchi-rani.webp" />
+            <div class="ct" style="top:18%;bottom:22%;left:22.0%;width:56%"><div class="ck">Wedding</div><div class="nm">Kavitha</div><div class="amp">&amp;</div><div class="nm">Arun</div><div class="cr"></div><div class="cd">Sunday · 14 June 2026</div><div class="cv">Sri Murugan Hall, Klang</div></div></div>
+          <div id="d2" class="dc"><img src="assets/kanchi-mayil.webp" />
+            <div class="ct" style="top:18%;bottom:22%;left:22.0%;width:56%"><div class="ck">60th Birthday</div><div class="nm">Rajendran</div><div class="n2 turns">Turns 60</div><div class="cr"></div><div class="cd">Sunday · 2 August 2026</div><div class="cv">Seri Pacific Hotel, KL</div></div></div>
+          <div id="d3" class="dc"><img src="assets/thanjavur.webp" />
+            <div class="ct" style="top:30%;bottom:18%;left:25.0%;width:50%"><div class="ck">Engagement</div><div class="nm">Priya</div><div class="amp">&amp;</div><div class="nm">Karthik</div><div class="cr"></div><div class="cd">Saturday · 9 May 2026</div><div class="cv">Grand Ballroom, Ipoh</div></div></div>
           <div class="tag" id="tag1">Kanchi Rani</div>
           <div class="tag" id="tag2">Kanchi Mayil</div>
           <div class="tag" id="tag3">Thanjavur</div>
@@ -184,9 +196,13 @@
       tl.fromTo("#d1", { scale: 1.08 }, { scale: 1, duration: 1.3, ease: "power1.out" }, 5.1);
       tl.fromTo("#d2", { opacity: 0, xPercent: 100 }, { opacity: 1, xPercent: 0, duration: 0.5, ease: "power3.out" }, 6.35);
       tl.to("#tag1", { opacity: 0, duration: 0.2 }, 6.35);
+      tl.set("#d1 .ct", { opacity: 0 }, 6.4);
+      tl.set("#d1", { opacity: 0 }, 6.86);
       tl.to("#tag2", { opacity: 1, duration: 0.25 }, 6.6);
       tl.fromTo("#d3", { opacity: 0, xPercent: 100 }, { opacity: 1, xPercent: 0, duration: 0.5, ease: "power3.out" }, 7.55);
       tl.to("#tag2", { opacity: 0, duration: 0.2 }, 7.55);
+      tl.set("#d2 .ct", { opacity: 0 }, 7.6);
+      tl.set("#d2", { opacity: 0 }, 8.06);
       tl.to("#tag3", { opacity: 1, duration: 0.25 }, 7.8);
       tl.to("#point", { rotation: -5, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, 6.2);
       tl.to("#s2 > *", { opacity: 0, duration: 0.3 }, 8.7);
