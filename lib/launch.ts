@@ -11,11 +11,14 @@
  * "The end of the day" means the end of it in Malaysia, where every customer
  * is — not in UTC, which would close the offer at eight in the morning.
  */
+import { setting } from "@/lib/settings";
+
 const DEFAULT_FREE_UNTIL = "2026-12-31";
 const MALAYSIA_OFFSET_HOURS = 8;
 
 function freeUntilDay(): string | null {
-  const raw = process.env.FREE_UNTIL?.trim();
+  // The admin's date, when one is set, wins over the environment's.
+  const raw = (setting("free_until") ?? process.env.FREE_UNTIL)?.trim();
   if (raw && /^(off|none|false|0)$/i.test(raw)) return null;
   const day = raw || DEFAULT_FREE_UNTIL;
   // A value that is not a real date ends the offer rather than extending it

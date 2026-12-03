@@ -4,6 +4,7 @@ import { badRequest, handle, notFound, parseBody } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth/admin";
 import { slugSchema } from "@/lib/admin/schemas";
 import { slugify } from "@/lib/slug";
+import { audit } from "@/lib/admin/audit";
 
 type Params = { params: Promise<{ invitationId: string }> };
 
@@ -19,7 +20,7 @@ const RESERVED = new Set(["api", "i", "dashboard", "login", "signup", "admin", "
 
 export async function PATCH(req: Request, { params }: Params) {
   return handle(async () => {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const { invitationId } = await params;
     const input = await parseBody(req, slugSchema);
 
@@ -34,11 +35,13 @@ export async function PATCH(req: Request, { params }: Params) {
     if (!existing) throw notFound("Invitation");
 
     try {
-      return await db.invitation.update({
+      const updated = await db.invitation.update({
         where: { id: invitationId },
         data: { slug },
         select: { id: true, slug: true },
       });
+      await audit({ actor: admin.email, action: "invitation.slug", targetType: "invitation", targetId: invitationId, summary: `Changed the link to /i/${slug}` });
+      return updated;
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
         throw badRequest("That link is already taken.");

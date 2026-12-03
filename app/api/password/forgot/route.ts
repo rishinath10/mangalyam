@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { createHash, randomBytes } from "crypto";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { sendInBackground, siteUrl } from "@/lib/email/send";
-import { passwordResetEmail } from "@/lib/email/templates";
+import { issuePasswordReset } from "@/lib/auth/reset";
 
 /**
  * Asks for a password reset link.
@@ -14,7 +12,6 @@ import { passwordResetEmail } from "@/lib/email/templates";
  * token; only its hash is stored, it works once, and it lasts an hour.
  */
 const LIMIT = { limit: 5, windowMs: 60 * 60_000 };
-const TTL_MS = 60 * 60_000;
 const schema = z.object({ email: z.string().email() });
 const OK = { ok: true, message: "If that email has an account, a reset link is on its way." };
 
@@ -35,13 +32,6 @@ export async function POST(req: Request) {
   });
   if (!user) return NextResponse.json(OK);
 
-  const token = randomBytes(32).toString("base64url");
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  // One live link at a time: asking again retires the old one.
-  await db.$transaction([
-    db.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } }),
-    db.passwordResetToken.create({ data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + TTL_MS) } }),
-  ]);
-  sendInBackground(Promise.resolve(passwordResetEmail(user.email, siteUrl(`/reset-password?token=${token}`))));
+  await issuePasswordReset(user);
   return NextResponse.json(OK);
 }

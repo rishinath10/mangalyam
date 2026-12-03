@@ -23,7 +23,7 @@ export async function POST(req: Request, { params }: Params) {
 
     const { slug } = await params;
     const invitation = await db.invitation.findFirst({
-      where: { slug, status: "published" },
+      where: { slug, status: "published", event: { user: { suspendedAt: null } } },
       select: { id: true, settings: true },
     });
     if (!invitation) throw notFound("Invitation");

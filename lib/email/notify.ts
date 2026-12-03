@@ -4,6 +4,7 @@ import { ceremonyLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { CURRENCY } from "@/lib/pricing";
 import { emailConfigured, sendMail, siteUrl, type Mail } from "@/lib/email/send";
+import { settingFresh } from "@/lib/settings";
 import {
   invitationLiveEmail,
   paymentReceiptEmail,
@@ -121,6 +122,11 @@ export function verifyUnsubscribe(userId: string, sig: string): boolean {
  */
 export async function runRsvpDigest(): Promise<{ hosts: number; sent: number; replies: number; skipped: string | null }> {
   if (!emailConfigured()) return { hosts: 0, sent: 0, replies: 0, skipped: "email is not configured" };
+  // Switched off in the admin: replies wait, and go out in the first summary
+  // after it is switched back on.
+  if ((await settingFresh("rsvp_digest_enabled")) === false) {
+    return { hosts: 0, sent: 0, replies: 0, skipped: "turned off in the admin" };
+  }
 
   const cutoff = new Date();
   const pending = await db.rsvp.findMany({

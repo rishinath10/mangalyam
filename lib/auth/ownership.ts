@@ -13,6 +13,10 @@ export async function requireUserId(): Promise<string> {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) throw unauthorized();
+  // A session issued before an admin suspended the account must stop working
+  // at once, not when the token expires.
+  const user = await db.user.findUnique({ where: { id }, select: { suspendedAt: true } });
+  if (!user || user.suspendedAt) throw unauthorized();
   return id;
 }
 

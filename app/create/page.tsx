@@ -1,3 +1,4 @@
+import { SiteBanner } from "@/components/site/SiteBanner";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { isPurchasable, priceLabel } from "@/lib/pricing";
@@ -29,6 +30,7 @@ export default async function CreatePage() {
 
   return (
     <div className="tone-dark wz-shell">
+      <SiteBanner />
       <Particles />
 
       <header className="wz-bar">

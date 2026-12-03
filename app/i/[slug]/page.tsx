@@ -13,7 +13,7 @@ type Params = { params: Promise<{ slug: string }> };
 /** What a guest may see: published, and nothing else. */
 async function loadPublished(slug: string) {
   return db.invitation.findFirst({
-    where: { slug, status: "published" },
+    where: { slug, status: "published", event: { user: { suspendedAt: null } } },
     include: invitationInclude,
   });
 }
@@ -92,6 +92,11 @@ export default async function InvitationPage({ params }: Params) {
 
   const published = await loadPublished(slug);
   if (published) {
+    // Counted for the admin's invitations list. Fire and forget: a guest's
+    // page must never wait on, or fail because of, a counter.
+    void db.invitation
+      .update({ where: { id: published.id }, data: { viewCount: { increment: 1 } } })
+      .catch(() => {});
     // Same builder, same component the live preview uses (rule #3).
     const design = await resolveDesign(published.templateId);
     return <InvitationRenderer invitation={buildInvitationJson(published, design)} />;

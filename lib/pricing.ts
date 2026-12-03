@@ -1,4 +1,5 @@
 import { paymentGateway } from "@/lib/payments";
+import { setting } from "@/lib/settings";
 
 /**
  * One flat price for one invitation, full stop (CLAUDE.md Section 8 pivot) —
@@ -15,6 +16,9 @@ export const CURRENCY = process.env.PAYMENT_CURRENCY ?? "myr";
  * loudly rather than quietly charging the wrong amount or zero.
  */
 export function priceSen(): number {
+  // The admin's price, when one is set, wins over the environment's.
+  const override = setting("price_sen");
+  if (override) return override;
   const raw = process.env.PRICE_STANDARD_SEN;
   const value = Number(raw);
   if (!raw || !Number.isInteger(value) || value <= 0) {

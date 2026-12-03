@@ -73,7 +73,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const fonts = await loadFonts();
 
   const row = await db.invitation.findFirst({
-    where: { slug, status: "published" },
+    where: { slug, status: "published", event: { user: { suspendedAt: null } } },
     include: { event: true },
   });
 

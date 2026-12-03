@@ -1,188 +1,131 @@
 import Link from "next/link";
-import { activity, overview, recentPurchases } from "@/lib/admin/queries";
-import { humanise, ringgit, shortDate } from "@/lib/admin/format";
+import { activityFeed, attention, dashboard, RANGES, type RangeKey } from "@/lib/admin/dashboard";
+import { ringgit, shortDate } from "@/lib/admin/format";
 import { saleBlocker } from "@/lib/pricing";
 import { paidFromLabel } from "@/lib/launch";
-import { checkStorage } from "@/lib/storage";
+import { allManifests } from "@/lib/templates/design-store";
+import { RankBars, TimeChart } from "@/components/admin/TimeChart";
 
 // Money and signups must never be served from a cached render.
 export const dynamic = "force-dynamic";
 
-export default async function AdminOverview() {
+const RANGE_LABEL: Record<RangeKey, string> = { today: "Today", "7d": "7 days", "30d": "30 days", "90d": "90 days", all: "All time" };
+const METHOD: Record<string, string> = { card: "Card", fpx: "FPX", grabpay: "GrabPay", link: "Link", unknown: "Not recorded" };
+
+function Delta({ now, before, range }: { now: number; before: number; range: RangeKey }) {
+  if (range === "all") return null;
+  if (before === 0) return <span className="kpi-d">{now > 0 ? "new this period" : "—"}</span>;
+  const pct = Math.round(((now - before) / before) * 100);
+  const dir = pct > 0 ? "up" : pct < 0 ? "down" : "flat";
+  return (
+    <span className={`kpi-d kpi-${dir}`}>
+      {dir === "up" ? "▲" : dir === "down" ? "▼" : "•"} {Math.abs(pct)}% <span className="dim">vs previous {RANGE_LABEL[range].toLowerCase()}</span>
+    </span>
+  );
+}
+
+export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  const sp = await searchParams;
+  const range = (Object.keys(RANGES) as RangeKey[]).find((r) => r === sp.range) ?? "30d";
   const blocker = saleBlocker();
   const paidFrom = paidFromLabel();
-  const [stats, purchases, days, storage] = await Promise.all([
-    overview(),
-    recentPurchases(15),
-    activity(30),
-    // A live write-and-delete, not a settings check: credentials can be
-    // present and wrong, and an upload failing is otherwise the first anyone
-    // hears about it — by which time it looks to the customer like their
-    // photograph is broken.
-    checkStorage(),
-  ]);
-
-  const peak = Math.max(1, ...days.map((d) => d.signups + d.published + d.rsvps));
+  const [d, todo, feed, manifests] = await Promise.all([dashboard(range), attention(), activityFeed(), allManifests()]);
+  const designName = new Map(manifests.map((m) => [m.templateId, m.name]));
 
   return (
     <div className="wrap">
       <div className="page-head">
-        <h1>Overview</h1>
-        <p className="muted">Everything across every customer.</p>
-      </div>
-
-      {!storage.ok && (
-        <div className="notice notice-bad" style={{ marginBottom: "1.4rem" }}>
-          <b>Image uploads are failing.</b> Cover photos, gallery images and
-          template artwork cannot be saved until this is fixed.
-          {storage.diagnosis && <div className="store-fix">{storage.diagnosis}</div>}
-          <div className="store-why">{storage.problem}</div>
-          {/* Values for everything that is not a credential. A wrong hostname
-              or a swapped pair of URLs is the usual fault, and neither can be
-              spotted from a list that only says which names are set. */}
-          <dl className="store-keys">
-            {storage.settings.map((s) => (
-              <div key={s.name} data-missing={s.present ? undefined : ""}>
-                <dt>{s.name}</dt>
-                <dd>
-                  {!s.present ? <em>not set</em> : s.secret ? <em>set &middot; hidden</em> : s.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+        <div>
+          <h1>Overview</h1>
+          <p className="muted">{d.totals.customers} customers · {d.totals.live} live invitations · {d.totals.rsvps} replies all time</p>
         </div>
-      )}
+        <nav className="adm-tabs" aria-label="Time range" style={{ margin: 0 }}>
+          {(Object.keys(RANGES) as RangeKey[]).map((r) => (
+            <Link key={r} href={r === "30d" ? "/admin" : `/admin?range=${r}`} className={range === r ? "on" : undefined}>{RANGE_LABEL[r]}</Link>
+          ))}
+        </nav>
+      </div>
 
       {blocker === "price" && (
-        <p className="notice notice-bad" style={{ marginBottom: "1.4rem" }}>
-          <b>PRICE_STANDARD_SEN is not set.</b> Checkout is disabled until it is, so
-          no new purchase can be created.
-        </p>
+        <p className="notice notice-bad" style={{ marginBottom: "1.2rem" }}><b>No price is set.</b> Checkout is off until one is. Set it in <Link href="/admin/settings">Settings</Link>.</p>
       )}
       {blocker === "gateway" && (
-        <p className={`notice ${paidFrom ? "notice-warn" : "notice-bad"}`} style={{ marginBottom: "1.4rem" }}>
-          <b>Stripe is not connected.</b> Set STRIPE_SECRET_KEY and
-          STRIPE_WEBHOOK_SECRET, then redeploy.{" "}
-          {paidFrom
-            ? `Publishing is free for now, so nothing is blocked today — but from ${paidFrom} nobody will be able to pay.`
-            : "Customers see “Not on sale yet” and nobody can pay."}
+        <p className={`notice ${paidFrom ? "notice-warn" : "notice-bad"}`} style={{ marginBottom: "1.2rem" }}>
+          <b>Stripe is not connected.</b> {paidFrom ? `Publishing is free for now, but from ${paidFrom} nobody will be able to pay.` : "Nobody can pay."} See <Link href="/admin/settings">Settings → System health</Link>.
         </p>
       )}
 
-      <div className="stat-row">
+      <div className="stat-row kpis">
         <div className="stat hi">
           <span className="stat-k">Revenue</span>
-          <b className="stat-v num">{ringgit(stats.revenueSen)}</b>
-          <span className="stat-n">{stats.paidCount} paid</span>
+          <b className="stat-v num">{ringgit(d.kpis.revenue.now)}</b>
+          <Delta now={d.kpis.revenue.now} before={d.kpis.revenue.before} range={range} />
         </div>
         <div className="stat">
-          <span className="stat-k">Awaiting payment</span>
-          <b className="stat-v num">{stats.pendingCount}</b>
-          <span className="stat-n">started checkout, not completed</span>
-        </div>
-        <div className="stat">
-          <span className="stat-k">Refunded</span>
-          <b className="stat-v num">{ringgit(stats.refundedSen)}</b>
-          <span className="stat-n">{stats.refundedCount} refunds</span>
-        </div>
-        <div className="stat">
-          <span className="stat-k">Open quotes</span>
-          <b className="stat-v num">{stats.openQuotes}</b>
-          <span className="stat-n">
-            <Link href="/admin/quotes">new or quoted →</Link>
-          </span>
-        </div>
-      </div>
-
-      <div className="stat-row" style={{ marginTop: "1rem" }}>
-        <div className="stat">
-          <span className="stat-k">Customers</span>
-          <b className="stat-v num">{stats.users}</b>
-        </div>
-        <div className="stat">
-          <span className="stat-k">Events</span>
-          <b className="stat-v num">{stats.events}</b>
+          <span className="stat-k">New customers</span>
+          <b className="stat-v num">{d.kpis.signups.now}</b>
+          <Delta now={d.kpis.signups.now} before={d.kpis.signups.before} range={range} />
         </div>
         <div className="stat">
           <span className="stat-k">Published</span>
-          <b className="stat-v num">{stats.published}</b>
+          <b className="stat-v num">{d.kpis.published.now}</b>
+          <Delta now={d.kpis.published.now} before={d.kpis.published.before} range={range} />
         </div>
         <div className="stat">
           <span className="stat-k">RSVPs</span>
-          <b className="stat-v num">{stats.rsvps}</b>
+          <b className="stat-v num">{d.kpis.rsvps.now}</b>
+          <Delta now={d.kpis.rsvps.now} before={d.kpis.rsvps.before} range={range} />
         </div>
       </div>
 
-      <section className="panel" style={{ marginTop: "2rem" }}>
-        <h2>Last 30 days</h2>
-        {/* A plain stacked bar per day: three series, one scale, no library. */}
-        <div className="spark" role="img" aria-label="Daily signups, publishes and RSVPs over the last thirty days">
-          {days.map((d) => {
-            const total = d.signups + d.published + d.rsvps;
-            return (
-              <span
-                key={d.day}
-                className="spark-col"
-                title={`${d.day}: ${d.signups} signups, ${d.published} published, ${d.rsvps} RSVPs`}
-              >
-                <i className="s-rsvp" style={{ height: `${(d.rsvps / peak) * 100}%` }} />
-                <i className="s-pub" style={{ height: `${(d.published / peak) * 100}%` }} />
-                <i className="s-up" style={{ height: `${(d.signups / peak) * 100}%` }} />
-                {total === 0 && <i className="s-nil" />}
-              </span>
-            );
-          })}
-        </div>
-        <div className="spark-key">
-          <span><i className="s-up" /> Signups</span>
-          <span><i className="s-pub" /> Published</span>
-          <span><i className="s-rsvp" /> RSVPs</span>
-        </div>
-      </section>
+      <div className="dash-grid">
+        <section className="panel dash-wide">
+          <div className="panel-head"><h2>Revenue</h2><span className="dim">{d.weekly ? "per week" : "per day"}</span></div>
+          <TimeChart buckets={d.buckets} mode="revenue" />
+        </section>
 
-      <section className="panel" style={{ marginTop: "1.6rem" }}>
-        <div className="panel-head" style={{ marginBottom: ".6rem" }}>
-          <h2>Recent payments</h2>
-          <Link href="/admin/payments" className="adm-btn adm-btn-ghost adm-btn-sm">All payments →</Link>
-        </div>
-        {purchases.length === 0 ? (
-          <p className="muted">No purchases yet.</p>
-        ) : (
-          <div className="tbl-wrap">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Customer</th>
-                  <th>Event</th>
-                  <th>Status</th>
-                  <th className="r">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {purchases.map((p) => (
-                  <tr key={p.id}>
-                    <td className="num">{shortDate(p.createdAt)}</td>
-                    <td>
-                      <Link href={`/admin/customers/${p.event.user.id}`}>
-                        {p.event.user.name || p.event.user.email}
-                      </Link>
-                    </td>
-                    <td>
-                      {p.event.hostNames}
-                      <span className="dim"> · {humanise(p.event.eventType)}</span>
-                    </td>
-                    <td>
-                      <span className={`pill pill-${p.status}`}>{humanise(p.status)}</span>
-                    </td>
-                    <td className="r num">{ringgit(p.amountSen)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+        <section className="panel">
+          <div className="panel-head"><h2>Needs attention</h2></div>
+          {todo.length === 0 ? (
+            <p className="all-clear">✓ All clear. Nothing needs you right now.</p>
+          ) : (
+            <ul className="todo">
+              {todo.map((t) => (
+                <li key={t.href} className={`todo-${t.tone}`}><Link href={t.href}>{t.text} <span aria-hidden="true">→</span></Link></li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="panel dash-wide">
+          <div className="panel-head"><h2>Activity</h2><span className="dim">{d.weekly ? "per week" : "per day"}</span></div>
+          <TimeChart buckets={d.buckets} mode="activity" />
+        </section>
+
+        <section className="panel">
+          <div className="panel-head"><h2>Latest</h2></div>
+          <ol className="feed">
+            {feed.map((f, i) => (
+              <li key={i} className={`tl-${f.kind}`}>
+                <span className="tl-dot" aria-hidden="true" />
+                <Link href={f.href}>{f.text}</Link>
+                <time dateTime={f.at.toISOString()}>{shortDate(f.at)}</time>
+              </li>
+            ))}
+            {feed.length === 0 && <li className="dim">Nothing yet.</li>}
+          </ol>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head"><h2>Payment methods</h2></div>
+          <RankBars rows={d.methods.map((m) => ({ label: METHOD[m.method] ?? m.method, value: m.count }))} />
+        </section>
+
+        <section className="panel">
+          <div className="panel-head"><h2>Designs published</h2></div>
+          <RankBars rows={d.designs.map((x) => ({ label: designName.get(x.id) ?? x.id, value: x.count }))} />
+        </section>
+      </div>
     </div>
   );
 }

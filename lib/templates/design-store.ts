@@ -194,7 +194,15 @@ export const allManifests = unstable_cache(readAllManifests, ["all-manifests"], 
 });
 
 async function readAllManifests(): Promise<TemplateManifest[]> {
-  const [custom, art] = await Promise.all([allCustomDesigns(), db.templateArt.findMany()]);
+  const [custom, art, hiddenRow] = await Promise.all([
+    allCustomDesigns(),
+    db.templateArt.findMany(),
+    db.siteSetting.findUnique({ where: { key: "hidden_designs" } }),
+  ]);
+  // Designs the admin switched off: not offered to new invitations, but every
+  // invitation already using one keeps rendering (resolveDesign still finds it).
+  const hidden = new Set(Array.isArray(hiddenRow?.value) ? (hiddenRow.value as string[]) : []);
+  const offer = (m: TemplateManifest): TemplateManifest => (hidden.has(m.templateId) ? { ...m, built: false } : m);
   const byId = new Map(art.map((a) => [a.templateId, a]));
 
   const coded = TEMPLATE_MANIFESTS.map((manifest) => {
@@ -208,7 +216,7 @@ async function readAllManifests(): Promise<TemplateManifest[]> {
     return Object.keys(merged).length ? { ...manifest, art: merged } : manifest;
   });
 
-  return [...coded, ...custom];
+  return [...coded, ...custom].map(offer);
 }
 
 /**

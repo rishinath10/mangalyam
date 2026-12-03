@@ -6,9 +6,12 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/admin", label: "Overview", icon: "◈" },
   { href: "/admin/customers", label: "Customers", icon: "◉" },
+  { href: "/admin/invitations", label: "Invitations", icon: "✉" },
   { href: "/admin/payments", label: "Payments", icon: "◎" },
   { href: "/admin/designs", label: "Designs", icon: "◇" },
   { href: "/admin/quotes", label: "Quotes", icon: "✎" },
+  { href: "/admin/activity", label: "Activity log", icon: "☰" },
+  { href: "/admin/settings", label: "Settings", icon: "⚙" },
 ];
 
 /** The admin sections. Active by path prefix, so a customer page lights "Customers". */

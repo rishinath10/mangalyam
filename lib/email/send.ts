@@ -28,6 +28,28 @@ export interface Mail {
 
 let transporter: Transporter | null | undefined;
 
+/** The outcome of the most recent send, for the admin's email health check. */
+export type LastSend = { ok: boolean; at: string; subject: string; error?: string };
+let lastSend: LastSend | null = null;
+export function lastSendResult(): LastSend | null {
+  return lastSend;
+}
+
+/** Asks the mail server whether it accepts our login. Never throws. */
+export async function verifyEmail(): Promise<{ ok: boolean; error?: string }> {
+  const t = getTransporter();
+  if (!t) return { ok: false, error: "SMTP_USER and SMTP_PASS are not set" };
+  try {
+    await Promise.race([
+      t.verify(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("no answer from the mail server in 8 seconds")), 8000)),
+    ]);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message };
+  }
+}
+
 function getTransporter(): Transporter | null {
   if (transporter !== undefined) return transporter;
   const user = process.env.SMTP_USER;
@@ -69,8 +91,10 @@ export async function sendMail(mail: Mail): Promise<boolean> {
       html: mail.html,
       text: mail.text,
     });
+    lastSend = { ok: true, at: new Date().toISOString(), subject: mail.subject };
     return true;
   } catch (err) {
+    lastSend = { ok: false, at: new Date().toISOString(), subject: mail.subject, error: (err as Error).message };
     // The address is left out of the log on purpose.
     console.error(`[email] failed to send "${mail.subject}":`, (err as Error).message);
     return false;

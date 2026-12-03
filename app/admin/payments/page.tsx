@@ -111,7 +111,7 @@ export default async function AdminPayments({
                   return (
                     <tr key={p.id}>
                       <td className="num">
-                        {shortDate(p.paidAt ?? p.createdAt)}
+                        <Link href={`/admin/payments/${p.id}`}>{shortDate(p.paidAt ?? p.createdAt)}</Link>
                         <span className="sub-line">MG-{p.id.slice(0, 8).toUpperCase()}</span>
                       </td>
                       <td>

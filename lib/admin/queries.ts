@@ -56,15 +56,19 @@ export async function recentPurchases(limit = 20) {
 }
 
 /**
- * Customer list. `q` matches email or name, case-insensitively.
+ * Customer list with the numbers the list sorts and filters on.
  *
- * Counts come from _count rather than loading the rows: a customer with a
- * large gallery should not pull every photo into a list page.
+ * Computed in memory from one query: at this size a few hundred customers is
+ * one round trip, and it keeps "paid total" and "published" exact rather
+ * than approximated in SQL.
  */
-export async function customers(q?: string, limit = 50) {
+export const CUSTOMER_FILTERS = ["all", "paid", "free", "unpublished", "suspended"] as const;
+export const CUSTOMER_SORTS = ["newest", "oldest", "paid", "events", "name"] as const;
+
+export async function customers(q?: string, opts: { filter?: string; sort?: string; limit?: number } = {}) {
   await requireAdmin();
   const term = q?.trim();
-  return db.user.findMany({
+  const rows = await db.user.findMany({
     where: term
       ? {
           OR: [
@@ -74,15 +78,52 @@ export async function customers(q?: string, limit = 50) {
         }
       : undefined,
     orderBy: { createdAt: "desc" },
-    take: limit,
+    take: opts.limit ?? 1000,
     select: {
       id: true,
       email: true,
       name: true,
       createdAt: true,
-      _count: { select: { events: true } },
+      suspendedAt: true,
+      events: {
+        select: {
+          purchases: { select: { status: true, amountSen: true } },
+          invitations: { select: { status: true } },
+        },
+      },
     },
   });
+  const list = rows.map((u) => {
+    const purchases = u.events.flatMap((e) => e.purchases);
+    const invitations = u.events.flatMap((e) => e.invitations);
+    return {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      createdAt: u.createdAt,
+      suspended: Boolean(u.suspendedAt),
+      events: u.events.length,
+      invitations: invitations.length,
+      published: invitations.filter((i) => i.status === "published").length,
+      paidSen: purchases.filter((p) => p.status === "paid").reduce((n, p) => n + p.amountSen, 0),
+    };
+  });
+  const filtered = list.filter((c) => {
+    switch (opts.filter) {
+      case "paid": return c.paidSen > 0;
+      case "free": return c.paidSen === 0;
+      case "unpublished": return c.published === 0;
+      case "suspended": return c.suspended;
+      default: return true;
+    }
+  });
+  const by: Record<string, (a: (typeof list)[0], b: (typeof list)[0]) => number> = {
+    oldest: (a, b) => +a.createdAt - +b.createdAt,
+    paid: (a, b) => b.paidSen - a.paidSen,
+    events: (a, b) => b.events - a.events,
+    name: (a, b) => (a.name || a.email).localeCompare(b.name || b.email),
+  };
+  return opts.sort && by[opts.sort] ? filtered.sort(by[opts.sort]) : filtered;
 }
 
 /** One customer, deep enough to answer a support question without a second trip. */
@@ -95,6 +136,9 @@ export async function customerDetail(userId: string) {
       email: true,
       name: true,
       createdAt: true,
+      suspendedAt: true,
+      suspendReason: true,
+      adminNotes: { orderBy: { createdAt: "desc" } },
       events: {
         orderBy: { createdAt: "desc" },
         select: {
@@ -116,6 +160,8 @@ export async function customerDetail(userId: string) {
               // Frame artwork is fitted from this page — self-serve no longer
               // offers it, so the admin table is the only place it is visible.
               frameUrl: true,
+              publishedAt: true,
+              viewCount: true,
               _count: { select: { rsvps: true } },
             },
           },
@@ -232,4 +278,106 @@ export async function paymentTotals() {
     refundedCount: refunded._count,
     pending,
   };
+}
+
+/**
+ * Everything that happened to one customer, newest first: what they did and
+ * what an admin did to them. Built from the rows that already exist, so there
+ * is no separate event table to keep in step.
+ */
+export async function customerHistory(userId: string) {
+  await requireAdmin();
+  const [user, rsvps, audits] = await Promise.all([
+    db.user.findUnique({
+      where: { id: userId },
+      select: {
+        createdAt: true,
+        events: {
+          select: {
+            hostNames: true,
+            createdAt: true,
+            purchases: { select: { status: true, amountSen: true, createdAt: true, paidAt: true, refundedAt: true } },
+            invitations: { select: { slug: true, createdAt: true, publishedAt: true } },
+          },
+        },
+      },
+    }),
+    db.rsvp.groupBy({
+      by: ["invitationId"],
+      where: { invitation: { event: { userId } } },
+      _count: true,
+      _max: { createdAt: true },
+    }),
+    db.adminAudit.findMany({ where: { targetType: "user", targetId: userId }, orderBy: { createdAt: "desc" }, take: 50 }),
+  ]);
+  if (!user) return [];
+  type Item = { at: Date; kind: string; text: string };
+  const items: Item[] = [{ at: user.createdAt, kind: "signup", text: "Signed up" }];
+  for (const e of user.events) {
+    items.push({ at: e.createdAt, kind: "event", text: `Created event “${e.hostNames}”` });
+    for (const i of e.invitations) {
+      items.push({ at: i.createdAt, kind: "draft", text: `Started invitation /i/${i.slug}` });
+      if (i.publishedAt) items.push({ at: i.publishedAt, kind: "publish", text: `Published /i/${i.slug}` });
+    }
+    for (const p of e.purchases) {
+      if (p.status === "paid" || p.paidAt) items.push({ at: p.paidAt ?? p.createdAt, kind: "paid", text: `Paid RM ${(p.amountSen / 100).toFixed(2)} for “${e.hostNames}”` });
+      else if (p.status === "pending") items.push({ at: p.createdAt, kind: "pending", text: `Started checkout for “${e.hostNames}”` });
+      else if (p.status === "failed") items.push({ at: p.createdAt, kind: "failed", text: `Payment failed for “${e.hostNames}”` });
+      if (p.refundedAt) items.push({ at: p.refundedAt, kind: "refund", text: `Refunded RM ${(p.amountSen / 100).toFixed(2)}` });
+    }
+  }
+  const totalRsvps = rsvps.reduce((n, r) => n + r._count, 0);
+  const lastRsvp = rsvps.reduce<Date | null>((d, r) => (r._max.createdAt && (!d || r._max.createdAt > d) ? r._max.createdAt : d), null);
+  if (lastRsvp) items.push({ at: lastRsvp, kind: "rsvp", text: `${totalRsvps} guest ${totalRsvps === 1 ? "reply" : "replies"} so far (latest)` });
+  for (const a of audits) items.push({ at: a.createdAt, kind: "admin", text: `${a.summary} — by ${a.actor}` });
+  return items.sort((a, b) => +b.at - +a.at);
+}
+
+/* ----------------------------------------------------------- invitations */
+
+export type InvitationFilter = { status?: string; design?: string; q?: string };
+
+/** Every invitation across every customer, newest first. */
+export async function allInvitations(f: InvitationFilter, limit = 300) {
+  await requireAdmin();
+  const status = (["draft", "published"] as const).find((s) => s === f.status);
+  const term = f.q?.trim();
+  return db.invitation.findMany({
+    where: {
+      ...(status ? { status } : {}),
+      ...(f.design ? { templateId: f.design } : {}),
+      ...(term
+        ? {
+            OR: [
+              { slug: { contains: term, mode: "insensitive" as const } },
+              { venueName: { contains: term, mode: "insensitive" as const } },
+              { event: { hostNames: { contains: term, mode: "insensitive" as const } } },
+              { event: { user: { email: { contains: term, mode: "insensitive" as const } } } },
+            ],
+          }
+        : {}),
+    },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: {
+      id: true, slug: true, status: true, templateId: true, ceremonyType: true, customCeremonyName: true,
+      date: true, viewCount: true, publishedAt: true, createdAt: true,
+      event: { select: { hostNames: true, eventType: true, user: { select: { id: true, email: true, name: true, suspendedAt: true } } } },
+      _count: { select: { rsvps: true } },
+    },
+  });
+}
+
+/** One invitation with its replies, for the admin's manage page. */
+export async function invitationDetail(id: string) {
+  await requireAdmin();
+  return db.invitation.findUnique({
+    where: { id },
+    select: {
+      id: true, slug: true, status: true, templateId: true, ceremonyType: true, customCeremonyName: true,
+      date: true, startTime: true, venueName: true, address: true, viewCount: true, publishedAt: true, createdAt: true, frameUrl: true,
+      event: { select: { id: true, hostNames: true, eventType: true, entitlement: true, user: { select: { id: true, email: true, name: true, suspendedAt: true } } } },
+      rsvps: { orderBy: { createdAt: "desc" } },
+    },
+  });
 }

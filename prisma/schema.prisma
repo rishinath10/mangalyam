@@ -102,9 +102,14 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   /// Once-a-day email summarising new replies. On unless the host opts out.
   rsvpDigest   Boolean  @default(true) @map("rsvp_digest")
+  /// Set by an admin: the customer cannot sign in and their invitations are
+  /// not shown to guests. Nothing is deleted; clearing it restores everything.
+  suspendedAt  DateTime? @map("suspended_at")
+  suspendReason String?  @map("suspend_reason")
 
   events      Event[]
   resetTokens PasswordResetToken[]
+  adminNotes  AdminNote[]
 
   @@map("users")
 }
@@ -202,6 +207,8 @@ model Invitation {
   publishedAt        DateTime?        @map("published_at")
   createdAt          DateTime         @default(now()) @map("created_at")
   updatedAt          DateTime         @updatedAt @map("updated_at")
+  /// Guest page views, counted on each visit to the public link.
+  viewCount          Int              @default(0) @map("view_count")
 
   event         Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   scheduleItems InvitationScheduleItem[]
@@ -438,4 +445,49 @@ model Quote {
 
   @@index([status, createdAt])
   @@map("quotes")
+}
+
+/**
+ * Settings the owner changes from the admin without a deploy: price, the
+ * launch offer, the site banner, hidden designs, the evening summary switch.
+ * One row per key; the value's shape is defined and validated in
+ * lib/settings.ts. A missing row means "use the environment / the default".
+ */
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@map("site_settings")
+}
+
+/** Every admin action, for "who changed this and when". Never edited. */
+model AdminAudit {
+  id         String   @id @default(uuid()) @db.Uuid
+  actor      String
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  summary    String
+  meta       Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_audit")
+}
+
+/** Private notes about a customer, seen only in the admin. */
+model AdminNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  author    String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("admin_notes")
 }

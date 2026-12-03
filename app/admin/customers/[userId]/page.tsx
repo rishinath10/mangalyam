@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { customerDetail } from "@/lib/admin/queries";
+import { customerDetail, customerHistory } from "@/lib/admin/queries";
+import { CustomerActions, CustomerNotes } from "@/components/admin/CustomerControls";
 import { humanise, ringgit, shortDate } from "@/lib/admin/format";
 import { EventActions } from "@/components/admin/EventActions";
 import { InvitationFrame } from "@/components/admin/InvitationFrame";
@@ -16,8 +17,10 @@ export default async function AdminCustomer({
   params: Promise<{ userId: string }>;
 }) {
   const { userId } = await params;
-  const user = await customerDetail(userId);
+  const [user, history] = await Promise.all([customerDetail(userId), customerHistory(userId)]);
   if (!user) notFound();
+  const paidSen = user.events.flatMap((e) => e.purchases).filter((p) => p.status === "paid").reduce((n, p) => n + p.amountSen, 0);
+  const published = user.events.flatMap((e) => e.invitations).filter((i) => i.status === "published").length;
 
   return (
     <div className="wrap">
@@ -26,12 +29,40 @@ export default async function AdminCustomer({
       </p>
 
       <div className="page-head">
-        <h1>{user.name || user.email}</h1>
-        <p className="muted">
-          {user.email} · joined {shortDate(user.createdAt)} · {user.events.length}{" "}
-          {user.events.length === 1 ? "event" : "events"}
-        </p>
+        <div>
+          <h1>
+            {user.name || user.email}
+            {user.suspendedAt && <span className="pill pill-failed" style={{ marginLeft: ".7rem", verticalAlign: "middle" }}>Suspended</span>}
+            {isAdminEmail(user.email) && <span className="pill pill-new" style={{ marginLeft: ".7rem", verticalAlign: "middle" }}>Admin</span>}
+          </h1>
+          <p className="muted">{user.email} · joined {shortDate(user.createdAt)}</p>
+        </div>
       </div>
+
+      {user.suspendedAt && (
+        <p className="notice notice-bad" style={{ marginBottom: "1.2rem" }}>
+          <b>Suspended {shortDate(user.suspendedAt)}.</b> They cannot sign in and guests cannot open their invitations.
+          {user.suspendReason ? ` Reason: ${user.suspendReason}` : ""}
+        </p>
+      )}
+
+      <div className="stat-row" style={{ marginBottom: "1.2rem" }}>
+        <div className="stat"><span className="stat-k">Events</span><b className="stat-v num">{user.events.length}</b></div>
+        <div className="stat"><span className="stat-k">Published</span><b className="stat-v num">{published}</b></div>
+        <div className="stat hi"><span className="stat-k">Paid</span><b className="stat-v num">{ringgit(paidSen)}</b></div>
+        <div className="stat"><span className="stat-k">Notes</span><b className="stat-v num">{user.adminNotes.length}</b></div>
+      </div>
+
+      <section className="panel" style={{ marginBottom: "1.6rem" }}>
+        <h2 style={{ marginBottom: ".8rem" }}>Actions</h2>
+        <CustomerActions
+          userId={user.id}
+          name={user.name}
+          email={user.email}
+          suspended={Boolean(user.suspendedAt)}
+          isAdmin={isAdminEmail(user.email)}
+        />
+      </section>
 
       {user.events.length === 0 && (
         <p className="muted">This customer has not created an event yet.</p>
@@ -118,7 +149,9 @@ export default async function AdminCustomer({
                       <th>Status</th>
                       <th>Design</th>
                       <th>Frame</th>
+                      <th className="r">Views</th>
                       <th className="r">RSVPs</th>
+                      <th className="r"><span className="sr-only">Manage</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -144,7 +177,9 @@ export default async function AdminCustomer({
                         <td>
                           <InvitationFrame invitationId={inv.id} frameUrl={inv.frameUrl} />
                         </td>
+                        <td className="r num">{inv.viewCount}</td>
                         <td className="r num">{inv._count.rsvps}</td>
+                        <td className="r"><Link className="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/invitations/${inv.id}`}>Manage</Link></td>
                       </tr>
                     ))}
                   </tbody>
@@ -154,6 +189,27 @@ export default async function AdminCustomer({
           </section>
         );
       })}
+      <div className="adm-two">
+        <section className="panel">
+          <h2 style={{ marginBottom: ".8rem" }}>Private notes</h2>
+          <CustomerNotes userId={user.id} notes={user.adminNotes.map((n) => ({ id: n.id, body: n.body, author: n.author, at: n.createdAt.toISOString() }))} />
+        </section>
+        <section className="panel">
+          <h2 style={{ marginBottom: ".8rem" }}>History</h2>
+          <ol className="timeline">
+            {history.map((h, i) => (
+              <li key={i} className={`tl-${h.kind}`}>
+                <span className="tl-dot" aria-hidden="true" />
+                <div>
+                  <p>{h.text}</p>
+                  <time dateTime={h.at.toISOString()}>{shortDate(h.at)}</time>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
       <section className="adm-danger-zone">
         <h2>Delete customer</h2>
         <p>Removes this account and everything in it, including live invitations and guest replies.</p>

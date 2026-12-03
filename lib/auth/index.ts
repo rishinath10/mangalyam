@@ -64,6 +64,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const ok = await bcrypt.compare(password, user.passwordHash);
         if (!ok) return null;
+        // Suspended by an admin: refused like a wrong password. The dashboard
+        // explains it to anyone still holding an older session.
+        if (user.suspendedAt) return null;
 
         // A clean sign-in clears the counter, so somebody who fumbled their
         // password four times is not then locked out of their own account by

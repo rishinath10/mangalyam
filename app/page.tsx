@@ -1,3 +1,4 @@
+import { SiteBanner } from "@/components/site/SiteBanner";
 import { Mascot } from "@/components/mascot/Mascot";
 import Image from "next/image";
 import Link from "next/link";
@@ -143,6 +144,7 @@ export default async function HomePage() {
     <>
       <Particles />
       <Reveal />
+      <SiteBanner />
       <SiteNav signedIn={signedIn} />
 
       <div className="page-shell" id="main" tabIndex={-1}>
