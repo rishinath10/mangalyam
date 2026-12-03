@@ -44,8 +44,7 @@ ${card(1794,"kanchi-mayil",18,22,56,"60th Birthday","Rajendran","Turns 60","Sund
 <!-- tile 3 -->
 <div class="a d" style="left:2160px;width:1080px;top:150px;text-align:center;font-size:82px;line-height:1.08">Share on WhatsApp.<br><span class="it">Track every RSVP.</span></div>
 <div class="a" style="left:2160px;width:1080px;top:395px;text-align:center"><span class="pill">Free until 31 December</span></div>
-<div class="a d it" style="left:2160px;width:1080px;top:525px;text-align:center;font-size:76px">mangalyam.my</div>
-<img class="a m" src="${d("public/mascot/wave.webp")}" style="left:2700px;top:660px;height:510px;transform:translateX(-50%)">
+<img class="a m" src="${d("public/mascot/wave.webp")}" style="left:2700px;top:560px;height:610px;transform:translateX(-50%)">
 <div class="a" style="left:0px;width:1080px;top:1222px;text-align:center"><span class="foot">www.mangalyam.my</span></div>
 <div class="a" style="left:1080px;width:1080px;top:1222px;text-align:center"><span class="foot">www.mangalyam.my</span></div>
 <div class="a" style="left:2160px;width:1080px;top:1222px;text-align:center"><span class="foot">www.mangalyam.my</span></div>
