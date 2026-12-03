@@ -1,3 +1,4 @@
+import { Motion } from "@/components/site/Motion";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { COMPANY, whatsappLink } from "@/lib/company";
 import { SiteBanner } from "@/components/site/SiteBanner";
@@ -222,6 +223,7 @@ export default async function HomePage() {
     <>
       <Particles />
       <Reveal />
+      <Motion />
       <script
         type="application/ld+json"
         // Escaped so a "<" in any text can never close the script tag early.
@@ -242,7 +244,7 @@ export default async function HomePage() {
                   Free until {freeUntil}
                 </p>
               )}
-              <h1>
+              <h1 data-split>
                 An e-invitation for
                 <em>every event you hold</em>
               </h1>
@@ -304,7 +306,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Choose your card</p>
-              <h2>{countWord(designs.length)} designs, painted not decorated</h2>
+              <h2 data-split>{countWord(designs.length)} designs, painted not decorated</h2>
               <p>
                 Pick one and open it. Every design recolours to the day — a muhurtham
                 in kumkum, a housewarming in mango-leaf green, a sixtieth in plum —{" "}
@@ -327,7 +329,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Why Mangalyam</p>
-              <h2>Made for the way our families celebrate</h2>
+              <h2 data-split>Made for the way our families celebrate</h2>
             </div>
             <div className="why-grid">
               {WHY.map((w, i) => (
@@ -346,7 +348,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Every event, not only weddings</p>
-              <h2>From weddings to temple ceremonies</h2>
+              <h2 data-split>From weddings to temple ceremonies</h2>
               <p>
                 A naming ceremony is not a wedding and a Deepavali open house is
                 neither, so none of them share an invitation. Each occasion gets its
@@ -390,7 +392,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">How it works</p>
-              <h2>Answer six questions. Send the link.</h2>
+              <h2 data-split>Answer six questions. Send the link.</h2>
             </div>
             <div className="bento">
               {STEPS.map((s, i) => (
@@ -420,7 +422,7 @@ export default async function HomePage() {
               <p className="kick">
                 Our story<span className="dash" />
               </p>
-              <h2 style={{ fontSize: "var(--t-2xl)", marginTop: ".9rem" }}>
+              <h2 data-split style={{ fontSize: "var(--t-2xl)", marginTop: ".9rem" }}>
                 Rooted in Culture,
                 <br />
                 Designed for Today
@@ -474,7 +476,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Before the invitations</p>
-              <h2>Every celebration is timed by the stars</h2>
+              <h2 data-split>Every celebration is timed by the stars</h2>
               <p>
                 A naming ceremony is held on the baby&rsquo;s star. A sixtieth is
                 celebrated when the birth star returns. Find yours here, drawn as
@@ -492,7 +494,7 @@ export default async function HomePage() {
               {freeUntil ? (
                 <>
                   <p className="kick">Our opening gift</p>
-                  <h2>Free until {withFigures(freeUntil)}.</h2>
+                  <h2 data-split>Free until {withFigures(freeUntil)}.</h2>
                   <p>
                     Publish your invitation before then and it is yours — it stays
                     live after the offer ends, with everything included. No card
@@ -502,7 +504,7 @@ export default async function HomePage() {
               ) : (
                 <>
                   <p className="kick">One invitation, one payment</p>
-                  <h2>Pay once. No subscription.</h2>
+                  <h2 data-split>Pay once. No subscription.</h2>
                   <p>
                     One price for one invitation, and everything is in it. No tiers to
                     compare, nothing held back for a bigger plan.
@@ -533,7 +535,7 @@ export default async function HomePage() {
                 ) : (
                   <>
                     {price ? (
-                      <b className="price-fig num">{price}</b>
+                      <b className="price-fig num" data-countup>{price}</b>
                     ) : (
                       <b className="price-fig num price-tbc">Price to be confirmed</b>
                     )}
@@ -590,7 +592,7 @@ export default async function HomePage() {
           <div className="wrap bento">
             <div className="t t--center rv c5">
               <p className="kick">Questions</p>
-              <h2 style={{ fontSize: "var(--t-2xl)", marginTop: ".9rem" }}>Before you start</h2>
+              <h2 data-split style={{ fontSize: "var(--t-2xl)", marginTop: ".9rem" }}>Before you start</h2>
               <p className="muted" style={{ marginTop: ".9rem" }}>
                 Anything else, ask us — a person answers.
               </p>
@@ -619,7 +621,7 @@ export default async function HomePage() {
               />
               <div className="ov">
                 <div>
-                  <h2>
+                  <h2 data-split>
                     Send your next event as{" "}
                     <em style={{ fontStyle: "italic", color: "var(--gold-lt)" }}>
                       one beautiful link
