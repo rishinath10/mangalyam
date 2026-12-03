@@ -1,3 +1,5 @@
+import { WhatsAppButton } from "@/components/site/WhatsAppButton";
+import { COMPANY, whatsappLink } from "@/lib/company";
 import { SiteBanner } from "@/components/site/SiteBanner";
 import { Mascot } from "@/components/mascot/Mascot";
 import Image from "next/image";
@@ -14,7 +16,7 @@ import { BirthStarFinder } from "@/components/site/BirthStarFinder";
 import { DesignCard } from "@/components/site/DesignCard";
 import { DesignShowcase } from "@/components/site/DesignShowcase";
 import { Arrow, Tick } from "@/components/site/Icons";
-import { priceLabel } from "@/lib/pricing";
+import { priceSen, priceLabel } from "@/lib/pricing";
 import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
 import { OPENING_STYLES } from "@/lib/validation";
 import { Particles } from "@/components/site/Particles";
@@ -53,6 +55,22 @@ const INCLUDED = [
 ];
 
 const FAQ = [
+  {
+    q: "Do I have to pay before I see my invitation?",
+    a: "No. Choose a design, fill in your details and open the real invitation on your phone first. You only pay when you publish it for your guests.",
+  },
+  {
+    q: "Is everything really included in one price?",
+    a: "Yes. Every design, music, gallery, schedule, countdown, gift details and unlimited RSVPs are in the one price. There is no premium tier and nothing to add on.",
+  },
+  {
+    q: "Can you design and build it for us?",
+    a: "Yes. Message us on WhatsApp with your ceremony and ideas, and we build the whole invitation for you — including fully custom artwork if you want it. We quote you directly.",
+  },
+  {
+    q: "Do you do invitations for temples, associations and NGOs?",
+    a: "Yes. Community events, temple festivals and volunteer drives can have custom designs, registration forms and large guest lists. Talk to us on WhatsApp and we will plan it with you.",
+  },
   {
     q: "Do guests need an account to RSVP?",
     a: "No. They open the link, type their name and tap reply. Nothing to download, nothing to sign up for.",
@@ -108,9 +126,69 @@ const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
  * without symbols (e.g. 60123456789); the mailto is the fallback so the button
  * is never dead.
  */
-const CONTACT_HREF = process.env.NEXT_PUBLIC_CONTACT_WHATSAPP
-  ? `https://wa.me/${process.env.NEXT_PUBLIC_CONTACT_WHATSAPP}`
-  : "mailto:hello@mangalyam.my";
+const ORG_HREF = whatsappLink("Hi Mangalyam, we're an organisation / NGO and would like invitations or a registration page for our event.");
+const CUSTOM_HREF = whatsappLink("Hi Mangalyam, I'd like you to design and build our invitation for us.");
+
+/** What sets us apart, said plainly. */
+const WHY = [
+  {
+    k: "See it before you pay",
+    t: "Build your whole invitation, open it on your phone, show your family. You only pay when you are ready to publish.",
+  },
+  {
+    k: "Everything included",
+    t: "Music, gallery, schedule, countdown, gift details, unlimited RSVPs. One price, no premium tier holding the good parts back.",
+  },
+  {
+    k: "Made for our ceremonies",
+    t: "Muhurtham, Nalangu, Valaikappu, naming ceremonies, sixtieth birthdays, Griha Pravesham — designs and wording that know the difference.",
+  },
+  {
+    k: "Painted, not templated",
+    t: "A small set of hand-painted designs in kumkum, temple gold and Kanchipuram silk, instead of hundreds of look-alikes.",
+  },
+];
+
+function priceSenOrNull(): number | null {
+  try {
+    return priceSen();
+  } catch {
+    return null;
+  }
+}
+
+/** What Google reads about us: who we are, what we sell, and the FAQ. */
+function structuredData(sen: number | null) {
+  const url = `https://${COMPANY.site}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${url}/#org`,
+        name: COMPANY.brand,
+        legalName: COMPANY.legalName,
+        url,
+        email: COMPANY.email,
+        areaServed: "MY",
+        contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: `https://wa.me/${COMPANY.whatsapp}`, availableLanguage: ["English", "Tamil", "Malay"] },
+      },
+      {
+        "@type": "Product",
+        name: "Mangalyam e-invitation",
+        description: "A digital invitation for Malaysian Indian weddings and celebrations, shared on WhatsApp, with RSVPs, gallery, music and gift details included.",
+        brand: { "@id": `${url}/#org` },
+        ...(sen
+          ? { offers: { "@type": "Offer", price: (sen / 100).toFixed(2), priceCurrency: "MYR", availability: "https://schema.org/InStock", url: `${url}/create` } }
+          : {}),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+    ],
+  };
+}
 
 export default async function HomePage() {
   const session = await auth();
@@ -144,8 +222,14 @@ export default async function HomePage() {
     <>
       <Particles />
       <Reveal />
+      <script
+        type="application/ld+json"
+        // Escaped so a "<" in any text can never close the script tag early.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(priceSenOrNull())).replace(/</g, "\\u003c") }}
+      />
       <SiteBanner />
       <SiteNav signedIn={signedIn} />
+      <WhatsAppButton />
 
       <div className="page-shell" id="main" tabIndex={-1}>
         {/* ---------- hero ---------- */}
@@ -167,6 +251,7 @@ export default async function HomePage() {
                 open houses. One link, sent on WhatsApp, that opens like a card and
                 counts its own replies.
               </p>
+              <p className="hero-promise">Design it free. Pay only when you&rsquo;re happy.</p>
               <div className="hero-cta">
                 <Link className="btn btn-gold" href="/create">
                   Create your invitation <Arrow />
@@ -175,6 +260,12 @@ export default async function HomePage() {
                   See it open
                 </Link>
               </div>
+              <ul className="hero-trust" aria-label="Why families choose Mangalyam">
+                <li>Try before you pay</li>
+                <li>{price && !freeUntil ? `${price}, everything included` : "Everything included"}</li>
+                <li>No subscription</li>
+                <li>Live in minutes</li>
+              </ul>
               <Mascot
                 pose="namaste"
                 swap="wave"
@@ -228,6 +319,25 @@ export default async function HomePage() {
               )}
               sampleDate={sampleDate}
             />
+          </div>
+        </section>
+
+        {/* ---------- why ---------- */}
+        <section className="sec tone-cream" id="why">
+          <div className="wrap">
+            <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
+              <p className="kick">Why Mangalyam</p>
+              <h2>Made for the way our families celebrate</h2>
+            </div>
+            <div className="why-grid">
+              {WHY.map((w, i) => (
+                <div key={w.k} className="t t--lift rv why-card">
+                  <span className="why-n num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{w.k}</h3>
+                  <p>{w.t}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -407,7 +517,8 @@ export default async function HomePage() {
               className="price-guide rv"
             />
             <div className="bento">
-              <div className="t t--2 t--lit rv c6 price-card">
+              <div className="t t--2 t--lit rv c4 price-card">
+                <p className="kick">Self-serve</p>
                 {/* priceLabel() returns null until PRICE_STANDARD_SEN is set, so
                     the page stays honest before launch instead of inventing a
                     figure or crashing on a missing variable. */}
@@ -416,7 +527,7 @@ export default async function HomePage() {
                     <b className="price-fig num">Free</b>
                     <p className="inc">
                       one invitation, yours to keep
-                      {price && paidFrom && <> · {price} from {withFigures(paidFrom)}</>}
+                      {price && paidFrom && <> · {price} all in from {withFigures(paidFrom)}</>}
                     </p>
                   </>
                 ) : (
@@ -426,7 +537,7 @@ export default async function HomePage() {
                     ) : (
                       <b className="price-fig num price-tbc">Price to be confirmed</b>
                     )}
-                    <p className="inc">one invitation, yours to keep</p>
+                    <p className="inc">one invitation, everything included</p>
                   </>
                 )}
                 <ul>
@@ -442,18 +553,29 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              {/* Anything larger is a conversation, not a checkout. It sits
-                  beside the price rather than above it — it is not an upgrade. */}
-              <div className="t t--lift rv c6 quote-card">
-                <p className="kick">Something larger</p>
-                <h3>More than one, or something bespoke</h3>
+              <div className="t t--lift rv c4 quote-card">
+                <p className="kick">Organisations &amp; NGOs</p>
+                <h3>Temples, associations, community events</h3>
                 <p className="muted">
-                  A wedding with an invitation per ceremony, several occasions in one
-                  season, or artwork drawn for you by hand. Tell us what you are
-                  planning and we will price it directly.
+                  Custom designs in your colours, registration forms for volunteers and
+                  members, and large guest lists handled properly.
                 </p>
-                <a className="btn btn-line" href={CONTACT_HREF}>
-                  Message us on WhatsApp <Arrow />
+                <b className="quote-fig">Custom quote</b>
+                <a className="btn btn-line" href={ORG_HREF} target="_blank" rel="noopener noreferrer">
+                  Talk to us on WhatsApp <Arrow />
+                </a>
+              </div>
+
+              <div className="t t--lift rv c4 quote-card">
+                <p className="kick">Done for you</p>
+                <h3>We design and build everything</h3>
+                <p className="muted">
+                  Fully custom artwork, an invitation for every ceremony, or features
+                  made for your day. Tell us what you are planning.
+                </p>
+                <b className="quote-fig">Custom quote</b>
+                <a className="btn btn-line" href={CUSTOM_HREF} target="_blank" rel="noopener noreferrer">
+                  Talk to us on WhatsApp <Arrow />
                 </a>
                 <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".8rem" }}>
                   Usually answered the same day.

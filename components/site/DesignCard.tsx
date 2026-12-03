@@ -37,7 +37,7 @@ export function DesignCard({
         style={{ background: t.surface, color: t.ink }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="dsn-scene" src={scene} alt="" loading="lazy" decoding="async" />
+        <img className="dsn-scene" src={scene} alt={`${design.name} e-invitation design`} loading="lazy" decoding="async" />
         <span
           className="dsn-painted-text"
           style={{ top: `${box?.top ?? 31}%`, bottom: `${box?.bottom ?? 35}%` }}

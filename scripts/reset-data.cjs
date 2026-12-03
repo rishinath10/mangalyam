@@ -9,6 +9,7 @@
  * admin activity log. Admin accounts, designs, quotes and settings are kept.
  * Uploaded photos are left in storage; they are unreachable once the rows go.
  */
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- plain Node script run outside the app
 const { PrismaClient } = require("@prisma/client");
 
 (async () => {

@@ -1,3 +1,4 @@
+import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { SiteBanner } from "@/components/site/SiteBanner";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
@@ -31,6 +32,7 @@ export default async function CreatePage() {
   return (
     <div className="tone-dark wz-shell">
       <SiteBanner />
+      <WhatsAppButton raised message="Hi Mangalyam, I'm creating an invitation and need some help." />
       <Particles />
 
       <header className="wz-bar">

@@ -66,7 +66,7 @@ export function Mascot({
       <img
         className={`mascot-img mascot-${layer}`}
         src={`/mascot/${name}.webp`}
-        alt=""
+        alt={layer === "a" ? "Little Aiyer, the Mangalyam guide" : ""}
         width={pw}
         height={ph}
         loading="lazy"

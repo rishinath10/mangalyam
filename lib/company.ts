@@ -35,7 +35,17 @@ export const COMPANY = {
    * null; fill it in and it appears everywhere at once.
    */
   phone: null as string | null,
+  /**
+   * The WhatsApp number customers message for help, custom designs and
+   * organisation work. International form, digits only.
+   */
+  whatsapp: "60189293609",
   /** When these documents were last changed. Update with the text, not by hand
    *  at some later date — a stale date makes a policy look abandoned. */
   policiesUpdated: "11 September 2026",
 } as const;
+
+/** A wa.me link that opens WhatsApp with a message already typed. */
+export function whatsappLink(message: string): string {
+  return `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(message)}`;
+}

@@ -84,7 +84,8 @@ const karla = localFont({
 });
 
 const DESCRIPTION =
-  "E-invitations for Malaysian Indian families — weddings, naming ceremonies, housewarmings, temple consecrations and community celebrations. One link, sent on WhatsApp, with RSVPs included. One flat price, no subscription.";
+  "Digital wedding and event invitations for Malaysian Indian families — Muhurtham, Nalangu, Valaikappu, naming ceremonies, housewarmings and more. Design it free, share on WhatsApp, track RSVPs. One price, everything included.";
+const TITLE = `Indian Wedding & Event E-Invitations in Malaysia | ${COMPANY.brand}`;
 
 export const metadata: Metadata = {
   /**
@@ -102,7 +103,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL ?? `https://${COMPANY.site}`,
   ),
   title: {
-    default: `${COMPANY.brand} — e-invitations for every event you hold`,
+    default: TITLE,
     template: `%s · ${COMPANY.brand}`,
   },
   description: DESCRIPTION,
@@ -111,13 +112,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: COMPANY.brand,
     locale: "en_MY",
-    title: `${COMPANY.brand} — e-invitations for every event you hold`,
+    title: TITLE,
     description: DESCRIPTION,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${COMPANY.brand} — e-invitations for every event you hold`,
+    title: TITLE,
     description: DESCRIPTION,
   },
 };
@@ -127,7 +128,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en"
+      lang="en-MY"
       className={`${serif.variable} ${figure.variable} ${ui.variable} ${marcellus.variable} ${gilda.variable} ${karla.variable}`}
     >
       <body>{children}</body>

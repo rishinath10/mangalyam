@@ -2778,3 +2778,24 @@ span.num,.cer-tile b .num,.occ b .num,.pillars .n .num{display:inline;margin:0;f
 .kv dd{margin:0;color:var(--adm-ink);word-break:break-word}
 .kv a{color:var(--adm-wine)}
 .adm-shell .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem}
+
+/* Landing: promise, trust strip, why, pricing extras, WhatsApp */
+.hero-promise{margin-top:1rem;font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem,2.2vw,1.45rem);color:var(--gold-lt)}
+.hero-trust{list-style:none;margin:1.5rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem .55rem}
+.hero-trust li{font-size:var(--t-xs);letter-spacing:.06em;padding:.42rem .8rem;border-radius:99px;border:1px solid var(--edge-hi);color:var(--ink-1);background:var(--glass)}
+.hero-trust li::before{content:"✓";color:var(--gold-lt);margin-right:.4rem}
+@media (max-width: 900px){.hero-trust{justify-content:center}}
+.why-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+@media (max-width: 1000px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 560px){.why-grid{grid-template-columns:minmax(0,1fr)}}
+.why-card{display:flex;flex-direction:column;gap:.55rem}
+.why-n{font-family:var(--figure);color:var(--accent);font-size:1.2rem}
+.why-card h3{font-size:var(--t-lg);color:var(--head)}
+.why-card p{color:var(--ink-2);font-size:var(--t-sm);line-height:1.6}
+.quote-fig{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.6rem,3vw,2.1rem);color:var(--head);margin:auto 0 1.1rem;padding-top:.9rem}
+.quote-card .btn{align-self:flex-start}
+.wa-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:.5rem;height:54px;padding:0 1.05rem 0 .85rem;border-radius:99px;background:#1FAF55;color:#fff;text-decoration:none;font-size:.9rem;font-weight:500;box-shadow:0 10px 26px -8px rgba(0,0,0,.45)}
+.wa-fab:hover{background:#18964A}
+.wa-fab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width: 640px){.wa-fab .wa-label{display:none}.wa-fab{width:54px;padding:0;justify-content:center}}
+@media (max-width: 900px){.wa-fab--raised{bottom:calc(96px + env(safe-area-inset-bottom))}}
