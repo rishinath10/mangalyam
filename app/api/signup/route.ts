@@ -4,6 +4,8 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { signupSchema } from "@/lib/auth/schemas";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { sendInBackground } from "@/lib/email/send";
+import { welcome } from "@/lib/email/notify";
 
 /**
  * Five accounts per address per hour.
@@ -47,6 +49,7 @@ export async function POST(req: Request) {
       data: { name, email: email.toLowerCase(), passwordHash },
       select: { id: true, email: true, name: true },
     });
+    sendInBackground(welcome(user.id));
     return NextResponse.json(user, { status: 201 });
   } catch (err) {
     // Unique constraint on users.email — reported as a field error rather than

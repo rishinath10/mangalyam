@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { paymentGateway } from "@/lib/payments";
+import { sendInBackground } from "@/lib/email/send";
+import { paymentReceipt } from "@/lib/email/notify";
 import { STANDARD_ENTITLEMENT } from "@/lib/pricing";
 
 // The signature is computed over the exact bytes Stripe sent, so this route
@@ -84,5 +86,6 @@ export async function POST(req: Request) {
     }),
   ]);
 
+  sendInBackground(paymentReceipt(purchase.id));
   return NextResponse.json({ received: true });
 }

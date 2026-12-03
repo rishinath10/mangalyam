@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/Button";
@@ -55,6 +56,9 @@ export function LoginForm() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+      <p className="auth-forgot">
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
 
       {error && (
         <p role="alert" className="notice notice-bad">

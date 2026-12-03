@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { badRequest, handle, parseBody } from "@/lib/api";
 import { requireInvitation } from "@/lib/auth/ownership";
 import { assertCanPublish, claimLaunchEntitlement } from "@/lib/entitlements";
+import { sendInBackground } from "@/lib/email/send";
+import { invitationLive } from "@/lib/email/notify";
 import { z } from "zod";
 
 type Params = { params: Promise<{ invitationId: string }> };
@@ -44,7 +46,8 @@ export async function POST(req: Request, { params }: Params) {
       await assertCanPublish(invitation.eventId, entitlement);
     }
 
-    return db.invitation.update({
+    const firstLaunch = !invitation.publishedAt;
+    const published = await db.invitation.update({
       where: { id: invitation.id },
       data: {
         status: "published",
@@ -53,5 +56,8 @@ export async function POST(req: Request, { params }: Params) {
       },
       select: { id: true, status: true, slug: true, publishedAt: true },
     });
+    // Once, on the first launch: re-publishing after an edit is not news.
+    if (firstLaunch) sendInBackground(invitationLive(invitation.id));
+    return published;
   });
 }

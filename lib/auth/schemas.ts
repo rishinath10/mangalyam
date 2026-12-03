@@ -29,7 +29,7 @@ const TOO_COMMON = [
   "invitation", "malaysia",
 ];
 
-const strongPassword = z
+export const strongPassword = z
   .string()
   .min(10, "Use at least 10 characters — length matters more than symbols")
   .max(200)

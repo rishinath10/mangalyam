@@ -100,8 +100,11 @@ model User {
   passwordHash String   @map("password_hash")
   name         String?
   createdAt    DateTime @default(now()) @map("created_at")
+  /// Once-a-day email summarising new replies. On unless the host opts out.
+  rsvpDigest   Boolean  @default(true) @map("rsvp_digest")
 
-  events Event[]
+  events      Event[]
+  resetTokens PasswordResetToken[]
 
   @@map("users")
 }
@@ -302,11 +305,29 @@ model Rsvp {
   mealPreference String?  @map("meal_preference")
   message        String?
   createdAt      DateTime @default(now()) @map("created_at")
+  /// When this reply went out in the host's daily summary. Null until then.
+  digestedAt     DateTime? @map("digested_at")
 
   invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
 
   @@index([invitationId])
+  @@index([digestedAt])
   @@map("rsvps")
+}
+
+/// A single-use password reset link. Only the token's SHA-256 is stored.
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }
 
 model Template {

@@ -7,6 +7,7 @@ import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { withFigures } from "@/lib/typography";
 import { freeUntilLabel } from "@/lib/launch";
 import { CopyLink } from "@/components/share/CopyLink";
+import { DigestToggle } from "@/components/dashboard/DigestToggle";
 
 export const metadata = { title: "Your events" };
 
@@ -31,6 +32,7 @@ export default async function DashboardPage() {
   });
 
   const freeUntil = freeUntilLabel();
+  const me = await db.user.findUnique({ where: { id: userId }, select: { rsvpDigest: true } });
 
   return (
     <>
@@ -40,6 +42,8 @@ export default async function DashboardPage() {
           <p>A wedding holds a separate invitation for every ceremony. Every other occasion holds one.</p>
         </div>
       </div>
+
+      {events.length > 0 && <DigestToggle initial={me?.rsvpDigest ?? true} />}
 
       {/* There is one way to start an invitation, and it is the same one a
           visitor with no account uses: the wizard at /create. Keeping a second,

@@ -2515,3 +2515,16 @@ span.num,.cer-tile b .num,.occ b .num,.pillars .n .num{display:inline;margin:0;f
 /* Preview phones scroll like a real phone: no desktop scrollbar down the side. */
 .phone-scroll{scrollbar-width:none}
 .phone-scroll::-webkit-scrollbar{display:none}
+
+.auth-forgot{margin:-.4rem 0 0;text-align:right;font-size:var(--t-sm)}
+.auth-forgot a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+
+/* The dashboard's email summary switch. */
+.digest-toggle{display:flex;align-items:center;gap:1rem;justify-content:space-between;margin:0 0 1.6rem;padding:1rem 1.2rem}
+.digest-toggle b{display:block;font-weight:500;color:var(--head)}
+.digest-toggle span{display:block;font-size:var(--t-sm);color:var(--ink-3);margin-top:.2rem}
+.digest-toggle .digest-err{color:#F0B4B4}
+.digest-switch{flex:none;position:relative;width:52px;height:30px;border-radius:100px;border:1px solid var(--edge-hi);background:rgba(255,255,255,.08);cursor:pointer;transition:background .2s}
+.digest-switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink-2);transition:transform .2s,background .2s}
+.digest-switch[aria-checked="true"]{background:var(--gold);border-color:transparent}
+.digest-switch[aria-checked="true"] i{transform:translateX(22px);background:#1A0A05}
