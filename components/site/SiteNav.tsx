@@ -1,40 +1,93 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { COMPANY } from "@/lib/company";
+import { useEffect, useRef, useState } from "react";
+import { COMPANY, whatsappLink } from "@/lib/company";
+import { Mascot } from "@/components/mascot/Mascot";
 
-/** Four destinations. Everything else is reachable by scrolling. */
+/** The sections the header can highlight as you scroll past them. */
 const LINKS = [
-  { href: "/#designs", label: "Designs" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#stars", label: "Your star" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/#designs", id: "designs", label: "Designs" },
+  { href: "/#how", id: "how", label: "How it works" },
+  { href: "/#pricing", id: "pricing", label: "Pricing" },
 ];
 
+/** Each occasion opens the wizard with that occasion already chosen. */
+const OCCASIONS = [
+  { type: "wedding", label: "Wedding", note: "Muhurtham, Nalangu, Reception" },
+  { type: "naming_ceremony", label: "Naming Ceremony", note: "Welcoming a new baby" },
+  { type: "housewarming", label: "Housewarming", note: "Griha Pravesham" },
+  { type: "sixtieth_birthday", label: "60th Birthday", note: "Sashtiabdapoorthi" },
+  { type: "temple_consecration", label: "Temple Consecration", note: "Kumbhabhishekam" },
+  { type: "home_pooja", label: "Home Pooja", note: "A prayer at home" },
+  { type: "community_event", label: "Community Event", note: "Deepavali open house and more" },
+];
+
+/** A small four-point star: the brand mark until the new logo arrives. */
+function Mark() {
+  return (
+    <svg className="nav-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z" />
+    </svg>
+  );
+}
+
 /**
- * The site's header: a wordmark, four links and one way in.
+ * The site's header: a floating gold capsule.
  *
- * It stays put. At the top of the page it has no background at all, so the
- * hero reads as the page rather than as something under a toolbar; once the
- * page has moved beneath it, it takes a thin veil so the links stay legible
- * over whatever is passing behind.
+ * It floats a little below the top edge so the hero reads as the page, with
+ * the capsule resting on it like a clasp. Once the page has moved beneath
+ * it, it tightens and takes a firmer glass so the links stay legible over any
+ * section. When the owner's announcement banner is showing, the capsule
+ * starts below it and slides up as the banner scrolls away.
  */
 export function SiteNav({ signedIn }: { signedIn: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [occ, setOcc] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const occRef = useRef<HTMLDivElement>(null);
 
+  // Scroll: tighten the capsule, and keep it clear of the banner.
   useEffect(() => {
-    const onScroll = () => setScrolled(scrollY > 12);
+    const banner = document.querySelector<HTMLElement>(".site-banner");
+    const onScroll = () => {
+      setScrolled(scrollY > 12);
+      const bh = banner?.offsetHeight ?? 0;
+      navRef.current?.style.setProperty("--nav-top", `${Math.max(10, bh + 14 - scrollY)}px`);
+    };
     addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
     onScroll();
-    return () => removeEventListener("scroll", onScroll);
+    return () => {
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  // a sheet that covers the page must not leave the page scrolling behind it
+  // Highlight the section in view.
+  useEffect(() => {
+    const els = LINKS.map((l) => document.getElementById(l.id)).filter((e): e is HTMLElement => Boolean(e));
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+
+  // Full-screen menu: lock the page and close on Escape.
   useEffect(() => {
     document.body.style.overflow = menu ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      setOcc(false);
+    };
     addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
@@ -42,27 +95,48 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
     };
   }, [menu]);
 
-  const cta = signedIn
-    ? { href: "/dashboard", label: "Dashboard" }
-    : { href: "/create", label: "Create" };
+  // Occasions drop-down closes on any click outside it.
+  useEffect(() => {
+    if (!occ) return;
+    const onDown = (e: MouseEvent) => {
+      if (!occRef.current?.contains(e.target as Node)) setOcc(false);
+    };
+    addEventListener("mousedown", onDown);
+    return () => removeEventListener("mousedown", onDown);
+  }, [occ]);
+
+  const cta = signedIn ? { href: "/dashboard", label: "Dashboard" } : { href: "/create", label: "Create" };
+  const close = () => setMenu(false);
 
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header
-        className="nav"
-        data-scrolled={scrolled ? "" : undefined}
-      >
+      <header ref={navRef} className="nav" data-scrolled={scrolled ? "" : undefined}>
         <div className="nav-in">
           <Link href="/#top" className="nav-brand" aria-label={`${COMPANY.brand} — home`}>
+            <Mark />
             <span className="wm">{COMPANY.wordmark}</span>
           </Link>
 
           <nav className="nav-links" aria-label="Site">
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href}>
+            <Link href="/#designs" aria-current={active === "designs" ? "true" : undefined}>Designs</Link>
+            <div className="nav-occ" ref={occRef}>
+              <button type="button" aria-expanded={occ} aria-controls="nav-occ-menu" onClick={() => setOcc((o) => !o)}>
+                Occasions <span className="nav-caret" aria-hidden="true">▾</span>
+              </button>
+              <div id="nav-occ-menu" className="nav-occ-menu" data-open={occ ? "" : undefined}>
+                {OCCASIONS.map((o) => (
+                  <Link key={o.type} href={`/create?occasion=${o.type}`} onClick={() => setOcc(false)}>
+                    <b>{o.label}</b>
+                    <span>{o.note}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+            {LINKS.slice(1).map((l) => (
+              <Link key={l.href} href={l.href} aria-current={active === l.id ? "true" : undefined}>
                 {l.label}
               </Link>
             ))}
@@ -70,7 +144,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
           </nav>
 
           <Link className="nav-cta" href={cta.href}>
-            {cta.label}
+            {cta.label} <span aria-hidden="true">→</span>
           </Link>
 
           <button
@@ -78,6 +152,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
             className="nav-burger"
             aria-label={menu ? "Close menu" : "Open menu"}
             aria-expanded={menu}
+            aria-controls="nav-sheet"
             onClick={() => setMenu((m) => !m)}
             data-open={menu ? "" : undefined}
           >
@@ -86,22 +161,42 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
         </div>
       </header>
 
-      <div className="nav-sheet" data-open={menu ? "" : undefined} inert={!menu}>
-        <nav aria-label="Site">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setMenu(false)}>
-              {l.label}
+      <div id="nav-sheet" className="nav-sheet" data-open={menu ? "" : undefined} inert={!menu}>
+        <div className="sheet-in">
+          <nav className="sheet-links" aria-label="Site">
+            {[{ href: "/#designs", label: "Designs" }, ...LINKS.slice(1), { href: "/#stars", label: "Your birth star" }].map((l, i) => (
+              <Link key={l.href} href={l.href} onClick={close} style={{ transitionDelay: `${0.06 + i * 0.05}s` }}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+
+          <p className="sheet-kick">Occasions</p>
+          <div className="sheet-occ">
+            {OCCASIONS.map((o) => (
+              <Link key={o.type} href={`/create?occasion=${o.type}`} onClick={close}>
+                {o.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="sheet-foot">
+            <Link className="btn btn-gold" href={signedIn ? "/dashboard" : "/create"} onClick={close}>
+              {signedIn ? "Your dashboard" : "Create your invitation"}
             </Link>
-          ))}
-          {!signedIn && (
-            <Link href="/login" onClick={() => setMenu(false)}>
-              Sign in
-            </Link>
-          )}
-          <Link href={signedIn ? "/dashboard" : "/create"} onClick={() => setMenu(false)}>
-            {signedIn ? "Your dashboard" : "Create your invitation"}
-          </Link>
-        </nav>
+            <div className="sheet-row">
+              {!signedIn && (
+                <Link className="sheet-signin" href="/login" onClick={close}>
+                  Sign in
+                </Link>
+              )}
+              <a className="sheet-wa" href={whatsappLink("Hi Mangalyam, I have a question.")} target="_blank" rel="noopener noreferrer">
+                WhatsApp us
+              </a>
+            </div>
+          </div>
+        </div>
+        <Mascot pose="peek" height={120} enter="none" className="sheet-aiyer" />
       </div>
     </>
   );
