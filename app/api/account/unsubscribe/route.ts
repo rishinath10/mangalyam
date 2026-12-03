@@ -25,5 +25,5 @@ export async function GET(req: Request) {
     return page("That link did not work", "You can turn the daily summary off from your dashboard instead.");
   }
   await db.user.updateMany({ where: { id: u }, data: { rsvpDigest: false } });
-  return page("Daily summaries are off", "You will not get the morning summary of replies any more. Your replies are still in your dashboard, and you can turn the summary back on there.");
+  return page("Daily summaries are off", "You will not get the evening summary of replies any more. Your replies are still in your dashboard, and you can turn the summary back on there.");
 }

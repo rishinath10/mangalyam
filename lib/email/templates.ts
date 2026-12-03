@@ -65,7 +65,7 @@ export function welcomeEmail(to: string, name: string | null): Mail {
       body:
         p(hi) +
         p("Thank you for joining. Making an invitation takes a few minutes: pick the occasion, choose a design, add the details, and send one link on WhatsApp.") +
-        p("Guests open it like a card, get directions in a tap, and reply without signing up. You see every reply in your dashboard, and a short summary in your inbox each morning.") +
+        p("Guests open it like a card, get directions in a tap, and reply without signing up. You see every reply in your dashboard, and a short summary in your inbox each evening at 9 pm.") +
         button(url, "Go to your dashboard") +
         small("If you did not create this account, you can ignore this email."),
     }),
@@ -99,16 +99,16 @@ export function invitationLiveEmail(to: string, opts: { hostNames: string; label
     to,
     subject: `Your invitation is live: ${opts.label}`,
     html: layout({
-      preheader: "Share the link on WhatsApp. Replies will be summarised for you each morning.",
+      preheader: "Share the link on WhatsApp. Replies will be summarised for you each evening.",
       title: "Your invitation is live",
       body:
         p(`<b>${esc(opts.hostNames)}</b> · ${esc(opts.label)}`) +
         p(`Guests can open it now at:<br><a href="${esc(opts.url)}" style="color:#8A1C1C">${esc(opts.url.replace(/^https?:\/\//, ""))}</a>`) +
         button(share, "Share on WhatsApp") +
-        p("You can change any detail later, and the link stays the same. Each morning we will email you a summary of the replies from the day before.") +
+        p("You can change any detail later, and the link stays the same. Each evening at 9 pm we will email you a summary of that day's replies.") +
         small(`See replies any time in <a href="${esc(opts.dashboardUrl)}" style="color:${C.muted}">your dashboard</a>.`),
     }),
-    text: `Your invitation is live.\n\n${opts.hostNames} — ${opts.label}\n${opts.url}\n\nShare it on WhatsApp: ${share}\n\nYou can change any detail later; the link stays the same. Each morning we will email you a summary of the replies from the day before.\n\nYour dashboard: ${opts.dashboardUrl}`,
+    text: `Your invitation is live.\n\n${opts.hostNames} — ${opts.label}\n${opts.url}\n\nShare it on WhatsApp: ${share}\n\nYou can change any detail later; the link stays the same. Each evening at 9 pm we will email you a summary of that day's replies.\n\nYour dashboard: ${opts.dashboardUrl}`,
   };
 }
 
@@ -159,8 +159,8 @@ ${r.message ? `<div style="margin-top:4px;font:italic 14px/1.5 ${SERIF};color:${
     to,
     subject: headline,
     html: layout({
-      preheader: "Your replies from yesterday.",
-      title: "Yesterday's replies",
+      preheader: "Who replied to your invitation today.",
+      title: "Today's replies",
       body: p(name ? `Vanakkam ${esc(name)}, here is who replied.` : "Here is who replied.") + p(`<b>${esc(headline)}</b>`) + items.map(block).join(""),
       footer: `You get this once a day, only when there are new replies. <a href="${esc(unsubscribeUrl)}" style="color:${C.goldLt}">Stop these summaries</a>`,
     }),

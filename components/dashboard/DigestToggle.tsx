@@ -28,15 +28,15 @@ export function DigestToggle({ initial }: { initial: boolean }) {
   return (
     <div className="t digest-toggle">
       <div>
-        <b>Morning summary of replies</b>
+        <b>Evening summary of replies</b>
         <span>
           {on
-            ? "Each morning at 8 am we email you who replied the day before. Nothing is sent on quiet days."
+            ? "Each evening at 9 pm we email you who replied that day. Nothing is sent on quiet days."
             : "Off. Replies are still saved here in your dashboard."}
         </span>
         {error && <span className="digest-err">Could not save that. Please try again.</span>}
       </div>
-      <button type="button" role="switch" aria-checked={on} aria-label="Morning summary of replies" className="digest-switch" onClick={flip} disabled={saving}>
+      <button type="button" role="switch" aria-checked={on} aria-label="Evening summary of replies" className="digest-switch" onClick={flip} disabled={saving}>
         <i aria-hidden="true" />
       </button>
     </div>
