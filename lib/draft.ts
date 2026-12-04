@@ -49,6 +49,8 @@ export interface InvitationDraft {
   settings: {
     musicEnabled: boolean;
     musicUrl: string | null;
+    musicStart?: number | null;
+    musicTitle?: string | null;
     countdownEnabled: boolean;
     galleryEnabled: boolean;
     rsvpEnabled: boolean;

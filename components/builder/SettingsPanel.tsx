@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/Field";
 import { StarPicker } from "@/components/builder/StarPicker";
+import { MusicPicker } from "@/components/builder/MusicPicker";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationSource } from "@/lib/invitation/compose";
 import type { OpeningStyle } from "@prisma/client";
@@ -40,9 +41,12 @@ function Toggle({
 export function SettingsPanel({
   settings,
   hostNames,
+  invitationId,
   onChange,
 }: {
   settings: Settings;
+  /** Lets the music picker upload a song file to this invitation. */
+  invitationId?: string;
   /** "Ashwin & Kalyani" or "The Kumar Family" — decides one star field or two. */
   hostNames: string;
   onChange: (patch: Partial<Settings>) => void;
@@ -153,14 +157,7 @@ export function SettingsPanel({
       />
 
       {settings.musicEnabled && (
-        <Input
-          id="musicUrl"
-          label="Music URL"
-          type="url"
-          placeholder="https://…/song.mp3"
-          value={settings.musicUrl ?? ""}
-          onChange={(e) => onChange({ musicUrl: e.target.value || null })}
-        />
+        <MusicPicker invitationId={invitationId} value={settings} onChange={onChange} />
       )}
 
       <Toggle

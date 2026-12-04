@@ -168,6 +168,40 @@ export async function storeImage(
   };
 }
 
+/**
+ * Stores a sound file as uploaded. Unlike images it is not re-encoded — the
+ * upload route has already checked the bytes really are MP3 or MP4 audio —
+ * so this only names it and puts it beside the invitation's photos.
+ */
+export async function storeAudio(
+  data: Buffer,
+  contentType: "audio/mpeg" | "audio/mp4",
+  prefix: string,
+): Promise<{ key: string; url: string }> {
+  const key = `${prefix}/${randomUUID()}.${contentType === "audio/mpeg" ? "mp3" : "m4a"}`;
+  try {
+    await s3().send(
+      new PutObjectCommand({
+        Bucket: required("S3_BUCKET"),
+        Key: key,
+        Body: data,
+        ContentType: contentType,
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    );
+    required("S3_PUBLIC_URL");
+  } catch (err) {
+    throw new StorageUnavailableError(err);
+  }
+  return { key, url: `${required("S3_PUBLIC_URL").replace(/\/+$/, "")}/${key}` };
+}
+
+/** True when a URL points at a file in our own storage (so we may delete it). */
+export function isStoredUrl(url: string | null | undefined): boolean {
+  const base = process.env.S3_PUBLIC_URL?.replace(/\/+$/, "");
+  return Boolean(base && url && url.startsWith(`${base}/`));
+}
+
 /** Best-effort: a failed delete must not block removing the database row. */
 export async function deleteImage(url: string): Promise<void> {
   const base = process.env.S3_PUBLIC_URL?.replace(/\/+$/, "");

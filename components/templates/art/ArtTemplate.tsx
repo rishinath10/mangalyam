@@ -8,6 +8,7 @@ import { Greetings } from "@/components/templates/sections/Greetings";
 import { Rsvp } from "@/components/templates/sections/Rsvp";
 import { Schedule } from "@/components/templates/sections/Schedule";
 import { Stars } from "@/components/templates/sections/Stars";
+import { Parents } from "@/components/templates/sections/Parents";
 import { CoverFrame } from "@/components/templates/shared/CoverFrame";
 import { formatEventDate, splitHostNames } from "@/lib/format";
 import { getManifest } from "@/lib/templates/registry";
@@ -210,6 +211,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
     couple: (
       <>
         <Couple {...shared} />
+        <Parents {...shared} />
         <Stars {...shared} />
       </>
     ),

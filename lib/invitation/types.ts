@@ -56,6 +56,8 @@ export interface InvitationJson {
     message: string | null;
     /** Heading above the message: null for the default, "" to hide it. */
     messageTitle: string | null;
+    /** Each side's parents, in the order of the names in hostNames. */
+    parents: { father: string | null; mother: string | null }[];
   };
   event: {
     date: string | null; // ISO yyyy-mm-dd
@@ -76,7 +78,8 @@ export interface InvitationJson {
    * guest opening the link should not be able to read the headcount off it.
    */
   greetings: Greeting[];
-  music: { enabled: boolean; url: string | null };
+  /** `url` is a sound file or a YouTube link; `start` is seconds into it. */
+  music: { enabled: boolean; url: string | null; start: number | null };
   countdown: { enabled: boolean };
   /** The cover a guest taps before the invitation is revealed. */
   opening: {

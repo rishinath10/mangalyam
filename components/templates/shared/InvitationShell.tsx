@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionBar } from "@/components/templates/shared/ActionBar";
 import { Opening } from "@/components/templates/shared/Openings";
 import type { InvitationJson } from "@/lib/invitation/types";
+import { YouTubeMusic, type MusicHandle } from "@/components/templates/shared/YouTubeMusic";
+import { youtubeId } from "@/lib/music";
 
 /** How long the longest opening animation runs before the cover is removed. */
 const COVER_LIFETIME_MS = 1750;
@@ -70,6 +72,20 @@ export function InvitationShell({
   const [playing, setPlaying] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const ytRef = useRef<MusicHandle>(null);
+  const ytId = youtubeId(invitation.music.url);
+  // One handle for either kind of music, so the open tap and the music button
+  // do not need to know which one this invitation has.
+  const music = useCallback((): MusicHandle | null => {
+    if (ytId) return ytRef.current;
+    const audio = audioRef.current;
+    if (!audio) return null;
+    return {
+      play: () => void audio.play().catch(() => setPlaying(false)),
+      pause: () => audio.pause(),
+      isPaused: () => audio.paused,
+    };
+  }, [ytId]);
 
   const musicAvailable =
     invitation.music.enabled && Boolean(invitation.music.url) && live;
@@ -79,11 +95,10 @@ export function InvitationShell({
       if (was) return was;
       // The tap is the user gesture browsers require before audio may start,
       // so this is the one moment music can begin without being blocked.
-      const audio = audioRef.current;
-      if (audio) void audio.play().catch(() => setPlaying(false));
+      music()?.play();
       return true;
     });
-  }, []);
+  }, [music]);
 
   // Remove the cover once its animation has finished. The invitation stays
   // clamped to one screen until then: the cover is sized against the shell, so
@@ -154,10 +169,10 @@ export function InvitationShell({
   }, [opened, live, invitation.opening.autoScroll]);
 
   function toggleMusic() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) void audio.play().catch(() => setPlaying(false));
-    else audio.pause();
+    const m = music();
+    if (!m) return;
+    if (m.isPaused()) m.play();
+    else m.pause();
   }
 
   return (
@@ -193,7 +208,11 @@ export function InvitationShell({
 
       {!coverGone && <Opening invitation={invitation} open={opened} onOpen={open} />}
 
-      {musicAvailable && (
+      {musicAvailable && ytId && (
+        <YouTubeMusic ref={ytRef} id={ytId} start={invitation.music.start} onPlaying={setPlaying} />
+      )}
+
+      {musicAvailable && !ytId && (
         <audio
           ref={audioRef}
           src={invitation.music.url!}

@@ -170,6 +170,10 @@ export function InvitationBuilder({
             mapLink: source.mapLink,
             description: source.description,
             messageTitle: source.messageTitle ?? null,
+            fatherOne: source.fatherOne ?? null,
+            motherOne: source.motherOne ?? null,
+            fatherTwo: source.fatherTwo ?? null,
+            motherTwo: source.motherTwo ?? null,
           }),
         }),
         fetch(`/api/invitations/${id}/settings`, {
@@ -293,6 +297,7 @@ export function InvitationBuilder({
               <SettingsPanel
                 settings={source.settings}
                 hostNames={source.hostNames}
+                invitationId={source.invitationId}
                 onChange={(next) =>
                   patch({ settings: { ...source.settings, ...next } })
                 }

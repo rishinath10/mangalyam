@@ -198,6 +198,12 @@ model Invitation {
   /// The small heading above the message. Null shows the default ("In our own
   /// words"); an empty string hides the heading altogether.
   messageTitle       String?          @map("message_title")
+  /// Parents' names for the "With the blessings of" section on wedding
+  /// ceremonies. "One" is the first name in hostNames, "Two" the second.
+  fatherOne          String?          @map("father_one")
+  motherOne          String?          @map("mother_one")
+  fatherTwo          String?          @map("father_two")
+  motherTwo          String?          @map("mother_two")
   coverPhotoUrl      String?          @map("cover_photo_url")
   /**
    * Decorative artwork drawn *around* the cover at full strength — a printed
@@ -254,6 +260,10 @@ model InvitationSettings {
   invitationId      String    @id @map("invitation_id") @db.Uuid
   musicEnabled      Boolean   @default(false) @map("music_enabled")
   musicUrl          String?   @map("music_url")
+  /// Where a YouTube song starts, in seconds (skips a long intro). Null = 0.
+  musicStart        Int?      @map("music_start")
+  /// What the host sees in the editor: the YouTube title or the file's name.
+  musicTitle        String?   @map("music_title")
   countdownEnabled  Boolean   @default(true) @map("countdown_enabled")
   galleryEnabled    Boolean   @default(true) @map("gallery_enabled")
   rsvpEnabled       Boolean   @default(true) @map("rsvp_enabled")

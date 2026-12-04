@@ -3,6 +3,7 @@ import { badRequest, handle, parseBody } from "@/lib/api";
 import { raasisOfStar } from "@/lib/birthstar";
 import { requireInvitation } from "@/lib/auth/ownership";
 import { settingsUpdateSchema } from "@/lib/validation";
+import { deleteImage, isStoredUrl } from "@/lib/storage";
 import type { OpeningStyle } from "@prisma/client";
 
 type Params = { params: Promise<{ invitationId: string }> };
@@ -18,6 +19,8 @@ export async function PATCH(req: Request, { params }: Params) {
     const data: {
       musicEnabled?: boolean;
       musicUrl?: string | null;
+      musicStart?: number | null;
+      musicTitle?: string | null;
       countdownEnabled?: boolean;
       galleryEnabled?: boolean;
       rsvpEnabled?: boolean;
@@ -41,6 +44,8 @@ export async function PATCH(req: Request, { params }: Params) {
     } = {};
     if (input.musicEnabled !== undefined) data.musicEnabled = input.musicEnabled;
     if (input.musicUrl !== undefined) data.musicUrl = input.musicUrl ?? null;
+    if (input.musicStart !== undefined) data.musicStart = input.musicStart ?? null;
+    if (input.musicTitle !== undefined) data.musicTitle = input.musicTitle ?? null;
     if (input.countdownEnabled !== undefined)
       data.countdownEnabled = input.countdownEnabled;
     if (input.galleryEnabled !== undefined) data.galleryEnabled = input.galleryEnabled;
@@ -91,10 +96,21 @@ export async function PATCH(req: Request, { params }: Params) {
 
     // Upsert rather than update: an invitation created before settings existed
     // (or by a future import path) must not 500 on its first settings save.
-    return db.invitationSettings.upsert({
+    const before =
+      data.musicUrl !== undefined
+        ? await db.invitationSettings.findUnique({ where: { invitationId: invitation.id }, select: { musicUrl: true } })
+        : null;
+    const saved = await db.invitationSettings.upsert({
       where: { invitationId: invitation.id },
       update: data,
       create: { invitationId: invitation.id, ...data },
     });
+    // A song file this invitation uploaded, now replaced (say by a YouTube
+    // link), is deleted rather than left in storage for ever.
+    const old = before?.musicUrl;
+    if (old && old !== saved.musicUrl && isStoredUrl(old) && old.includes(`/invitations/${invitation.id}/music/`)) {
+      await deleteImage(old);
+    }
+    return saved;
   });
 }

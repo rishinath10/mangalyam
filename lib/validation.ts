@@ -51,6 +51,10 @@ export const invitationUpdateSchema = z.object({
   mapLink: httpUrl.nullish(),
   description: z.string().trim().max(1200).nullish(),
   messageTitle: z.string().trim().max(60).nullish(),
+  fatherOne: z.string().trim().max(80).nullish(),
+  motherOne: z.string().trim().max(80).nullish(),
+  fatherTwo: z.string().trim().max(80).nullish(),
+  motherTwo: z.string().trim().max(80).nullish(),
   coverPhotoUrl: httpUrl.nullish(),
 });
 
@@ -88,6 +92,8 @@ const raasiIndex = z.number().int().min(0).max(11);
 export const settingsUpdateSchema = z.object({
   musicEnabled: z.boolean().optional(),
   musicUrl: httpUrl.nullish(),
+  musicStart: z.number().int().min(0).max(36000).nullish(),
+  musicTitle: z.string().trim().max(120).nullish(),
   countdownEnabled: z.boolean().optional(),
   galleryEnabled: z.boolean().optional(),
   rsvpEnabled: z.boolean().optional(),
@@ -163,6 +169,10 @@ export const draftClaimSchema = z.object({
   mapLink: httpUrl.nullish(),
   description: z.string().trim().max(1200).nullish(),
   messageTitle: z.string().trim().max(60).nullish(),
+  fatherOne: z.string().trim().max(80).nullish(),
+  motherOne: z.string().trim().max(80).nullish(),
+  fatherTwo: z.string().trim().max(80).nullish(),
+  motherTwo: z.string().trim().max(80).nullish(),
   schedule: z.array(scheduleItemSchema).max(30).default([]),
   settings: settingsUpdateSchema.default({}),
 });

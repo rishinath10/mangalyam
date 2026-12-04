@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
 import { CEREMONY_LABELS, CEREMONY_TYPES } from "@/lib/ceremonies";
 import { isWeddingEvent } from "@/lib/events";
+import { splitHostNames } from "@/lib/format";
 import { FONT_PAIRINGS, isFontPairingKey } from "@/lib/templates/fonts";
 import { accentFromManifest } from "@/lib/templates/registry";
 import { useFamilies, useManifest } from "@/components/templates/DesignsProvider";
@@ -238,6 +239,27 @@ export function DetailsPanel({
         value={source.description ?? ""}
         onChange={(e) => onChange({ description: e.target.value || null })}
       />
+
+      {wedding && (() => {
+        const [one, two] = splitHostNames(source.hostNames);
+        const side = (who: string, f: "fatherOne" | "fatherTwo", m: "motherOne" | "motherTwo") => (
+          <div className="parents-side">
+            <p className="parents-who">{who}&rsquo;s parents</p>
+            <Input id={f} label="Father" maxLength={80} placeholder="e.g. Mr. Rajan Muthu"
+              value={source[f] ?? ""} onChange={(e) => onChange({ [f]: e.target.value || null })} />
+            <Input id={m} label="Mother" maxLength={80} placeholder="e.g. Mrs. Lakshmi Rajan"
+              value={source[m] ?? ""} onChange={(e) => onChange({ [m]: e.target.value || null })} />
+          </div>
+        );
+        return (
+          <fieldset className="parents-set">
+            <legend>Parents</legend>
+            <p className="dim">Optional. Shown on the invitation under &ldquo;With the blessings of&rdquo;. Write the names as you want guests to read them, e.g. &ldquo;Late Mr. Kumar&rdquo;.</p>
+            {side(one || "First", "fatherOne", "motherOne")}
+            {side(two || "Second", "fatherTwo", "motherTwo")}
+          </fieldset>
+        );
+      })()}
 
       <div>
         <span className="field-label">Cover photo</span>

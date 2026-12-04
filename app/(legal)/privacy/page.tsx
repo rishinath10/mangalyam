@@ -202,7 +202,15 @@ export default function PrivacyPage() {
         <p>
           <b>Never counted:</b> the invitation pages your guests open, your
           dashboard, and anything you do while signed in to manage an event.
-          Neither our counter nor Google ever sees them.
+          Neither our counter nor Google Analytics ever sees them.
+        </p>
+        <p>
+          <b>Songs from YouTube.</b> If a host chooses a YouTube song as their
+          invitation&rsquo;s music, the invitation loads YouTube&rsquo;s player
+          from its privacy-enhanced address (youtube-nocookie.com) so guests can
+          play it. YouTube sets no cookies until the song is played, and is told
+          only that the player was loaded from {COMPANY.site}, not which
+          invitation it was.
         </p>
         <p><ConsentReset /></p>
         <p>

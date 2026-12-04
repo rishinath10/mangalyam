@@ -1,5 +1,6 @@
 "use client";
 
+import { MusicPicker } from "@/components/builder/MusicPicker";
 import type { OpeningStyle } from "@prisma/client";
 import { Input } from "@/components/ui/Field";
 import type { InvitationDraft } from "@/lib/draft";
@@ -97,17 +98,7 @@ export function StepReplies({
         onChange={(musicEnabled) => set({ musicEnabled })}
       />
 
-      {settings.musicEnabled && (
-        <Input
-          id="musicUrl"
-          label="Music link"
-          type="url"
-          inputMode="url"
-          placeholder="https://…/song.mp3"
-          value={settings.musicUrl ?? ""}
-          onChange={(e) => set({ musicUrl: e.target.value || null })}
-        />
-      )}
+      {settings.musicEnabled && <MusicPicker value={settings} onChange={set} />}
 
       <Toggle
         label="Collect RSVPs"

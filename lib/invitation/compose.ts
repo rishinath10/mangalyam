@@ -41,6 +41,10 @@ export interface InvitationSource {
   description: string | null;
   /** Null for the default heading, "" to hide it. Optional for older callers. */
   messageTitle?: string | null;
+  fatherOne?: string | null;
+  motherOne?: string | null;
+  fatherTwo?: string | null;
+  motherTwo?: string | null;
   date: string | null; // yyyy-mm-dd
   startTime: string | null; // HH:mm
   endTime: string | null; // HH:mm
@@ -54,6 +58,8 @@ export interface InvitationSource {
   settings: {
     musicEnabled: boolean;
     musicUrl: string | null;
+    musicStart?: number | null;
+    musicTitle?: string | null;
     countdownEnabled: boolean;
     galleryEnabled: boolean;
     rsvpEnabled: boolean;
@@ -111,6 +117,10 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
       coverPhoto: source.coverPhotoUrl,
       message: source.description,
       messageTitle: source.messageTitle ?? null,
+      parents: [
+        { father: source.fatherOne ?? null, mother: source.motherOne ?? null },
+        { father: source.fatherTwo ?? null, mother: source.motherTwo ?? null },
+      ],
     },
     event: {
       date: source.date,
@@ -141,6 +151,7 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
     music: {
       enabled: source.settings.musicEnabled,
       url: source.settings.musicUrl,
+      start: source.settings.musicStart ?? null,
     },
     countdown: { enabled: source.settings.countdownEnabled },
     opening: {
