@@ -3013,3 +3013,64 @@ body:has(.dash-shell){background:var(--cream)}
 .music-yt img{width:96px;height:72px;object-fit:cover;border-radius:8px;flex:none}
 .music-yt b{display:block;font-weight:600;color:var(--head);line-height:1.35}
 .music-yt span{display:block;font-size:var(--t-xs);color:#1E6B4A;margin-top:.25rem;font-weight:600}
+
+/* ==========================================================
+   ONE HEADER, EVERY PAGE
+   The floating capsule from the home page sits on every customer-facing
+   page. Pages other than the home page leave room for it with .nav-space;
+   anything sticky tucks in under it at --nav-clear.
+   ========================================================== */
+:root{--nav-clear:86px}
+@media(max-width:900px){:root{--nav-clear:80px}}
+.nav-space{height:var(--nav-clear)}
+.nav-out{font:inherit;font-size:var(--t-sm);color:#CDB898;background:none;border:1px solid rgba(235,215,155,.3);border-radius:99px;padding:.4rem .9rem;cursor:pointer;transition:color .2s,border-color .2s}
+.nav-out:hover{color:#FAF0DC;border-color:rgba(235,215,155,.6)}
+.sheet-row button.sheet-signin{flex:1;font:inherit;font-size:.92rem;background:none;cursor:pointer;padding:.8rem 1rem;border-radius:99px}
+
+/* the light capsule, for light pages */
+.nav--light{
+  background:linear-gradient(180deg,rgba(255,253,247,.78),rgba(250,244,230,.74));
+  border-color:rgba(138,107,20,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 30px -18px rgba(96,62,18,.35);
+}
+.nav--light[data-scrolled]{
+  background:linear-gradient(180deg,rgba(255,253,247,.95),rgba(250,244,230,.94));
+  border-color:rgba(138,107,20,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 36px -18px rgba(96,62,18,.4);
+}
+.nav--light .nav-brand{color:#2A1712}
+.nav--light .nav-mark{fill:#B48A16;filter:none}
+.nav--light .nav-brand .tg{color:#8A6B14}
+.nav--light .nav-links > a,.nav--light .nav-occ > button{color:#5E4A3E;font-weight:500}
+.nav--light .nav-links > a:hover,.nav--light .nav-occ > button:hover,.nav--light .nav-links > a[aria-current]{color:#2A1712}
+.nav--light .nav-occ-menu{background:linear-gradient(180deg,rgba(255,253,247,.98),rgba(250,244,230,.98));border-color:rgba(138,107,20,.3);box-shadow:0 24px 50px -24px rgba(96,62,18,.45)}
+.nav--light .nav-occ-menu a:hover,.nav--light .nav-occ-menu a:focus-visible{background:rgba(138,107,20,.08)}
+.nav--light .nav-occ-menu b{color:#2A1712}
+.nav--light .nav-occ-menu span{color:#6A5446}
+.nav--light .nav-out{color:#5E4A3E;border-color:rgba(138,107,20,.35);font-weight:500}
+.nav--light .nav-out:hover{color:#2A1712;border-color:rgba(138,107,20,.6)}
+.nav--light .nav-burger{background:rgba(138,107,20,.06);border-color:rgba(138,107,20,.3)}
+.nav--light .nav-burger span,.nav--light .nav-burger span::before,.nav--light .nav-burger span::after{background:#5E4A3E}
+.nav--light .nav-burger[data-open] span{background:transparent}
+
+.nav-sheet--light{background:radial-gradient(ellipse 90% 60% at 50% 30%,#FFFDF6 0%,#F8F0DF 60%,#F1E6CF 100%)}
+.nav-sheet--light .sheet-links a{color:#2A1712}
+.nav-sheet--light .sheet-links a:hover{color:#8A6B14}
+.nav-sheet--light .sheet-kick{color:#8A6B14;font-weight:600}
+.nav-sheet--light .sheet-occ a{color:#3A2A22;border-color:rgba(138,107,20,.3);background:rgba(255,255,255,.6)}
+.nav-sheet--light .sheet-signin{color:#3A2A22;border:1px solid rgba(138,107,20,.4)}
+
+/* things that stuck to the old bars now tuck under the capsule */
+.wz-rail{top:var(--nav-clear)}
+.wz-preview{top:calc(var(--nav-clear) + 70px)}
+.builder-preview{top:calc(var(--nav-clear) + 8px)}
+@media(max-width:1080px){.builder-preview{inset:var(--nav-clear) 0 0}}
+.auth-shell{padding-top:calc(var(--nav-clear) + 1rem)}
+
+/* The cookie bar sits under the phone menu, and above the bottom bars of the
+   wizard and the editor rather than over their buttons. */
+.consent{z-index:88}
+@media(max-width:1080px){
+  body:has(.wz-dock) .consent,
+  body:has(.builder-peek) .consent{bottom:calc(84px + env(safe-area-inset-bottom))}
+}

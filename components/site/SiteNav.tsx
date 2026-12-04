@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { COMPANY, whatsappLink } from "@/lib/company";
 import { Mascot } from "@/components/mascot/Mascot";
@@ -41,7 +42,17 @@ function Mark() {
  * section. When the owner's announcement banner is showing, the capsule
  * starts below it and slides up as the banner scrolls away.
  */
-export function SiteNav({ signedIn }: { signedIn: boolean }) {
+export function SiteNav({
+  signedIn,
+  theme = "dark",
+  place,
+}: {
+  signedIn: boolean;
+  /** Match the page underneath: the dark capsule on dark pages, cream on light ones. */
+  theme?: "dark" | "light";
+  /** On the dashboard the gold button offers a new invitation instead. */
+  place?: "dashboard";
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const [occ, setOcc] = useState(false);
@@ -105,7 +116,14 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
     return () => removeEventListener("mousedown", onDown);
   }, [occ]);
 
-  const cta = signedIn ? { href: "/dashboard", label: "Dashboard" } : { href: "/create", label: "Create" };
+  const cta =
+    place === "dashboard"
+      ? { href: "/create", label: "New invitation" }
+      : signedIn
+        ? { href: "/dashboard", label: "Dashboard" }
+        : { href: "/create", label: "Create" };
+  const light = theme === "light";
+  const leave = () => signOut({ callbackUrl: "/" });
   const close = () => setMenu(false);
 
   return (
@@ -113,7 +131,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header ref={navRef} className="nav" data-scrolled={scrolled ? "" : undefined}>
+      <header ref={navRef} className={light ? "nav nav--light" : "nav"} data-scrolled={scrolled ? "" : undefined}>
         <div className="nav-in">
           <Link href="/#top" className="nav-brand" aria-label={`${COMPANY.brand} — home`}>
             <Mark />
@@ -141,6 +159,11 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
               </Link>
             ))}
             {!signedIn && <Link href="/login">Sign in</Link>}
+            {signedIn && (
+              <button type="button" className="nav-out" onClick={leave}>
+                Sign out
+              </button>
+            )}
           </nav>
 
           <Link className="nav-cta" href={cta.href}>
@@ -161,7 +184,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
         </div>
       </header>
 
-      <div id="nav-sheet" className="nav-sheet" data-open={menu ? "" : undefined} inert={!menu}>
+      <div id="nav-sheet" className={light ? "nav-sheet nav-sheet--light" : "nav-sheet"} data-open={menu ? "" : undefined} inert={!menu}>
         <div className="sheet-in">
           <nav className="sheet-links" aria-label="Site">
             {[{ href: "/#designs", label: "Designs" }, ...LINKS.slice(1), { href: "/#stars", label: "Your birth star" }].map((l, i) => (
@@ -181,14 +204,18 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
           </div>
 
           <div className="sheet-foot">
-            <Link className="btn btn-gold" href={signedIn ? "/dashboard" : "/create"} onClick={close}>
-              {signedIn ? "Your dashboard" : "Create your invitation"}
+            <Link className="btn btn-gold" href={place === "dashboard" ? "/create" : signedIn ? "/dashboard" : "/create"} onClick={close}>
+              {place === "dashboard" ? "Start a new invitation" : signedIn ? "Your dashboard" : "Create your invitation"}
             </Link>
             <div className="sheet-row">
-              {!signedIn && (
+              {!signedIn ? (
                 <Link className="sheet-signin" href="/login" onClick={close}>
                   Sign in
                 </Link>
+              ) : (
+                <button type="button" className="sheet-signin" onClick={leave}>
+                  Sign out
+                </button>
               )}
               <a className="sheet-wa" href={whatsappLink("Hi Mangalyam, I have a question.")} target="_blank" rel="noopener noreferrer">
                 WhatsApp us

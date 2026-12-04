@@ -1,3 +1,5 @@
+import { auth } from "@/lib/auth";
+import { SiteNav } from "@/components/site/SiteNav";
 import { Mascot } from "@/components/mascot/Mascot";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -13,9 +15,12 @@ export const metadata = { title: "Page not found", robots: { index: false } };
  * it does not work, and the useful thing to tell them is to go back to whoever
  * invited them rather than to explain HTTP.
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const signedIn = Boolean((await auth())?.user);
   return (
     <div className="tone-dark">
+      <SiteNav signedIn={signedIn} />
+      <div className="nav-space" aria-hidden="true" />
       <main className="legal" style={{ minHeight: "62vh" }}>
         <Mascot pose="sorry" height={200} />
         <h1>This page is not here</h1>

@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteNav } from "@/components/site/SiteNav";
 import Link from "next/link";
 import { Mascot } from "@/components/mascot/Mascot";
 import { useEffect } from "react";
@@ -26,6 +27,8 @@ export default function Error({
 
   return (
     <div className="tone-dark">
+      <SiteNav signedIn={false} />
+      <div className="nav-space" aria-hidden="true" />
       <main className="legal" style={{ minHeight: "62vh" }}>
         <Mascot pose="sorry" height={200} />
         <h1>Something went wrong at our end</h1>

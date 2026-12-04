@@ -1,6 +1,5 @@
-import Link from "next/link";
+import { SiteNav } from "@/components/site/SiteNav";
 import { auth } from "@/lib/auth";
-import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { COMPANY } from "@/lib/company";
 import { db } from "@/lib/db";
 
@@ -17,16 +16,8 @@ export default async function DashboardLayout({
   return (
     <div className="tone-cream dash-shell">
 
-      <header className="dash-bar">
-        <div className="dash-bar-in">
-          <Link href="/dashboard" className="nav-brand">
-            <span className="wm">{COMPANY.wordmark}</span>
-            <span className="tg">Celebrations that last a lifetime</span>
-          </Link>
-          <span className="dim dash-email">{session?.user?.email}</span>
-          <SignOutButton />
-        </div>
-      </header>
+      <SiteNav signedIn theme="light" place="dashboard" />
+      <div className="nav-space" aria-hidden="true" />
 
       <div className="dash-body">
         {suspended ? (
