@@ -2929,3 +2929,62 @@ html.lenis,html.lenis body{height:auto}
 .vis-mini div{display:flex;flex-direction:column;gap:.15rem}
 .vis-mini b{font-size:1.6rem;line-height:1.1}
 .vis-mini span{font-size:.78rem;color:var(--ink-dim,#8a7565)}
+
+/* ==========================================================
+   CUSTOMER DASHBOARD — light theme
+   The dashboard sits on the cream tone. Text is a step heavier and darker
+   than the marketing pages' fine type, so the place customers actually work
+   reads clearly on a phone in daylight.
+   ========================================================== */
+.dash-shell{font-weight:400;--ink-2:#54403A;--ink-3:#6A5446;background-attachment:fixed}
+.dash-shell h1,.dash-shell h2,.dash-shell h3{font-weight:500}
+.dash-shell .kick{font-weight:600;color:#7A5A0E}
+.dash-shell .muted,.dash-shell .dim{color:var(--ink-2)}
+.dash-shell .field-label{font-weight:600;color:#5E4A3E}
+.dash-shell .pill{font-weight:600}
+.dash-shell .pill-draft{background:#F1EADC;color:#5E4A3E;border-color:rgba(138,107,20,.3)}
+.dash-shell .t{background:#fff;border-color:rgba(138,107,20,.2);box-shadow:0 12px 30px -22px rgba(96,62,18,.45)}
+.dash-shell .t--lift:hover{background:#fff;border-color:var(--edge-hi)}
+.dash-shell .row-card .body b{font-weight:600}
+.dash-shell .crumb{font-weight:500;color:var(--ink-2)}
+
+/* header: a light bar, and never wider than the phone */
+.dash-shell .dash-bar{background:rgba(250,245,234,.94);border-bottom:1px solid rgba(138,107,20,.22)}
+.dash-shell .dash-bar .nav-brand{color:#2A1712;min-width:0}
+.dash-shell .dash-bar .nav-brand .tg{color:#8A6B14}
+.dash-shell .dash-email{color:var(--ink-2)}
+.dash-bar-in{min-width:0}
+.dash-bar-in .btn{flex:none;white-space:nowrap}
+@media(max-width:640px){
+  .dash-shell .dash-bar .nav-brand .tg{display:none}
+  .dash-bar-in{height:62px}
+}
+
+/* the editor card stands off the page as white paper */
+.dash-shell .builder-light{background-color:#FFFDF8;background-image:none;border:1px solid rgba(138,107,20,.18);box-shadow:0 24px 60px -34px rgba(96,62,18,.4)}
+
+/* an invitation row: the Copy link button drops under it on a phone */
+@media(max-width:640px){
+  .row-wrap{flex-wrap:wrap}
+  .row-wrap .row-card{flex:1 1 100%}
+  .row-wrap > :not(.row-card){margin-left:auto}
+}
+
+/* phone preview sheet and its bottom bar, in the light theme */
+@media(max-width:1080px){
+  .dash-shell .builder-preview{background:var(--cream)}
+  .dash-shell .builder-preview .phone-cap{color:#6A5446}
+  .dash-shell .builder-peek{background:rgba(255,253,248,.96);border-top:1px solid rgba(138,107,20,.22);box-shadow:0 -10px 30px -20px rgba(96,62,18,.35)}
+  .dash-shell .builder-peek > span{background:linear-gradient(180deg,#E6C55A,#C29A22);border-color:transparent;color:#2A0711;font-weight:600}
+}
+/* A grid item takes its minimum width from its content by default, so one
+   long line in an invitation row stretched the whole page past the phone. */
+.stack > *{min-width:0}
+body:has(.dash-shell){background:var(--cream)}
+@media(max-width:640px){
+  .row-card{flex-wrap:wrap;row-gap:.6rem}
+  .row-card .body{flex:1 1 calc(100% - 2rem)}
+  .row-card .body span{white-space:normal}
+  /* the reply count and status drop to a second line, lined up with the title */
+  .row-card > .body + *{margin-left:1.4rem}
+}

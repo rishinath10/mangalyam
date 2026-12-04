@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { Particles } from "@/components/site/Particles";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { COMPANY } from "@/lib/company";
 import { db } from "@/lib/db";
@@ -16,8 +15,7 @@ export default async function DashboardLayout({
     : null;
 
   return (
-    <div className="tone-dark dash-shell">
-      <Particles />
+    <div className="tone-cream dash-shell">
 
       <header className="dash-bar">
         <div className="dash-bar-in">
