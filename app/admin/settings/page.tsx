@@ -5,7 +5,9 @@ import { freeUntil as freeUntilDate } from "@/lib/launch";
 import { systemHealth } from "@/lib/admin/health";
 import { TEMPLATE_MANIFESTS } from "@/lib/templates/registry";
 import { allCustomDesigns } from "@/lib/templates/design-store";
-import { BannerSettings, DesignSettings, EmailSettings, OfferSettings, PricingSettings } from "@/components/admin/SettingsForm";
+import { AnalyticsSettings, BannerSettings, DesignSettings, EmailSettings, OfferSettings, PricingSettings } from "@/components/admin/SettingsForm";
+import { gaId } from "@/lib/analytics/ga";
+import { COMPANY } from "@/lib/company";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +83,11 @@ export default async function AdminSettings() {
       <section className="panel set-panel">
         <h2>Email</h2>
         <EmailSettings digestOn={setting("rsvp_digest_enabled") !== false} adminEmail={admin.email} />
+      </section>
+
+      <section className="panel set-panel">
+        <h2>Google Analytics</h2>
+        <AnalyticsSettings current={gaId()} builtIn={COMPANY.gaMeasurementId} overridden={setting("ga_id") !== undefined} />
       </section>
     </div>
   );

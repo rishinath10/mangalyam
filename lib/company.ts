@@ -21,6 +21,12 @@ export const COMPANY = {
    */
   wordmark: "Mangalyam",
   site: "mangalyam.my",
+  /**
+   * Google Analytics 4 Measurement ID (the "Art Engine" account, property
+   * mangalyam.my). Public by nature — it is in every page that loads GA. The
+   * admin can replace it or switch Google Analytics off in Settings.
+   */
+  gaMeasurementId: "G-KW3WZZ2RD5",
   /** The entity that actually trades, and is liable. */
   legalName: "Art Engine My Solutions",
   registrationNumber: "202103086214",
@@ -42,7 +48,7 @@ export const COMPANY = {
   whatsapp: "60189293609",
   /** When these documents were last changed. Update with the text, not by hand
    *  at some later date — a stale date makes a policy look abandoned. */
-  policiesUpdated: "11 September 2026",
+  policiesUpdated: "4 December 2026",
 } as const;
 
 /** A wa.me link that opens WhatsApp with a message already typed. */

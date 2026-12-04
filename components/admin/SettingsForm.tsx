@@ -223,3 +223,30 @@ export function EmailSettings({ digestOn, adminEmail }: { digestOn: boolean; adm
     </div>
   );
 }
+
+export function AnalyticsSettings({ current, builtIn, overridden }: { current: string | null; builtIn: string; overridden: boolean }) {
+  const { busy, save, note } = useSaver();
+  const [id, setId] = useState(current ?? "");
+  const valid = /^G-[A-Z0-9]{4,16}$/i.test(id.trim());
+  return (
+    <div className="set-block">
+      <div className="set-row">
+        <label className="adm-label" htmlFor="ga">Google Analytics Measurement ID</label>
+        <div className="set-inline">
+          <input id="ga" className="adm-input" style={{ maxWidth: 220 }} value={id} placeholder="G-XXXXXXXXXX" onChange={(e) => setId(e.target.value)} />
+          <button className="adm-btn adm-btn-primary" type="button" disabled={!valid || id.trim().toUpperCase() === current || busy === "ga_id"} onClick={() => save("ga_id", id.trim().toUpperCase(), "Saved. Google Analytics uses the new ID.")}>Save</button>
+          <button className="adm-btn adm-btn-danger-line" type="button" disabled={current === null || busy === "ga_id"} onClick={async () => { if (await save("ga_id", "off", "Google Analytics switched off.")) setId(""); }}>Switch off</button>
+          {overridden && (
+            <button className="adm-btn adm-btn-ghost" type="button" disabled={busy === "ga_id"} onClick={async () => { if (await save("ga_id", null, `Back to ${builtIn}.`)) setId(builtIn); }}>Use {builtIn}</button>
+          )}
+        </div>
+        <p className="set-help">
+          {current
+            ? "Loads on the public pages only, and only for visitors who tap Accept on the cookie bar. Your Visitors page counts everyone either way."
+            : "Off: no cookie bar is shown and nothing is sent to Google. Your Visitors page still counts."}
+        </p>
+        {note("ga_id")}
+      </div>
+    </div>
+  );
+}

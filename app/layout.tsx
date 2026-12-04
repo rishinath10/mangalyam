@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { COMPANY } from "@/lib/company";
+import { Analytics } from "@/components/site/Analytics";
 
 /**
  * Every typeface is a file in ./fonts, not a download.
@@ -131,7 +132,10 @@ export default function RootLayout({
       lang="en-MY"
       className={`${serif.variable} ${figure.variable} ${ui.variable} ${marcellus.variable} ${gilda.variable} ${karla.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

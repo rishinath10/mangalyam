@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics/events";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -37,6 +38,8 @@ export function SignupForm() {
       setPending(false);
       return;
     }
+
+    trackEvent("sign_up", { method: "email", from: "signup_page" });
 
     // Sign the new account straight in — asking them to log in immediately
     // after signing up is friction with no purpose.

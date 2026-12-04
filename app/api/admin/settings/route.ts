@@ -6,7 +6,7 @@ import { audit } from "@/lib/admin/audit";
 import { saveSetting, setting, settingSchema, type SettingKey } from "@/lib/settings";
 import { DESIGNS_TAG } from "@/lib/templates/design-store";
 
-const KEYS = ["price_sen", "free_until", "banner", "hidden_designs", "rsvp_digest_enabled"] as const;
+const KEYS = ["price_sen", "free_until", "banner", "hidden_designs", "rsvp_digest_enabled", "ga_id"] as const;
 const body = z.object({ key: z.enum(KEYS), value: z.unknown() });
 
 const LABEL: Record<SettingKey, string> = {
@@ -15,6 +15,7 @@ const LABEL: Record<SettingKey, string> = {
   banner: "Site banner",
   hidden_designs: "Hidden designs",
   rsvp_digest_enabled: "Evening reply summary",
+  ga_id: "Google Analytics ID",
 };
 
 /** Saves one setting (or clears it with value: null) and records who did it. */

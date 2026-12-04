@@ -31,6 +31,8 @@ const SCHEMAS = {
   }),
   hidden_designs: z.array(z.string().max(80)).max(200),
   rsvp_digest_enabled: z.boolean(),
+  /** A GA4 Measurement ID, or "off" to switch Google Analytics off. */
+  ga_id: z.union([z.literal("off"), z.string().trim().toUpperCase().regex(/^G-[A-Z0-9]{4,16}$/)]),
 } as const;
 
 export type SettingKey = keyof typeof SCHEMAS;

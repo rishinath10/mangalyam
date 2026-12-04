@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics/events";
 import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -90,6 +91,7 @@ export function StepFinish({
           : null;
         throw new Error(detail ?? body.error ?? "That account could not be created.");
       }
+      trackEvent("sign_up", { method: "email", from: "create_wizard" });
     }
 
     const result = await signIn("credentials", {
@@ -148,6 +150,7 @@ export function StepFinish({
         }
       }
 
+      trackEvent("invitation_created", { occasion: draft.eventType });
       clearDraft();
       setSaved(body as Saved);
       onSaved();

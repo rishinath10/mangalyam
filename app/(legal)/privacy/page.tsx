@@ -2,6 +2,7 @@ import { COMPANY } from "@/lib/company";
 import { LegalHead } from "@/components/site/LegalHead";
 import { LegalContact } from "@/components/site/LegalContact";
 import { withFigures } from "@/lib/typography";
+import { ConsentReset } from "@/components/site/Analytics";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -142,7 +143,7 @@ export default function PrivacyPage() {
 
       <section>
         <h2>Who else sees it</h2>
-        <p>Three kinds of third party, and no others:</p>
+        <p>These third parties, and no others:</p>
         <ul>
           <li>
             <b>Our payment processor</b> handles the card or online banking
@@ -152,6 +153,14 @@ export default function PrivacyPage() {
           <li>
             <b>Our hosting and storage provider</b> runs the servers the site and
             your uploaded images sit on.
+          </li>
+          <li>
+            <b>Our email delivery provider</b> sends the emails the site sends
+            you — sign-in help, reply alerts, receipts.
+          </li>
+          <li>
+            <b>Google Analytics</b>, only if you tap &ldquo;Accept&rdquo; on the
+            cookie bar, and only on our public pages. See Cookies below.
           </li>
           <li>
             <b>Anyone we are legally required to disclose to</b> — a court order,
@@ -166,15 +175,36 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
-        <h2>Cookies</h2>
+      <section id="cookies">
+        <h2>Cookies and visitor counting</h2>
         <p>
-          We set one cookie, and only after you sign in: it keeps you signed in
-          as you move between pages. There are no analytics cookies, no
-          advertising cookies and no third-party trackers on this site. Fonts
-          are served from our own servers rather than fetched from Google, so
-          reading a page here does not tell anyone else that you did.
+          We set one cookie of our own, and only after you sign in: it keeps you
+          signed in as you move between pages. There are no advertising cookies.
+          Fonts are served from our own servers rather than fetched from Google.
         </p>
+        <p>
+          <b>Counting visits.</b> To know how many people visit, our server notes
+          each view of a public page: the page, the site you came from (its name
+          only), and whether you are on a phone or a computer. It sets no cookie
+          and stores nothing that identifies you — the same visitor is
+          recognised for one day by a scrambled code that cannot be turned back
+          into your address and changes every midnight. These records are kept
+          for 13 months.
+        </p>
+        <p>
+          <b>Google Analytics.</b> If you tap &ldquo;Accept&rdquo; on the cookie
+          bar, we also use Google Analytics, which sets cookies to tell us how
+          people find and use the public pages. Google processes that data under
+          its own terms; we have switched off its advertising features. If you
+          tap &ldquo;Decline&rdquo;, or ignore the bar, Google Analytics is never
+          loaded.
+        </p>
+        <p>
+          <b>Never counted:</b> the invitation pages your guests open, your
+          dashboard, and anything you do while signed in to manage an event.
+          Neither our counter nor Google ever sees them.
+        </p>
+        <p><ConsentReset /></p>
         <p>
           The invitation builder also keeps an unfinished draft in your own
           browser&rsquo;s local storage so you do not lose it on a refresh. That

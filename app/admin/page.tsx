@@ -5,6 +5,7 @@ import { saleBlocker } from "@/lib/pricing";
 import { paidFromLabel } from "@/lib/launch";
 import { allManifests } from "@/lib/templates/design-store";
 import { RankBars, TimeChart } from "@/components/admin/TimeChart";
+import { visitorSummary } from "@/lib/admin/visitors";
 
 // Money and signups must never be served from a cached render.
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const range = (Object.keys(RANGES) as RangeKey[]).find((r) => r === sp.range) ?? "30d";
   const blocker = saleBlocker();
   const paidFrom = paidFromLabel();
-  const [d, todo, feed, manifests] = await Promise.all([dashboard(range), attention(), activityFeed(), allManifests()]);
+  const [d, todo, feed, manifests, vis] = await Promise.all([dashboard(range), attention(), activityFeed(), allManifests(), visitorSummary()]);
   const designName = new Map(manifests.map((m) => [m.templateId, m.name]));
 
   return (
@@ -114,6 +115,15 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
             ))}
             {feed.length === 0 && <li className="dim">Nothing yet.</li>}
           </ol>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head"><h2>Visitors</h2><Link href="/admin/visitors" className="dim">See all →</Link></div>
+          <div className="vis-mini">
+            <div><b className="num">{vis.today}</b><span>today</span></div>
+            <div><b className="num">{vis.todayViews}</b><span>page views today</span></div>
+            <div><b className="num">{vis.week}</b><span>last 7 days</span></div>
+          </div>
         </section>
 
         <section className="panel">

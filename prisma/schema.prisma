@@ -491,3 +491,27 @@ model AdminNote {
   @@index([userId, createdAt])
   @@map("admin_notes")
 }
+
+/**
+ * One page view on a public page, for the admin's Visitors page.
+ *
+ * No cookie and nothing that names a person: `visitor` is a hash of the
+ * address and browser with a salt that changes every Malaysia day, so the
+ * same person counts once per day and cannot be followed from one day to the
+ * next. Private pages (invitations, dashboards, admin) are never recorded.
+ * Rows older than 13 months are deleted as new ones arrive.
+ */
+model PageView {
+  id        BigInt   @id @default(autoincrement())
+  path      String
+  visitor   String
+  source    String?
+  referrer  String?
+  device    String
+  country   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([visitor, createdAt])
+  @@map("page_views")
+}

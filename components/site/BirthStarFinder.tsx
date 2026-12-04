@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics/events";
 import { Mascot } from "@/components/mascot/Mascot";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -68,6 +69,7 @@ export function BirthStarFinder() {
     setShared(false);
     setResult(found);
     setDrawing((n) => n + 1);
+    trackEvent("birth_star_found", { star: starNames(found.position.star).tamil, with_time: Boolean(time) });
   }
 
   const main = result ? describe(result.position) : null;
