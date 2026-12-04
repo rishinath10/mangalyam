@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cormorant"; src: url(assets/cormorant-garamond-latin-500-normal.woff2); font-weight: 500; }
+      @font-face { font-family: "Cormorant"; src: url(assets/cormorant-garamond-latin-500-italic.woff2); font-weight: 500; font-style: italic; }
+      @font-face { font-family: "Jost"; src: url(assets/jost-latin-400-normal.woff2); font-weight: 400; }
+      @font-face { font-family: "Jost"; src: url(assets/jost-latin-500-normal.woff2); font-weight: 500; }
+      :root { --ground: #160308; --gold: #c9a227; --gold-lt: #ebd79b; --cream: #faf5ea; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Jost", sans-serif; color: var(--cream);
+        background: radial-gradient(ellipse 85% 55% at 50% 42%, #5e1326 0%, #2b0713 55%, var(--ground) 100%); }
+      .clip { position: absolute; inset: 0; }
+      .star { position: absolute; border-radius: 50%; background: var(--gold-lt); box-shadow: 0 0 12px 3px rgba(235,215,155,.5); }
+      #sweep { position: absolute; top: -20%; left: -60%; width: 60%; height: 140%; transform: rotate(18deg);
+        background: linear-gradient(90deg, transparent, rgba(255,232,170,.07), transparent); }
+      .center { position: absolute; left: 0; right: 0; text-align: center; }
+      .kick { font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: var(--gold-lt); font-size: 30px; }
+      .serif { font-family: "Cormorant", serif; font-weight: 500; }
+      .it { font-style: italic; color: var(--gold-lt); }
+      .w { display: inline-block; }
+
+      /* the phone */
+      #phone { position: absolute; left: 214px; top: 400px; width: 652px; height: 1300px; border-radius: 90px; padding: 13px;
+        background: linear-gradient(160deg, #3a2a20, #120a07 40%, #2a1d15); box-shadow: 0 0 0 3px rgba(201,162,39,.75), 0 60px 120px -40px rgba(0,0,0,.85), inset 0 2px 6px rgba(255,255,255,.12); }
+      #phone::before, #phone::after { content: ""; position: absolute; width: 6px; border-radius: 4px; background: #2a1d15; }
+      #phone::before { left: -8px; top: 300px; height: 120px; }
+      #phone::after { right: -8px; top: 360px; height: 180px; }
+      .screen { position: relative; width: 626px; height: 1274px; border-radius: 78px; overflow: hidden; background: #6b0b0b; }
+      .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .island { position: absolute; left: 50%; top: 22px; width: 190px; height: 52px; margin-left: -95px; border-radius: 30px; background: #050302; z-index: 3; }
+      .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(125deg, rgba(255,255,255,.09) 0%, transparent 28%, transparent 70%, rgba(255,255,255,.04) 100%); }
+
+      /* captions */
+      .cap { position: absolute; left: 0; right: 0; top: 262px; display: flex; justify-content: center; opacity: 0; }
+      .cap span { display: inline-block; padding: 20px 44px; border-radius: 99px; font-family: "Cormorant", serif; font-weight: 500; font-size: 52px; color: var(--cream);
+        background: linear-gradient(180deg, rgba(58,12,26,.82), rgba(30,6,14,.82)); border: 2px solid rgba(235,215,155,.55); box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); white-space: nowrap; }
+      .cap em { font-style: italic; color: var(--gold-lt); }
+
+      /* end card */
+      .mark { width: 64px; height: 64px; fill: #e0bd4a; filter: drop-shadow(0 0 16px rgba(224,189,74,.6)); }
+      .pill { display: inline-block; padding: 26px 58px; border-radius: 99px; background: linear-gradient(180deg, #e6c55a, #c29a22); color: #2a0711; font-size: 46px; font-weight: 500;
+        box-shadow: inset 0 2px 0 rgba(255,250,225,.5), 0 18px 40px -14px rgba(201,162,39,.7); }
+      .rule { width: 340px; height: 3px; margin: 34px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+          
+      #phone { left: 60px; top: 470px; width: 560px; height: 1116px; border-radius: 78px; padding: 11px; }
+      #phone .screen { width: 538px; height: 1094px; border-radius: 68px; }
+      #phone .island { width: 160px; height: 44px; margin-left: -80px; top: 18px; }
+      .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 0 120px; }
+      .chip { padding: 14px 28px; border-radius: 99px; border: 2px solid rgba(235,215,155,.5); font-size: 30px; color: var(--cream); background: rgba(255,255,255,.04); }
+      .spark { position: absolute; left: 540px; top: 860px; width: 14px; height: 14px; margin: -7px; background: #fff1c4; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); opacity: 0; }
+      #cal { position: absolute; left: 680px; top: 760px; width: 330px; height: 380px; perspective: 1400px; }
+      .page { position: absolute; inset: 0; border-radius: 28px; overflow: hidden; background: var(--cream); color: #2a0711; text-align: center; backface-visibility: hidden; box-shadow: 0 30px 60px -24px rgba(0,0,0,.7); }
+      .page .top { height: 96px; display: grid; place-items: center; background: linear-gradient(180deg, #8f1a30, #6b0f22); color: var(--gold-lt); font-weight: 500; font-size: 32px; letter-spacing: .24em; }
+      .page .day { font-family: "Cormorant", serif; font-weight: 500; font-size: 170px; line-height: 1.05; margin-top: 8px; }
+      .page .yr { font-size: 30px; letter-spacing: .2em; color: #7a1427; font-weight: 500; }
+      .page .note { position: absolute; left: 0; right: 0; bottom: 18px; font-size: 24px; color: #5e4a3c; font-weight: 500; }
+      .rings::before, .rings::after { content: ""; position: absolute; top: -14px; width: 18px; height: 40px; border-radius: 10px; background: #c9a227; z-index: 3; }
+      .rings::before { left: 80px; } .rings::after { right: 80px; }
+      .serif, .cap span, .page .day { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+      <div class="clip" id="bg" data-start="0" data-duration="16" data-track-index="0"><div id="stars"></div><div id="sweep"></div></div>
+
+      <!-- 1. hook -->
+      <div class="clip" id="hook" data-start="0" data-duration="2.7" data-track-index="1">
+        <div class="center serif" id="ht" style="top:560px;font-size:132px;line-height:1.05">
+          <span class="w">Celebrating</span><br /><span class="w">in</span> <span class="w it">2027?</span>
+        </div>
+        <div class="center" id="hc" style="top:930px"><div class="chips">
+          <span class="chip">Weddings</span><span class="chip">Engagements</span><span class="chip">60th Birthdays</span>
+          <span class="chip">Naming Ceremonies</span><span class="chip">Housewarmings</span>
+        </div></div>
+      </div>
+
+      <!-- 2. RM45 → FREE -->
+      <div class="clip" id="offer" data-start="2.5" data-duration="3.0" data-track-index="2">
+        <div class="center serif" id="o1" style="top:660px;font-size:230px;line-height:1"><span style="position:relative;display:inline-block">RM45<span id="strike" style="position:absolute;left:-4%;right:-4%;top:47%;height:12px;display:block;border-radius:8px;background:linear-gradient(90deg,#e6c55a,#c29a22);transform-origin:left center"></span></span></div>
+        <div class="center serif it" id="o2" style="top:640px;font-size:280px;line-height:1;text-shadow:0 0 50px rgba(235,215,155,.55)">FREE</div>
+        <div class="center kick" id="o3" style="top:1010px;font-size:34px">until 31 December 2026</div>
+        <div id="sparks"></div>
+      </div>
+
+      <!-- 3. phone + calendar -->
+      <div id="phoneWrap" style="position:absolute;inset:0">
+        <div id="phone" style="opacity:0">
+          <div class="screen">
+            <div class="island"></div>
+            <video id="v1" class="clip" src="assets/wed.mp4" muted playsinline data-start="5.5" data-duration="6.4" data-track-index="3"></video>
+            <div class="glare"></div>
+          </div>
+        </div>
+        <div class="tap" id="t1" style="left:340px;top:1028px"></div>
+        <div id="cal" style="opacity:0">
+          <div class="page rings" id="pg1"><div class="top">DEC</div><div class="day">31</div><div class="yr">2026</div><div class="note">publish by</div></div>
+          <div class="page rings" id="pg2"><div class="top">FEB</div><div class="day">14</div><div class="yr">2027</div><div class="note">your big day ✓</div></div>
+        </div>
+      </div>
+      <div class="clip" id="caps" data-start="5.4" data-duration="6.6" data-track-index="4">
+        <div class="cap" id="c1"><span>Make it <em>now</em></span></div>
+        <div class="cap" id="c2"><span>Publish by <em>31 Dec</em></span></div>
+        <div class="cap" id="c3"><span>Use it in <em>2027</em> ✓</span></div>
+      </div>
+
+      <!-- 4. end card -->
+      <div class="clip" id="end" data-start="12.0" data-duration="4.0" data-track-index="5">
+        <div class="center serif" id="e1" style="top:420px;font-size:136px;line-height:1.02">Lock it in<br /><span class="it">free</span></div>
+        <div class="center" id="e2" style="top:745px"><div class="rule"></div><div class="kick" style="font-size:28px;letter-spacing:.2em">Publish by 31 Dec 2026</div></div>
+        <div class="center" id="e3" style="top:905px;font-size:30px;color:var(--cream);opacity:.9">Stays live for your 2027 event · RSVPs included · edit anytime</div>
+        <div class="center" id="e4" style="top:1010px"><span class="pill">mangalyam.my</span></div>
+        <img id="e5" src="assets/card.webp" alt="" style="position:absolute;left:540px;top:1190px;height:430px" />
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        let s = 77; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+        const box = document.getElementById("stars");
+        for (let i = 0; i < 70; i++) {
+          const d = document.createElement("div"); d.className = "star";
+          const z = 2 + r() * 5; d.style.width = d.style.height = z + "px";
+          d.style.left = r() * 1080 + "px"; d.style.top = r() * 1920 + "px"; d.style.opacity = 0.15 + r() * 0.6;
+          box.appendChild(d);
+        }
+        const sp = document.getElementById("sparks");
+        for (let i = 0; i < 14; i++) { const d = document.createElement("div"); d.className = "spark"; sp.appendChild(d); }
+      })();
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#e5", { xPercent: -50 });
+      gsap.set("#pg2", { rotationX: 90, transformOrigin: "50% 0%" });
+      gsap.set("#pg1", { transformOrigin: "50% 0%" });
+
+      tl.fromTo(".star", { scale: 0.5 }, { scale: 1.35, duration: 1.3, ease: "sine.inOut", stagger: { each: 0.03, repeat: 11, yoyo: true } }, 0);
+      tl.fromTo("#stars", { y: 0 }, { y: -50, duration: 16, ease: "none" }, 0);
+      tl.fromTo("#sweep", { x: 0 }, { x: 2400, duration: 6, ease: "power1.inOut" }, 0.2);
+
+      // 1. hook
+      tl.fromTo("#ht .w", { opacity: 0, y: 60, filter: "blur(10px)", scale: 0.9 }, { opacity: 1, y: 0, filter: "blur(0px)", scale: 1, duration: 0.6, stagger: 0.12, ease: "back.out(1.6)" }, 0.1);
+      tl.fromTo("#hc .chip", { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.08, ease: "back.out(2)" }, 0.75);
+      tl.to(["#ht", "#hc"], { opacity: 0, y: -70, scale: 0.94, duration: 0.4, ease: "power2.in" }, 2.2);
+
+      // 2. offer
+      tl.fromTo("#o1", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 2.55);
+      tl.fromTo("#strike", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.inOut" }, 3.15);
+      tl.to("#o1", { opacity: 0, y: -120, scale: 0.6, filter: "blur(6px)", duration: 0.4, ease: "power2.in" }, 3.65);
+      tl.fromTo("#o2", { opacity: 0, scale: 0.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2.2)" }, 3.85);
+      tl.to("#o2", { scale: 1.05, duration: 0.45, yoyo: true, repeat: 2, ease: "sine.inOut" }, 4.45);
+      tl.fromTo("#o3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4.2);
+      gsap.utils.toArray(".spark").forEach((el, i) => {
+        const a = (i / 14) * Math.PI * 2, d = 300 + (i % 3) * 70;
+        tl.fromTo(el, { opacity: 0, x: 0, y: 0, scale: 0.4 }, { opacity: 1, x: Math.cos(a) * d, y: Math.sin(a) * d * 0.7, scale: 1.6, duration: 0.6, ease: "power3.out" }, 3.9);
+        tl.to(el, { opacity: 0, scale: 0.3, duration: 0.4 }, 4.5);
+      });
+      tl.to(["#o2", "#o3"], { opacity: 0, y: -60, duration: 0.35, ease: "power2.in" }, 5.1);
+
+      // 3. phone + calendar
+      tl.fromTo("#phone", { opacity: 0, y: 300, scale: 0.8, rotation: -4 }, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.75, ease: "back.out(1.25)" }, 5.25);
+      tl.to("#phone", { y: -10, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: 2 }, 6.1);
+      tl.fromTo("#t1", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.18 }, 5.8);
+      tl.to("#t1", { opacity: 0, scale: 1.8, duration: 0.35 }, 5.98);
+      tl.fromTo("#cal", { opacity: 0, x: 160, rotation: 8 }, { opacity: 1, x: 0, rotation: 0, duration: 0.7, ease: "back.out(1.6)" }, 7.6);
+      tl.to("#pg1", { rotationX: -90, duration: 0.35, ease: "power2.in", transformPerspective: 1200 }, 9.5);
+      tl.to("#pg2", { rotationX: 0, duration: 0.45, ease: "back.out(1.6)", transformPerspective: 1200 }, 9.85);
+      tl.to("#cal", { scale: 1.06, duration: 0.3, yoyo: true, repeat: 1, ease: "sine.inOut" }, 10.3);
+      const cap = (id, inAt, outAt) => {
+        tl.fromTo(id, { opacity: 0, y: 34, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, inAt);
+        tl.fromTo(id + " span", { scale: 0.9 }, { scale: 1, duration: 0.5, ease: "back.out(1.8)" }, inAt);
+        tl.to(id, { opacity: 0, y: -26, duration: 0.28, ease: "power2.in" }, outAt);
+      };
+      cap("#c1", 5.5, 7.45); cap("#c2", 7.7, 9.5); cap("#c3", 9.8, 11.7);
+      tl.to(["#phone", "#cal"], { opacity: 0, y: 240, scale: 0.85, duration: 0.45, stagger: 0.06, ease: "power2.in" }, 11.6);
+
+      // 4. end
+      tl.fromTo("#e1", { opacity: 0, y: 40, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 12.1);
+      tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 12.45);
+      tl.fromTo("#e3", { opacity: 0, y: 16 }, { opacity: 0.9, y: 0, duration: 0.45 }, 12.65);
+      tl.fromTo("#e4", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 12.85);
+      tl.fromTo("#e5", { opacity: 0, y: 90, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 13.0);
+      tl.to("#e4", { scale: 1.06, duration: 0.4, yoyo: true, repeat: 3, ease: "sine.inOut" }, 13.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

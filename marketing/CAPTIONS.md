@@ -240,3 +240,31 @@ Enter your birth date and see your natchathiram and raasi, drawn as its constell
 Comment your star below 👇 Find yours at mangalyam.my (link in bio)
 
 #Mangalyam #Natchathiram #BirthStar #Nakshatra #Raasi #TamilAstrology #MalaysianIndian #TamilMalaysia #Astrology #fyp #fypmalaysia
+
+## TikTok — "Lock it in free for 2027" (16s promo)
+Celebrating in 2027? 💍🪔 Make your e-invitation now — it's FREE until 31 Dec ✨
+
+Publish by 31 December and it stays live for your 2027 event, with RSVPs included and edits anytime. Weddings, engagements, 60th birthdays, naming ceremonies, housewarmings 💛
+
+Lock it in free at mangalyam.my (link in bio)
+
+*Free for invitations published by 31 Dec 2026, 11:59 PM (MYT).
+
+#Mangalyam #DigitalInvitation #Wedding2027 #WeddingInvitation #TamilWedding #IndianWeddingMalaysia #MalaysianIndian #KLWedding #Free #fyp #fypmalaysia
+
+## Instagram carousel — "Lock it in free for 2027"
+Celebrating in 2027? Lock in your e-invitation FREE ✨ (swipe 👉)
+
+Make it now, use it for your big day next year:
+1️⃣ Pick a design: Kanchipuram silk, Thanjavur gold & more
+2️⃣ Add your 2027 date, names, venue and programme
+3️⃣ Publish by 31 December, and it stays live for your event
+
+💛 RSVPs included · share on WhatsApp · edit anytime
+🪔 Weddings, engagements, 60th birthdays, naming ceremonies, housewarmings & more
+
+Free for invitations published by 31 Dec 2026, 11:59 PM (Malaysia time). After that it's RM45.
+
+Lock yours in at mangalyam.my, link in bio 👆
+
+#Mangalyam #DigitalInvitation #Wedding2027 #WeddingInvitation #EInvite #TamilWedding #IndianWeddingMalaysia #MalaysianIndian #MalaysianWedding #KLWedding #Kanchipuram #Thanjavur
