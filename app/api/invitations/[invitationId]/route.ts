@@ -69,6 +69,7 @@ export async function PATCH(req: Request, { params }: Params) {
     if (input.address !== undefined) data.address = input.address ?? null;
     if (input.mapLink !== undefined) data.mapLink = input.mapLink ?? null;
     if (input.description !== undefined) data.description = input.description ?? null;
+    if (input.messageTitle !== undefined) data.messageTitle = input.messageTitle ?? null;
     if (input.coverPhotoUrl !== undefined)
       data.coverPhotoUrl = input.coverPhotoUrl ?? null;
 

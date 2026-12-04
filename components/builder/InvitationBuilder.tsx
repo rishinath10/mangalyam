@@ -169,6 +169,7 @@ export function InvitationBuilder({
             address: source.address,
             mapLink: source.mapLink,
             description: source.description,
+            messageTitle: source.messageTitle ?? null,
           }),
         }),
         fetch(`/api/invitations/${id}/settings`, {

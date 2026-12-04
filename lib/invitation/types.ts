@@ -54,6 +54,8 @@ export interface InvitationJson {
     hostNames: string;
     coverPhoto: string | null;
     message: string | null;
+    /** Heading above the message: null for the default, "" to hide it. */
+    messageTitle: string | null;
   };
   event: {
     date: string | null; // ISO yyyy-mm-dd

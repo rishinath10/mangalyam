@@ -195,6 +195,9 @@ model Invitation {
   address            String?
   mapLink            String?          @map("map_link")
   description        String?
+  /// The small heading above the message. Null shows the default ("In our own
+  /// words"); an empty string hides the heading altogether.
+  messageTitle       String?          @map("message_title")
   coverPhotoUrl      String?          @map("cover_photo_url")
   /**
    * Decorative artwork drawn *around* the cover at full strength — a printed

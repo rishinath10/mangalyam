@@ -39,6 +39,8 @@ export interface InvitationSource {
    */
   design?: TemplateManifest;
   description: string | null;
+  /** Null for the default heading, "" to hide it. Optional for older callers. */
+  messageTitle?: string | null;
   date: string | null; // yyyy-mm-dd
   startTime: string | null; // HH:mm
   endTime: string | null; // HH:mm
@@ -108,6 +110,7 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
       hostNames: source.hostNames,
       coverPhoto: source.coverPhotoUrl,
       message: source.description,
+      messageTitle: source.messageTitle ?? null,
     },
     event: {
       date: source.date,

@@ -74,6 +74,7 @@ export function toInvitationSource(
     frameUrl: row.frameUrl,
     design,
     description: row.description,
+    messageTitle: row.messageTitle,
     date: isoDate(row.date),
     startTime: row.startTime,
     endTime: row.endTime,

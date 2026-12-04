@@ -50,6 +50,7 @@ export const invitationUpdateSchema = z.object({
   address: z.string().trim().max(400).nullish(),
   mapLink: httpUrl.nullish(),
   description: z.string().trim().max(1200).nullish(),
+  messageTitle: z.string().trim().max(60).nullish(),
   coverPhotoUrl: httpUrl.nullish(),
 });
 
@@ -161,6 +162,7 @@ export const draftClaimSchema = z.object({
   address: z.string().trim().max(400).nullish(),
   mapLink: httpUrl.nullish(),
   description: z.string().trim().max(1200).nullish(),
+  messageTitle: z.string().trim().max(60).nullish(),
   schedule: z.array(scheduleItemSchema).max(30).default([]),
   settings: settingsUpdateSchema.default({}),
 });

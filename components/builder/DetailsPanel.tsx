@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_MESSAGE_TITLE } from "@/components/templates/sections/Couple";
 import type { CeremonyType } from "@prisma/client";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
@@ -213,6 +214,20 @@ export function DetailsPanel({
         value={source.mapLink ?? ""}
         onChange={(e) => onChange({ mapLink: e.target.value || null })}
       />
+
+      <div>
+        <Input
+          id="messageTitle"
+          label="Message title"
+          maxLength={60}
+          placeholder="No title (hidden)"
+          value={source.messageTitle ?? DEFAULT_MESSAGE_TITLE}
+          onChange={(e) => onChange({ messageTitle: e.target.value })}
+        />
+        <p className="field-hint" style={{ marginTop: ".35rem", fontSize: "var(--t-xs)", color: "var(--ink-dim)" }}>
+          The small heading above your message. Change it, or clear it to hide it.
+        </p>
+      </div>
 
       <Textarea
         id="description"
