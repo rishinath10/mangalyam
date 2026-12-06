@@ -1,5 +1,6 @@
 "use client";
 
+import { coverImgStyle } from "@/lib/cover";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationJson } from "@/lib/invitation/types";
 
@@ -60,19 +61,27 @@ function Doors(props: OpeningProps) {
   // Cover URLs are validated as http(s) on the way in (lib/validation.ts) and
   // are served from our own storage, so they are safe to interpolate here.
   const photo = props.invitation.couple.coverPhoto;
-  const leaf = photo ? { backgroundImage: `url("${photo}")` } : undefined;
+  // One photo, scaled evenly to fill the whole screen (never stretched), and
+  // split across the two leaves: each leaf holds a screen-wide copy and shows
+  // its own half, so the halves meet exactly at the seam.
+  const img = photo ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className="inv-door-photo" src={photo} alt="" style={coverImgStyle(props.invitation.couple.coverFocus)} />
+  ) : null;
 
   return (
-    <div className="inv-cover inv-doors" data-open={props.open || undefined}>
+    <div className="inv-cover inv-doors" data-open={props.open || undefined} data-photo={photo ? "" : undefined}>
       {/* The leaves swing in 3D. They live in a layer of their own so a phone's
           compositor cannot sort them in depth against the flat seal and paint
           part of a door over it. */}
       <div className="inv-door-set" aria-hidden="true">
-        <div className="inv-door inv-door-l" style={leaf}>
+        <div className="inv-door inv-door-l">
+          {img}
           <span className="inv-door-scrim" />
           {!photo && <span className="inv-door-panel" />}
         </div>
-        <div className="inv-door inv-door-r" style={leaf}>
+        <div className="inv-door inv-door-r">
+          {img}
           <span className="inv-door-scrim" />
           {!photo && <span className="inv-door-panel" />}
         </div>
@@ -98,7 +107,7 @@ function Envelope(props: OpeningProps) {
 /** A blurred veil lifts — the quietest of the three, and the fastest. */
 function Veil(props: OpeningProps) {
   return (
-    <div className="inv-cover inv-veil" data-open={props.open || undefined}>
+    <div className="inv-cover inv-veil" data-open={props.open || undefined} data-photo={props.invitation.couple.coverPhoto ? "" : undefined}>
       <div className="inv-veil-sheet" aria-hidden="true" />
       <Seal {...props} />
     </div>

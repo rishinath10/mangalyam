@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { CoverAdjust } from "@/components/builder/CoverAdjust";
+import { coverFocus, coverImgStyle } from "@/lib/cover";
 import { DEFAULT_MESSAGE_TITLE } from "@/components/templates/sections/Couple";
 import type { CeremonyType } from "@prisma/client";
 import { Button } from "@/components/ui/Button";
@@ -28,6 +31,8 @@ export function DetailsPanel({
   coverBusy: boolean;
 }) {
   const wedding = isWeddingEvent(source.eventType);
+  const [adjusting, setAdjusting] = useState(false);
+  const focus = coverFocus(source.coverFocusX, source.coverFocusY, source.coverZoom);
   const families = useFamilies(source.eventType);
   const manifest = useManifest(source.templateId);
   // What the accent lands on with nothing chosen: the ceremony's own swatch,
@@ -265,15 +270,18 @@ export function DetailsPanel({
         <span className="field-label">Cover photo</span>
         {source.coverPhotoUrl ? (
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={source.coverPhotoUrl}
-              alt="Current cover"
-              style={{ height: 96, width: 78, objectFit: "cover", borderRadius: 10, border: "1px solid var(--edge)" }}
-            />
-            <Button type="button" variant="danger" size="sm" disabled={coverBusy} onClick={onCoverRemove}>
-              Remove
-            </Button>
+            <span style={{ height: 96, width: 78, overflow: "hidden", borderRadius: 10, border: "1px solid var(--edge)", flex: "none", display: "block" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={source.coverPhotoUrl} alt="Current cover" style={{ width: "100%", height: "100%", display: "block", ...coverImgStyle(focus) }} />
+            </span>
+            <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+              <Button type="button" size="sm" disabled={coverBusy} onClick={() => setAdjusting(true)}>
+                Adjust photo
+              </Button>
+              <Button type="button" variant="danger" size="sm" disabled={coverBusy} onClick={onCoverRemove}>
+                Remove
+              </Button>
+            </div>
           </div>
         ) : (
           <input
@@ -289,6 +297,22 @@ export function DetailsPanel({
           />
         )}
         {coverBusy && <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".5rem" }}>Uploading…</p>}
+        {source.coverPhotoUrl && (
+          <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".5rem" }}>
+            Use <b>Adjust photo</b> to keep faces clear of the seal on the opening screen.
+          </p>
+        )}
+        {adjusting && source.coverPhotoUrl && (
+          <CoverAdjust
+            src={source.coverPhotoUrl}
+            value={focus}
+            onClose={() => setAdjusting(false)}
+            onSave={(f) => {
+              onChange({ coverFocusX: f.x, coverFocusY: f.y, coverZoom: f.zoom });
+              setAdjusting(false);
+            }}
+          />
+        )}
       </div>
     </div>
   );

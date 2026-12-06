@@ -1,5 +1,6 @@
 "use client";
 
+import { coverImgStyle } from "@/lib/cover";
 import { FadeIn, ScaleIn } from "@/components/motion/primitives";
 import { Couple } from "@/components/templates/sections/Couple";
 import { Gallery } from "@/components/templates/sections/Gallery";
@@ -80,7 +81,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       {couple.coverPhoto && (
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={couple.coverPhoto} alt="" className="h-full w-full object-cover" />
+          <img src={couple.coverPhoto} alt="" className="h-full w-full" style={coverImgStyle(couple.coverFocus)} />
           <div className="absolute inset-0 bg-[var(--ds-surface)]/78" />
         </div>
       )}
@@ -166,7 +167,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
         {couple.coverPhoto ? (
           <div className="art-scene-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={couple.coverPhoto} alt="" />
+            <img src={couple.coverPhoto} alt="" style={coverImgStyle(couple.coverFocus)} />
           </div>
         ) : (
           art.crest && <Crest src={art.crest} className="art-scene-crest" />

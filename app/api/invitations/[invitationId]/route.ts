@@ -70,6 +70,9 @@ export async function PATCH(req: Request, { params }: Params) {
     if (input.mapLink !== undefined) data.mapLink = input.mapLink ?? null;
     if (input.description !== undefined) data.description = input.description ?? null;
     if (input.messageTitle !== undefined) data.messageTitle = input.messageTitle ?? null;
+    if (input.coverFocusX !== undefined) data.coverFocusX = input.coverFocusX ?? null;
+    if (input.coverFocusY !== undefined) data.coverFocusY = input.coverFocusY ?? null;
+    if (input.coverZoom !== undefined) data.coverZoom = input.coverZoom ?? null;
     for (const k of ["fatherOne", "motherOne", "fatherTwo", "motherTwo"] as const) {
       if (input[k] !== undefined) data[k] = input[k] || null;
     }

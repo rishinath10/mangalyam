@@ -1,4 +1,5 @@
 import type { CeremonyType, EventType, OpeningStyle } from "@prisma/client";
+import { coverFocus } from "@/lib/cover";
 import { ceremonyLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { accentFromManifest, getManifest } from "@/lib/templates/registry";
@@ -30,6 +31,9 @@ export interface InvitationSource {
   fontPairing: string | null;
   hostNames: string;
   coverPhotoUrl: string | null;
+  coverFocusX?: number | null;
+  coverFocusY?: number | null;
+  coverZoom?: number | null;
   frameUrl: string | null;
   /**
    * The chosen design, already resolved by the server: uploaded artwork merged
@@ -115,6 +119,7 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
     couple: {
       hostNames: source.hostNames,
       coverPhoto: source.coverPhotoUrl,
+      coverFocus: coverFocus(source.coverFocusX, source.coverFocusY, source.coverZoom),
       message: source.description,
       messageTitle: source.messageTitle ?? null,
       parents: [

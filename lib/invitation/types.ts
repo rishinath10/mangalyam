@@ -53,6 +53,8 @@ export interface InvitationJson {
     /** "Ashwin & Kalyani", "The Kumar Family", or a single name. */
     hostNames: string;
     coverPhoto: string | null;
+    /** Where the cover photo is anchored (percent) and how far it is zoomed. */
+    coverFocus: { x: number; y: number; zoom: number };
     message: string | null;
     /** Heading above the message: null for the default, "" to hide it. */
     messageTitle: string | null;

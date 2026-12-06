@@ -3074,3 +3074,40 @@ body:has(.dash-shell){background:var(--cream)}
   body:has(.wz-dock) .consent,
   body:has(.builder-peek) .consent{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* ---------- cover photo on the doors ----------
+   Each leaf clips a screen-wide copy of the photo: the left leaf shows its
+   left half, the right leaf (shifted a full leaf left) its right half. The
+   image keeps its own proportions (object-fit: cover), so nobody is squeezed. */
+.inv-door{overflow:hidden}
+.inv-door-photo{position:absolute;top:0;height:100%;width:200%;max-width:none;display:block;pointer-events:none}
+.inv-door-l .inv-door-photo{left:0}
+.inv-door-r .inv-door-photo{left:-100%}
+.inv-doors[data-photo] .inv-door{background-image:none}
+.inv-doors[data-photo] .inv-door::after{opacity:.25}
+
+/* With a photo, the seal steps down to the lower third and a little smaller,
+   so faces (usually in the upper half) stay in view. */
+.inv-cover[data-photo]{place-items:end center;padding-bottom:max(9svh,56px)}
+.inv-cover[data-photo] .inv-seal{width:min(54vw,184px)}
+.inv-cover[data-photo] .inv-seal-crest{width:36px;height:36px}
+.inv-cover[data-photo] .inv-seal-names{font-size:clamp(.95rem,4.4vw,1.3rem)}
+
+/* ---------- editor: adjust cover photo ---------- */
+.cadj{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:1rem;background:rgba(20,8,6,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cadj-card{width:min(420px,100%);max-height:calc(100dvh - 2rem);overflow-y:auto;background:#FFFDF8;color:#33201B;border-radius:22px;padding:1.2rem 1.2rem 1rem;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:grid;gap:.8rem}
+.cadj-card h3{font-family:var(--serif);font-size:var(--t-lg);font-weight:500;color:#2A1712}
+.cadj-card .dim{font-size:var(--t-xs);line-height:1.5;color:#6A5446}
+.cadj-frame{position:relative;width:min(240px,70vw);aspect-ratio:9/19.5;margin:0 auto;border-radius:26px;overflow:hidden;background:#1a0a06;
+  box-shadow:0 0 0 6px #2b1a12,0 0 0 8px #c9a227;cursor:grab;touch-action:none;user-select:none}
+.cadj-frame:active{cursor:grabbing}
+.cadj-frame img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.cadj-seam{position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(235,215,155,.75);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.cadj-seal{position:absolute;left:50%;bottom:9%;width:54%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+  display:grid;place-content:center;gap:.2rem;text-align:center;background:rgba(250,245,234,.82);border:2px solid #c9a227;color:#3A1A12}
+.cadj-seal b{font-family:var(--serif);font-weight:500;font-size:.95rem}
+.cadj-seal i{font-style:normal;font-size:.5rem;letter-spacing:.24em;text-transform:uppercase;color:#6A5446}
+.cadj-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:.25rem .6rem;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-size:.65rem;white-space:nowrap}
+.cadj-zoom{display:flex;align-items:center;gap:.8rem;font-size:var(--t-sm);font-weight:600;color:#5E4A3E}
+.cadj-zoom input{flex:1;accent-color:#C9A227}
+.cadj-actions{display:flex;gap:.5rem;align-items:center}

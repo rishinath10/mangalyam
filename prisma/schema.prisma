@@ -205,6 +205,11 @@ model Invitation {
   fatherTwo          String?          @map("father_two")
   motherTwo          String?          @map("mother_two")
   coverPhotoUrl      String?          @map("cover_photo_url")
+  /// How the cover photo is framed: the point (0–100% across, 0–100% down)
+  /// kept in view, and a zoom from 1 (fill the screen) to 3. Null = default.
+  coverFocusX        Int?             @map("cover_focus_x") @db.SmallInt
+  coverFocusY        Int?             @map("cover_focus_y") @db.SmallInt
+  coverZoom          Float?           @map("cover_zoom") @db.Real
   /**
    * Decorative artwork drawn *around* the cover at full strength — a printed
    * card's border. Distinct from coverPhotoUrl, which is a photograph sitting
