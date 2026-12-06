@@ -318,8 +318,8 @@ def d6():
     html = scene("s1", .5, 3.0, """
       <div class="c a kick" style="top:480px">Occasion spotlight</div>
       <div class="c a serif big" style="top:560px">Turning 60 is<br/><span class="it">a celebration</span></div>
-      <div class="c a ta" style="top:860px;font-size:52px;color:#8A6B14">சஷ்டியப்த பூர்த்தி</div>
-      <div class="c a body" style="top:960px">Sashtiabdapoorthi</div>""", 2) + \
+      <div class="c a ta" style="top:860px;font-size:52px;color:#8A6B14">சஷ்டியப்தபூர்த்தி</div>
+      <div class="c a body" style="top:960px">Sashtiapthapoorthi</div>""", 2) + \
     scene("s2", 3.5, 2.9, """
       <div class="c a emo" style="top:520px">🪔</div>
       <div class="c a serif h2" style="top:700px">60 years completes<br/><span class="it">one full cycle</span></div>

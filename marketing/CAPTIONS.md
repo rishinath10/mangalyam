@@ -3,7 +3,7 @@
 Copy, paste, post. Numbers match the image files in `marketing/posts/`.
 
 **Hashtags, pick up to eight per post:**
-`#mangalyam #malaysianindianwedding #indianweddingmalaysia #tamilwedding #einvitation #digitalinvitation #weddinginvitation #kadcahwinindia #grihapravesham #housewarming #namingceremony #sashtiabdapoorthi #malaysianindian #weddingmalaysia`
+`#mangalyam #malaysianindianwedding #indianweddingmalaysia #tamilwedding #einvitation #digitalinvitation #weddinginvitation #kadcahwinindia #grihapravesham #housewarming #namingceremony #sashtiapthapoorthi #malaysianindian #weddingmalaysia`
 
 ---
 
@@ -230,7 +230,7 @@ One link, a beautiful card, and RSVPs included — for every celebration in the 
 
 Design yours free at mangalyam.my (link in bio) 💛
 
-#Mangalyam #DigitalInvitation #Sashtiabdapoorthi #NamingCeremony #GrihaPravesham #Housewarming #MalaysianIndian #TamilMalaysia #fyp #fypmalaysia
+#Mangalyam #DigitalInvitation #Sashtiapthapoorthi #NamingCeremony #GrihaPravesham #Housewarming #MalaysianIndian #TamilMalaysia #fyp #fypmalaysia
 
 ## TikTok — "What's your birth star?" (21s, stars & astrology)
 What's your birth star? ✨ உங்கள் நட்சத்திரம் என்ன?

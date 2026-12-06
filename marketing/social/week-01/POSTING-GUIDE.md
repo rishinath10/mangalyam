@@ -27,7 +27,7 @@ know the community's practice best — tell me anything to change.
 1. **Nalangu** — a joyful family ritual close to the wedding day for the bride and groom; elders bless the couple applying manjal (turmeric), santhanam (sandalwood) and kungumam (kumkum); then light-hearted games between the families.
 2. **Turmeric** — manjal is auspicious (purity, health, good beginnings); printed invitations traditionally get a dab of turmeric on the corners; the thaali is tied on a manjal kayiru (turmeric-dyed thread).
 3. **Rohini (ரோகிணி)** — raasi Rishabam (Taurus), deity Brahma, symbol a chariot, ruler the Moon. (Same details as the site's Birth Star finder.)
-4. **60th / Sashtiabdapoorthi (சஷ்டியப்த பூர்த்தி)** — 60 years completes one full cycle of the traditional 60-year calendar; many couples celebrate it like a second wedding, with prayers and blessings from children and grandchildren.
+4. **60th / Sashtiapthapoorthi (சஷ்டியப்தபூர்த்தி)** — 60 years completes one full cycle of the traditional 60-year calendar; many couples celebrate it like a second wedding, with prayers and blessings from children and grandchildren.
 5. **Margazhi** — begins **16 December 2026** (Sun enters Dhanus 12:59 pm MYT) and runs to **14 January 2027**; a month for prayer (early-morning kolams, Thiruppavai, bhajans); many Tamil families avoid weddings; **Thai 1 / Thai Pongal is 15 January 2027** (Sun enters Makara 23:59 on 14 Jan, after sunset). Dates calculated with the site's Panchangam — worth a glance at your temple calendar.
 
 ---
@@ -109,14 +109,14 @@ Tag someone who's been through this 😂👇
 
 ## Sat 12 Dec — Occasion Spotlight #1: the 60th
 **Caption**
-Turning 60 is a celebration 🪔 சஷ்டியப்த பூர்த்தி
+Turning 60 is a celebration 🪔 சஷ்டியப்தபூர்த்தி
 
 60 years completes one full cycle of the traditional calendar, and many couples celebrate it like a second wedding, with prayers and blessings from their children and grandchildren 💍
 
 Invite everyone with one link. Weddings, 60ths, naming ceremonies & more at mangalyam.my
 (Traditions vary by family 🙏)
 
-#Mangalyam #Sashtiabdapoorthi #60thBirthday #Manivizha #TamilCulture #MalaysianIndian #FamilyCelebration #fyp #fypmalaysia
+#Mangalyam #Sashtiapthapoorthi #60thBirthday #Manivizha #TamilCulture #MalaysianIndian #FamilyCelebration #fyp #fypmalaysia
 
 **Pinned first comment:** Whose 60th is coming up in your family? 🎉
 
