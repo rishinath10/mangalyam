@@ -108,6 +108,8 @@ export const settingsUpdateSchema = z.object({
   greeter: z.boolean().optional(),
   contactName: z.string().trim().max(60).nullish(),
   contactPhone: phone.nullish(),
+  contactName2: z.string().trim().max(60).nullish(),
+  contactPhone2: phone.nullish(),
 
   // Birth stars: indices into the 27 natchathiram and the 12 raasi. Whether a
   // star and a sign belong together is checked where they are saved.

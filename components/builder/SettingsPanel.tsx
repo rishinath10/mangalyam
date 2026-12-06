@@ -121,21 +121,48 @@ export function SettingsPanel({
         )}
       </fieldset>
 
-      <Input
-        id="contactName"
-        label="Who guests should contact"
-        placeholder="Ashwin"
-        value={settings.contactName ?? ""}
-        onChange={(e) => onChange({ contactName: e.target.value || null })}
-      />
-      <Input
-        id="contactPhone"
-        label="Contact number"
-        type="tel"
-        placeholder="012-345 6789"
-        value={settings.contactPhone ?? ""}
-        onChange={(e) => onChange({ contactPhone: e.target.value || null })}
-      />
+      <fieldset className="starpick-set">
+        <legend>Who guests can call</legend>
+        <p className="dim">
+          Guests get Call and WhatsApp buttons. Add a second person if you like, for example one from each family.
+        </p>
+        <Input
+          id="contactName"
+          label="Name"
+          placeholder="Ashwin"
+          maxLength={60}
+          value={settings.contactName ?? ""}
+          onChange={(e) => onChange({ contactName: e.target.value || null })}
+        />
+        <Input
+          id="contactPhone"
+          label="Contact number"
+          type="tel"
+          inputMode="tel"
+          placeholder="012-345 6789"
+          maxLength={24}
+          value={settings.contactPhone ?? ""}
+          onChange={(e) => onChange({ contactPhone: e.target.value || null })}
+        />
+        <Input
+          id="contactName2"
+          label="Second name (optional)"
+          placeholder="Priya"
+          maxLength={60}
+          value={settings.contactName2 ?? ""}
+          onChange={(e) => onChange({ contactName2: e.target.value || null })}
+        />
+        <Input
+          id="contactPhone2"
+          label="Second number (optional)"
+          type="tel"
+          inputMode="tel"
+          placeholder="019-876 5432"
+          maxLength={24}
+          value={settings.contactPhone2 ?? ""}
+          onChange={(e) => onChange({ contactPhone2: e.target.value || null })}
+        />
+      </fieldset>
 
       <Toggle
         label="Countdown"

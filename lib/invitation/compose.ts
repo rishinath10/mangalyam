@@ -75,6 +75,8 @@ export interface InvitationSource {
     greeter?: boolean;
     contactName: string | null;
     contactPhone: string | null;
+    contactName2?: string | null;
+    contactPhone2?: string | null;
     starOne?: number | null;
     raasiOne?: number | null;
     starTwo?: number | null;
@@ -165,10 +167,12 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
       autoScroll: source.settings.autoScroll,
       greeter: source.settings.greeter ?? false,
     },
-    contact: {
-      name: source.settings.contactName,
-      phone: source.settings.contactPhone,
-    },
+    // Only people with a number are shown: a name alone gives guests nothing
+    // to tap.
+    contacts: [
+      { name: source.settings.contactName, phone: source.settings.contactPhone },
+      { name: source.settings.contactName2 ?? null, phone: source.settings.contactPhone2 ?? null },
+    ].filter((c): c is { name: string | null; phone: string } => !!c.phone),
     stars: [
       birthStarEntry(source.settings.starOne, source.settings.raasiOne),
       birthStarEntry(source.settings.starTwo, source.settings.raasiTwo),

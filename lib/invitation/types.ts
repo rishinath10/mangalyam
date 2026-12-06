@@ -91,8 +91,11 @@ export interface InvitationJson {
     /** The host asked for the mascot to greet guests. Absent means no. */
     greeter?: boolean;
   };
-  /** The person guests ring about this occasion. */
-  contact: { name: string | null; phone: string | null };
+  /**
+   * The people guests ring about this occasion, at most two, in the order the
+   * host gave them. Only ones with a number are listed.
+   */
+  contacts: { name: string | null; phone: string }[];
   /**
    * Birth stars the host chose to show: one per name on the invitation, in
    * the order the names are written, null where none was given. Indices into

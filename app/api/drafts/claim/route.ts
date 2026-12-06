@@ -60,6 +60,8 @@ export async function POST(req: Request) {
       openingText: settings.openingText ?? null,
       contactName: settings.contactName ?? null,
       contactPhone: settings.contactPhone ?? null,
+      contactName2: settings.contactName2 ?? null,
+      contactPhone2: settings.contactPhone2 ?? null,
       // Same reasoning as the invitation PATCH route: a plain yyyy-mm-dd on a
       // @db.Date column gets UTC midnight so the stored day cannot drift by
       // one in a non-UTC server timezone.

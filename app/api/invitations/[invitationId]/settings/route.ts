@@ -32,6 +32,8 @@ export async function PATCH(req: Request, { params }: Params) {
       greeter?: boolean;
       contactName?: string | null;
       contactPhone?: string | null;
+      contactName2?: string | null;
+      contactPhone2?: string | null;
       starOne?: number | null;
       raasiOne?: number | null;
       starTwo?: number | null;
@@ -63,6 +65,8 @@ export async function PATCH(req: Request, { params }: Params) {
     if (input.greeter !== undefined) data.greeter = input.greeter;
     if (input.contactName !== undefined) data.contactName = input.contactName || null;
     if (input.contactPhone !== undefined) data.contactPhone = input.contactPhone || null;
+    if (input.contactName2 !== undefined) data.contactName2 = input.contactName2 || null;
+    if (input.contactPhone2 !== undefined) data.contactPhone2 = input.contactPhone2 || null;
 
     // Birth stars travel as a pair: a star with a sign it cannot fall in is
     // refused rather than stored, and clearing the star clears its sign.

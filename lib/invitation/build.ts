@@ -119,6 +119,8 @@ export function toInvitationSource(
       greeter: s?.greeter ?? false,
       contactName: s?.contactName ?? null,
       contactPhone: s?.contactPhone ?? null,
+      contactName2: s?.contactName2 ?? null,
+      contactPhone2: s?.contactPhone2 ?? null,
       starOne: s?.starOne ?? null,
       raasiOne: s?.raasiOne ?? null,
       starTwo: s?.starTwo ?? null,

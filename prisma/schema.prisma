@@ -299,9 +299,12 @@ model InvitationSettings {
   starTwo  Int? @map("star_two") @db.SmallInt
   raasiTwo Int? @map("raasi_two") @db.SmallInt
 
-  // The person guests call about the occasion, shown in the action bar.
-  contactName  String? @map("contact_name")
-  contactPhone String? @map("contact_phone")
+  // The people guests call about the occasion, shown in the action bar. The
+  // second is optional — often one from each family.
+  contactName   String? @map("contact_name")
+  contactPhone  String? @map("contact_phone")
+  contactName2  String? @map("contact_name_2")
+  contactPhone2 String? @map("contact_phone_2")
 
   /**
    * Where guests send gift money — "moi" at a wedding, a blessing at any other

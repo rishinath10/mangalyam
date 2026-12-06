@@ -144,6 +144,24 @@ export function StepReplies({
           value={settings.contactPhone ?? ""}
           onChange={(e) => set({ contactPhone: e.target.value || null })}
         />
+        <Input
+          id="contactName2"
+          label="Second person (optional)"
+          placeholder="Priya"
+          maxLength={60}
+          value={settings.contactName2 ?? ""}
+          onChange={(e) => set({ contactName2: e.target.value || null })}
+        />
+        <Input
+          id="contactPhone2"
+          label="Their number"
+          type="tel"
+          inputMode="tel"
+          placeholder="019-876 5432"
+          maxLength={24}
+          value={settings.contactPhone2 ?? ""}
+          onChange={(e) => set({ contactPhone2: e.target.value || null })}
+        />
       </div>
     </div>
   );

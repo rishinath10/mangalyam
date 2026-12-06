@@ -125,6 +125,8 @@ function normalise(
       greeter: bool(settings.greeter, base.settings.greeter),
       contactName: str(settings.contactName, 60),
       contactPhone: str(settings.contactPhone, 24),
+      contactName2: str(settings.contactName2, 60),
+      contactPhone2: str(settings.contactPhone2, 24),
     },
     // Only a data: image is accepted back — a stored http(s) URL would make
     // the preview fetch something this browser put there, which is not what

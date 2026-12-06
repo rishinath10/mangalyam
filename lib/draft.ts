@@ -62,6 +62,8 @@ export interface InvitationDraft {
     greeter: boolean;
     contactName: string | null;
     contactPhone: string | null;
+    contactName2?: string | null;
+    contactPhone2?: string | null;
   };
   /**
    * A downscaled JPEG data URL, not the original file.
@@ -122,6 +124,8 @@ export function emptyDraft(): InvitationDraft {
       greeter: false,
       contactName: null,
       contactPhone: null,
+      contactName2: null,
+      contactPhone2: null,
     },
     coverPhoto: null,
     celebrated: false,

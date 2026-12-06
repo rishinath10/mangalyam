@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { InvitationJson } from "@/lib/invitation/types";
 
 /**
@@ -48,6 +49,11 @@ const ICONS = {
   mute: "M9 18V5l10-2v13 M6.5 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z M3 3l18 18",
 } as const;
 
+type Contact = InvitationJson["contacts"][number];
+type Pick = "call" | "whatsapp";
+
+const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
+
 export function ActionBar({
   invitation,
   musicAvailable,
@@ -59,29 +65,84 @@ export function ActionBar({
   playing: boolean;
   onToggleMusic: () => void;
 }) {
-  const { contact, event, rsvp } = invitation;
-  const wa = contact.phone ? whatsappNumber(contact.phone) : null;
-  const callLabel = contact.name ? `Call ${contact.name}` : "Call";
+  const { contacts, event, rsvp } = invitation;
+  const callable = contacts;
+  const chattable = contacts.filter((c) => whatsappNumber(c.phone));
+  // With two people a tap first asks who; with one it rings straight away,
+  // exactly as before.
+  const [picking, setPicking] = useState<Pick | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!picking) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPicking(null);
+    const onDown = (e: PointerEvent) => {
+      if (bar.current && !bar.current.contains(e.target as Node)) setPicking(null);
+    };
+    addEventListener("keydown", onKey);
+    addEventListener("pointerdown", onDown);
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("pointerdown", onDown);
+    };
+  }, [picking]);
+
+  const label = (c: Contact) => c.name || c.phone;
+  const options = picking === "call" ? callable : picking === "whatsapp" ? chattable : [];
 
   return (
-    <div className="inv-bar">
+    <div className="inv-bar" ref={bar}>
+      {picking && options.length > 1 && (
+        <div className="inv-bar-pick" role="menu" aria-label={picking === "call" ? "Who to call" : "Who to message"}>
+          {options.map((c, i) => (
+            <a
+              key={i}
+              role="menuitem"
+              className="inv-bar-pick-item"
+              href={picking === "call" ? telHref(c.phone) : `https://wa.me/${whatsappNumber(c.phone)}`}
+              {...(picking === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              onClick={() => setPicking(null)}
+            >
+              <Icon path={picking === "call" ? ICONS.phone : ICONS.chat} />
+              <span>
+                <b>{picking === "call" ? "Call" : "WhatsApp"} {label(c)}</b>
+                {c.name && <small>{c.phone}</small>}
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
       <nav className="inv-bar-inner" aria-label="Invitation actions">
-        {contact.phone && (
-          <a className="inv-bar-btn" aria-label={callLabel} href={`tel:${contact.phone.replace(/\s/g, "")}`}>
+        {callable.length === 1 && (
+          <a className="inv-bar-btn" aria-label={callable[0].name ? `Call ${callable[0].name}` : "Call"} href={telHref(callable[0].phone)}>
             <Icon path={ICONS.phone} />
             <span>Call</span>
           </a>
         )}
-        {wa && (
+        {callable.length > 1 && (
+          <button type="button" className="inv-bar-btn" aria-haspopup="menu" aria-expanded={picking === "call"}
+            onClick={() => setPicking(picking === "call" ? null : "call")}>
+            <Icon path={ICONS.phone} />
+            <span>Call</span>
+          </button>
+        )}
+        {chattable.length === 1 && (
           <a
             className="inv-bar-btn"
-            href={`https://wa.me/${wa}`}
+            href={`https://wa.me/${whatsappNumber(chattable[0].phone)}`}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Icon path={ICONS.chat} />
             <span>WhatsApp</span>
           </a>
+        )}
+        {chattable.length > 1 && (
+          <button type="button" className="inv-bar-btn" aria-haspopup="menu" aria-expanded={picking === "whatsapp"}
+            onClick={() => setPicking(picking === "whatsapp" ? null : "whatsapp")}>
+            <Icon path={ICONS.chat} />
+            <span>WhatsApp</span>
+          </button>
         )}
         {event.mapLink && (
           <a
