@@ -28,12 +28,12 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; }
 .it { font-style: italic; color: var(--acc); }
 .ta { font-family: "T", serif; font-weight: 500; }
 .c { position: absolute; left: 110px; right: 110px; text-align: center; }
-.kick { font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-size: 30px; }
+.kick { font-weight: 500; letter-spacing: .3em; padding-left: .3em; text-transform: uppercase; color: var(--gold); font-size: 30px; }
 .light .kick { color: #8A6B14; }
 .big { font-size: 112px; line-height: 1.02; }
 .h2 { font-size: 78px; line-height: 1.06; }
 .body { font-size: 40px; line-height: 1.4; color: var(--muted); }
-.pill { display: inline-block; padding: 14px 34px; border-radius: 99px; border: 2px solid var(--edge); font-size: 26px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; color: var(--acc); background: var(--card); }
+.pill { display: inline-block; padding: 14px 34px 14px calc(34px + .22em); border-radius: 99px; border: 2px solid var(--edge); font-size: 26px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; color: var(--acc); background: var(--card); }
 .gold-pill { display: inline-block; padding: 26px 58px; border-radius: 99px; background: linear-gradient(180deg, #e6c55a, #c29a22); color: #2a0711; font-size: 46px; font-weight: 500; box-shadow: 0 18px 40px -14px rgba(201,162,39,.7); }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
 .chip { padding: 18px 30px; border-radius: 99px; border: 2px solid var(--edge); background: var(--card); font-size: 34px; color: var(--ink); }
@@ -44,7 +44,7 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; }
 .light .star { background: #C9A227; opacity: .5; }
 .dots { position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(rgba(169,133,26,.35) 2px, transparent 2.5px); background-size: 46px 46px; }
 #logo { position: absolute; left: 0; right: 0; top: 118px; text-align: center; }
-#logo img { height: 66px; }
+#logo img { height: 60px; }
 #badge { position: absolute; left: 0; right: 0; top: 214px; text-align: center; }
 .mascot { position: absolute; }
 #phone { position: absolute; width: 560px; height: 1116px; border-radius: 78px; padding: 11px;
@@ -109,10 +109,10 @@ def end_card(theme, line1, line2, cta="mangalyam.my", mascot="namaste.webp", sub
     logo = "logo-on-dark.svg" if theme == "dark" else "logo-on-light.svg"
     return f"""
     <div class="c a serif h2" style="top:430px">{line1}<br/><span class="it">{line2}</span></div>
-    <div class="c a" style="top:700px"><img src="assets/{logo}" style="height:92px" alt="" /></div>
+    <div class="c a" style="top:700px"><img src="assets/{logo}" style="height:84px;display:inline-block" alt="" /></div>
     <div class="c a kick" style="top:840px;font-size:28px">{sub}</div>
     <div class="c a" style="top:930px"><span class="gold-pill">{cta}</span></div>
-    <img class="a mascot" src="assets/{mascot}" style="left:395px;top:1120px;height:440px" alt="" />
+    <div class="c a" style="top:1120px"><img src="assets/{mascot}" style="height:440px;display:inline-block" alt="" /></div>
     """
 
 def scene(id_, start, dur, inner, track):
@@ -144,7 +144,7 @@ def d1():
       <div class="c a kick" style="top:520px">Ritual explained</div>
       <div class="c a serif big" style="top:600px">What is<br/><span class="it">Nalangu?</span></div>
       <div class="c a ta" style="top:880px;font-size:64px;color:#8A6B14">நலங்கு</div>
-      <img class="a mascot" src="assets/think.webp" style="left:390px;top:1060px;height:440px" alt="" />""", 2) + \
+      <div class="c a" style="top:1060px"><img src="assets/think.webp" style="height:440px;display:inline-block" alt="" /></div>""", 2) + \
     scene("s2", 3.5, 2.9, """
       <div class="c a emo" style="top:540px">🌼</div>
       <div class="c a serif h2" style="top:720px">A joyful family ritual<br/><span class="it">close to the wedding day</span></div>
@@ -177,9 +177,9 @@ def d2():
           <img id="sc3" src="assets/screen-guest.png" alt="" style="opacity:0" />
         </div></div>
       </div>""" + scene("caps", 3.0, 9.0, """
-      <div class="c cap" id="k1" style="top:340px;opacity:0"><span class="pill" style="letter-spacing:.06em;text-transform:none;font-size:38px;color:var(--ink)">① Paste a <b style="color:var(--acc)">YouTube</b> link</span></div>
-      <div class="c cap" id="k2" style="top:340px;opacity:0"><span class="pill" style="letter-spacing:.06em;text-transform:none;font-size:38px;color:var(--ink)">② …or upload your <b style="color:var(--acc)">own song</b></span></div>
-      <div class="c cap" id="k3" style="top:340px;opacity:0"><span class="pill" style="letter-spacing:.06em;text-transform:none;font-size:38px;color:var(--ink)">③ It plays as guests <b style="color:var(--acc)">open the card</b></span></div>""", 3)
+      <div class="c cap" id="k1" style="top:340px;opacity:0"><span class="pill" style="padding:14px 34px;letter-spacing:.06em;text-transform:none;font-size:38px;color:var(--ink)">① Paste a <b style="color:var(--acc)">YouTube</b> link</span></div>
+      <div class="c cap" id="k2" style="top:340px;opacity:0"><span class="pill" style="padding:14px 34px;letter-spacing:.06em;text-transform:none;font-size:38px;color:var(--ink)">② …or upload your <b style="color:var(--acc)">own song</b></span></div>
+      <div class="c cap" id="k3" style="top:340px;opacity:0"><span class="pill" style="padding:14px 34px;letter-spacing:.06em;text-transform:none;font-size:38px;color:var(--ink)">③ It plays as guests <b style="color:var(--acc)">open the card</b></span></div>""", 3)
     js = """
 rise("#s1 .a", .6); out("#s1", 2.75);
 tl.fromTo("#phone", { opacity: 0, y: 300, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .75, ease: "back.out(1.3)" }, 2.9);
@@ -276,7 +276,7 @@ def d5():
     scene("s1", .4, 2.8, """
       <div class="c a kick" style="top:500px">Little Aiyer POV</div>
       <div class="c a serif big" style="top:580px">POV: Amma wants<br/><span class="it">500 printed cards</span> 😅</div>
-      <img class="a mascot" src="assets/walk.webp" style="left:400px;top:1050px;height:420px" alt="" />""", 2) + \
+      <div class="c a" style="top:1050px"><img src="assets/walk.webp" style="height:420px;display:inline-block" alt="" /></div>""", 2) + \
     f'<div class="clip" id="pile" data-start="3.2" data-duration="3.3" data-track-index="3">{cards}<div class="c a serif h2" style="top:420px">Designing. Printing.<br/><span class="it">Folding. Delivering…</span> 🛵</div></div>' + \
     scene("s3", 6.5, 2.9, """
       <div class="c a serif h2" style="top:420px">…and the RSVPs?<br/><span class="it">Lost in 4 WhatsApp groups</span></div>
