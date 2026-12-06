@@ -228,7 +228,7 @@ tl.fromTo("#ask", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .5, ease:
 tl.to("#ask", { scale: 1.06, duration: .45, yoyo: true, repeat: 3, ease: "sine.inOut" }, 9.2);
 out("#sky", 11.85);
 """
-    end = end_card(t, "Find your birth star", "free at mangalyam.my", cta="Comment your star 👇", mascot="point.webp", sub="Natchathiram · Raasi · Constellation")
+    end = end_card(t, "Find your birth star", "free at mangalyam.my", cta="Comment your star 👇", mascot="point.webp", sub="Natchathiram · Raasi")
     write("d3", page(t, "Star of the week", html, end, js, seed=31))
 
 # ---------------------------------------------------------------- day 4
