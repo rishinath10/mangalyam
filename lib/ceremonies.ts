@@ -1,4 +1,5 @@
-import type { CeremonyType } from "@prisma/client";
+import type { CeremonyType, EventType } from "@prisma/client";
+import { EVENT_TYPE_LABELS } from "@/lib/events";
 
 /**
  * Canonical ceremony presets (CLAUDE.md Section 7). Templates may override
@@ -61,8 +62,22 @@ export function ceremonyLabel(
   ceremonyType: CeremonyType,
   customCeremonyName?: string | null,
 ): string {
-  if (ceremonyType === "custom") {
-    return customCeremonyName?.trim() || CEREMONY_LABELS.custom;
-  }
-  return CEREMONY_LABELS[ceremonyType];
+  // The host's own wording wins for every ceremony, not only "custom" — a
+  // family that writes "Muhurtam" or "Thirumanam" sees exactly that.
+  return customCeremonyName?.trim() || CEREMONY_LABELS[ceremonyType];
+}
+
+/**
+ * The word an invitation is known by, everywhere it is named: the card, the
+ * link preview, the share message, the calendar entry, emails and exports.
+ * A wedding names its ceremony; any other occasion its event type. Either way
+ * the host's own wording, when given, replaces ours.
+ */
+export function occasionLabel(
+  ceremonyType: CeremonyType | null | undefined,
+  customCeremonyName: string | null | undefined,
+  eventType: EventType,
+): string {
+  if (ceremonyType) return ceremonyLabel(ceremonyType, customCeremonyName);
+  return customCeremonyName?.trim() || EVENT_TYPE_LABELS[eventType];
 }

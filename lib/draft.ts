@@ -1,6 +1,5 @@
 import type { CeremonyType, EventType, OpeningStyle } from "@prisma/client";
-import { ceremonyLabel } from "@/lib/ceremonies";
-import { EVENT_TYPE_LABELS } from "@/lib/events";
+import { occasionLabel } from "@/lib/ceremonies";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationSource } from "@/lib/invitation/compose";
 import { slugify } from "@/lib/slugify";
@@ -194,9 +193,7 @@ export function withEventType(
 
 /** What the invitation is called, from whatever the draft has so far. */
 export function draftLabel(draft: InvitationDraft): string {
-  return draft.ceremonyType
-    ? ceremonyLabel(draft.ceremonyType, draft.customCeremonyName)
-    : EVENT_TYPE_LABELS[draft.eventType];
+  return occasionLabel(draft.ceremonyType, draft.customCeremonyName, draft.eventType);
 }
 
 /** The link the invitation would get, shown under the preview. */

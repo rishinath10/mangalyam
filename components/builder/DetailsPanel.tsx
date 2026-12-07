@@ -7,7 +7,7 @@ import { DEFAULT_MESSAGE_TITLE } from "@/components/templates/sections/Couple";
 import type { CeremonyType } from "@prisma/client";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
-import { CEREMONY_LABELS, CEREMONY_TYPES } from "@/lib/ceremonies";
+import { CEREMONY_LABELS, CEREMONY_TYPES, occasionLabel } from "@/lib/ceremonies";
 import { isWeddingEvent } from "@/lib/events";
 import { splitHostNames } from "@/lib/format";
 import { FONT_PAIRINGS, isFontPairingKey } from "@/lib/templates/fonts";
@@ -57,10 +57,10 @@ export function DetailsPanel({
                   className="chip"
                   aria-pressed={source.ceremonyType === type}
                   onClick={() =>
-                    onChange({
-                      ceremonyType: type as CeremonyType,
-                      ...(type !== "custom" ? { customCeremonyName: null } : {}),
-                    })
+                    // A new ceremony starts from its own word: wording typed
+                    // for the old one must not stick to the new one.
+                    type !== source.ceremonyType &&
+                    onChange({ ceremonyType: type as CeremonyType, customCeremonyName: null })
                   }
                 >
                   {/* each ceremony in its own accent, so the colour system is
@@ -72,17 +72,32 @@ export function DetailsPanel({
             </div>
           </div>
 
-          {source.ceremonyType === "custom" && (
-            <Input
-              id="customCeremonyName"
-              label="Ceremony name"
-              placeholder="Mappillai Azhaippu"
-              maxLength={60}
-              value={source.customCeremonyName ?? ""}
-              onChange={(e) => onChange({ customCeremonyName: e.target.value || null })}
-            />
-          )}
         </>
+      )}
+
+      {source.ceremonyType === "custom" ? (
+        <Input
+          id="customCeremonyName"
+          label="Ceremony name"
+          placeholder="Mappillai Azhaippu"
+          maxLength={60}
+          value={source.customCeremonyName ?? ""}
+          onChange={(e) => onChange({ customCeremonyName: e.target.value || null })}
+        />
+      ) : (
+        <div>
+          <Input
+            id="customCeremonyName"
+            label="Wording on the invitation"
+            placeholder={occasionLabel(source.ceremonyType, null, source.eventType)}
+            maxLength={60}
+            value={source.customCeremonyName ?? ""}
+            onChange={(e) => onChange({ customCeremonyName: e.target.value || null })}
+          />
+          <p className="dim" style={{ fontSize: ".8rem", marginTop: ".35rem" }}>
+            Leave empty to use “{occasionLabel(source.ceremonyType, null, source.eventType)}”, or type your own, e.g. a different spelling.
+          </p>
+        </div>
       )}
 
       {families.length > 1 && (

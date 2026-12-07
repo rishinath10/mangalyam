@@ -3,8 +3,8 @@ import { db } from "@/lib/db";
 import { badRequest, handle, parseBody } from "@/lib/api";
 import { isSelectableDesign, resolveDesign } from "@/lib/templates/design-store";
 import { requireUserId } from "@/lib/auth/ownership";
-import { ceremonyLabel } from "@/lib/ceremonies";
-import { EVENT_TYPE_LABELS, isWeddingEvent } from "@/lib/events";
+import { occasionLabel } from "@/lib/ceremonies";
+import { isWeddingEvent } from "@/lib/events";
 import { uniqueInvitationSlug } from "@/lib/slug";
 import { draftClaimSchema } from "@/lib/validation";
 
@@ -48,9 +48,7 @@ export async function POST(req: Request) {
       throw badRequest("That colour is not in this design's palette");
     }
 
-    const label = ceremonyType
-      ? ceremonyLabel(ceremonyType, customCeremonyName)
-      : EVENT_TYPE_LABELS[input.eventType];
+    const label = occasionLabel(ceremonyType, customCeremonyName, input.eventType);
     const slug = await uniqueInvitationSlug([input.hostNames, label]);
 
     const settings = input.settings;

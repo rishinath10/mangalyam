@@ -2,8 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { db } from "@/lib/db";
-import { ceremonyLabel } from "@/lib/ceremonies";
-import { EVENT_TYPE_LABELS } from "@/lib/events";
+import { occasionLabel } from "@/lib/ceremonies";
 import { formatEventDate } from "@/lib/format";
 import { accentFromManifest } from "@/lib/templates/registry";
 import { resolveDesign } from "@/lib/templates/design-store";
@@ -101,9 +100,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const design = await resolveDesign(row.templateId);
   const accent = accentFromManifest(design, row.ceremonyType, row.accentKey);
   const tokens = design.tokens;
-  const label = row.ceremonyType
-    ? ceremonyLabel(row.ceremonyType, row.customCeremonyName)
-    : EVENT_TYPE_LABELS[row.event.eventType];
+  const label = occasionLabel(row.ceremonyType, row.customCeremonyName, row.event.eventType);
   const names = row.event.hostNames;
   const date = row.date ? formatEventDate(row.date.toISOString().slice(0, 10)) : null;
 

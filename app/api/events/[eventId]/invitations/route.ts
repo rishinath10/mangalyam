@@ -2,8 +2,8 @@ import { db } from "@/lib/db";
 import { handle, parseBody } from "@/lib/api";
 import { requireEvent } from "@/lib/auth/ownership";
 import { assertCanAddInvitation } from "@/lib/entitlements";
-import { ceremonyLabel } from "@/lib/ceremonies";
-import { EVENT_TYPE_LABELS, isWeddingEvent } from "@/lib/events";
+import { occasionLabel } from "@/lib/ceremonies";
+import { isWeddingEvent } from "@/lib/events";
 import { uniqueInvitationSlug } from "@/lib/slug";
 import { defaultTemplateFor } from "@/lib/templates/registry";
 import { isSelectableDesign } from "@/lib/templates/design-store";
@@ -48,9 +48,7 @@ export async function POST(req: Request, { params }: Params) {
       throw badRequest("Name your custom ceremony");
     }
 
-    const label = ceremonyType
-      ? ceremonyLabel(ceremonyType, customCeremonyName)
-      : EVENT_TYPE_LABELS[event.eventType];
+    const label = occasionLabel(ceremonyType, customCeremonyName, event.eventType);
     const slug = await uniqueInvitationSlug([event.hostNames, label]);
 
     return db.invitation.create({

@@ -1,7 +1,6 @@
 import type { CeremonyType, EventType, OpeningStyle } from "@prisma/client";
 import { coverFocus } from "@/lib/cover";
-import { ceremonyLabel } from "@/lib/ceremonies";
-import { EVENT_TYPE_LABELS } from "@/lib/events";
+import { occasionLabel } from "@/lib/ceremonies";
 import { accentFromManifest, getManifest } from "@/lib/templates/registry";
 import { isFontPairingKey } from "@/lib/templates/fonts";
 import type { InvitationJson } from "@/lib/invitation/types";
@@ -104,9 +103,7 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
     ceremonyType: source.ceremonyType,
     // A wedding names its chosen ceremony; every other occasion is labelled
     // from its EventType, since it has no ceremony to choose.
-    ceremonyLabel: source.ceremonyType
-      ? ceremonyLabel(source.ceremonyType, source.customCeremonyName)
-      : EVENT_TYPE_LABELS[source.eventType],
+    ceremonyLabel: occasionLabel(source.ceremonyType, source.customCeremonyName, source.eventType),
     templateId: source.templateId,
     accentColor: accentFromManifest(manifest, source.ceremonyType, source.accentKey),
     // An unknown or absent pairing falls back to the family's own default

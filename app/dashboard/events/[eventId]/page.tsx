@@ -5,7 +5,7 @@ import { ApiError } from "@/lib/api";
 import { isAdmin } from "@/lib/auth/admin";
 import { requireEvent } from "@/lib/auth/ownership";
 import { CONTACT_MESSAGE, invitationUsage } from "@/lib/entitlements";
-import { ceremonyLabel } from "@/lib/ceremonies";
+import { occasionLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { formatShortDate, formatTimeRange } from "@/lib/format";
 import { isPurchasable } from "@/lib/pricing";
@@ -120,9 +120,7 @@ export default async function EventPage({ params, searchParams }: Params) {
               invitation.ceremonyType,
               invitation.accentKey,
             );
-            const label = invitation.ceremonyType
-              ? ceremonyLabel(invitation.ceremonyType, invitation.customCeremonyName)
-              : EVENT_TYPE_LABELS[event.eventType];
+            const label = occasionLabel(invitation.ceremonyType, invitation.customCeremonyName, event.eventType);
             const when = [
               formatShortDate(invitation.date ? invitation.date.toISOString().slice(0, 10) : null),
               formatTimeRange(invitation.startTime, invitation.endTime),

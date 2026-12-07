@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
-import { ceremonyLabel } from "@/lib/ceremonies";
+import type { CeremonyType } from "@prisma/client";
+import { occasionLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { CURRENCY } from "@/lib/pricing";
 import { emailConfigured, sendMail, siteUrl, type Mail } from "@/lib/email/send";
@@ -20,8 +21,8 @@ import {
  * needs — the recipient is always the owner of the event, never a guest.
  */
 
-function label(inv: { ceremonyType: Parameters<typeof ceremonyLabel>[0] | null; customCeremonyName: string | null; event: { eventType: keyof typeof EVENT_TYPE_LABELS } }) {
-  return inv.ceremonyType ? ceremonyLabel(inv.ceremonyType, inv.customCeremonyName) : EVENT_TYPE_LABELS[inv.event.eventType];
+function label(inv: { ceremonyType: CeremonyType | null; customCeremonyName: string | null; event: { eventType: keyof typeof EVENT_TYPE_LABELS } }) {
+  return occasionLabel(inv.ceremonyType, inv.customCeremonyName, inv.event.eventType);
 }
 
 export async function welcome(userId: string): Promise<Mail | null> {
