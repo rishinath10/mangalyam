@@ -21,7 +21,7 @@ const PATHS: Record<EventType, ReactNode> = {
   housewarming: (
     <><path d="M6 18.5 19 8l13 10.5" /><path d="M9.5 16.4V30h19V16.4" /><path d="M15.6 30v-7.4a3.4 3.4 0 0 1 6.8 0V30" /><circle cx="19" cy="25.4" r="1" /></>
   ),
-  // A garland hung for the sashtiabdapoorthi.
+  // A garland hung for the sashtiapthapoorthi.
   sixtieth_birthday: (
     <><path d="M8 11.5c0 10.5 4.9 16.5 11 16.5s11-6 11-16.5" /><path d="M8 11.5a3 3 0 1 1 6 0M24 11.5a3 3 0 1 1 6 0" /><circle cx="14.2" cy="20.5" r="1.1" /><circle cx="19" cy="23.2" r="1.1" /><circle cx="23.8" cy="20.5" r="1.1" /><path d="M19 28v3.5" /></>
   ),

@@ -439,7 +439,7 @@ export default async function HomePage() {
                 <span className="n">{withFigures("01")}</span>
                 <div>
                   <b>Made for Malaysian Indian families</b>
-                  <span>Griha Pravesham and Sashtiabdapoorthi are presets, not afterthoughts.</span>
+                  <span>Griha Pravesham and Sashtiapthapoorthi are presets, not afterthoughts.</span>
                 </div>
               </div>
               <div>

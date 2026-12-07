@@ -32,7 +32,7 @@ export const EVENT_TYPE_BLURBS: Record<EventType, string> = {
   wedding: "A separate invitation for every ceremony",
   naming_ceremony: "Welcoming the newest member of the family",
   housewarming: "Griha Pravesham — blessing a new home",
-  sixtieth_birthday: "Sashtiabdapoorthi — a milestone celebrated in full",
+  sixtieth_birthday: "Sashtiapthapoorthi — a milestone celebrated in full",
   temple_consecration: "Kumbhabhishekam and the community that builds it",
   home_pooja: "A prayer at home, guests welcome",
   community_event: "Deepavali open house, and gatherings like it",

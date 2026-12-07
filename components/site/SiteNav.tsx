@@ -18,7 +18,7 @@ const OCCASIONS = [
   { type: "wedding", label: "Wedding", note: "Muhurtham, Nalangu, Reception" },
   { type: "naming_ceremony", label: "Naming Ceremony", note: "Welcoming a new baby" },
   { type: "housewarming", label: "Housewarming", note: "Griha Pravesham" },
-  { type: "sixtieth_birthday", label: "60th Birthday", note: "Sashtiabdapoorthi" },
+  { type: "sixtieth_birthday", label: "60th Birthday", note: "Sashtiapthapoorthi" },
   { type: "temple_consecration", label: "Temple Consecration", note: "Kumbhabhishekam" },
   { type: "home_pooja", label: "Home Pooja", note: "A prayer at home" },
   { type: "community_event", label: "Community Event", note: "Deepavali open house and more" },

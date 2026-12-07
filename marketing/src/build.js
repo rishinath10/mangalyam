@@ -117,7 +117,7 @@ const POSTS = [
   ["04-how", page({ kick: "How it works", h1: "Answer six questions. <em>Send the link.</em>",
     body: steps([["Tell us who is celebrating", "Names, the occasion, when and where."], ["Pick a design", "Add your photo and choose a colour."], ["Share on WhatsApp", "Guests open it and reply in a tap."]]) + corner("walk") })],
   ["05-occasions", page({ cream: true, kick: "Not only weddings", h1: "One for <em>every event you hold</em>",
-    body: ticks([["Weddings", "Mehendi, Muhurtham, Nalangu, Reception."], ["Naming ceremonies", "Welcoming the newest member."], ["Housewarmings", "Griha Pravesham."], ["60th birthdays", "Sashtiabdapoorthi."], ["Temple and community events", "Kumbhabhishekam, open houses."]]).replace("<ul>", '<ul class="five">') })],
+    body: ticks([["Weddings", "Mehendi, Muhurtham, Nalangu, Reception."], ["Naming ceremonies", "Welcoming the newest member."], ["Housewarmings", "Griha Pravesham."], ["60th birthdays", "Sashtiapthapoorthi."], ["Temple and community events", "Kumbhabhishekam, open houses."]]).replace("<ul>", '<ul class="five">') })],
   ["06-rsvp", page({ kick: "Replies", h1: "Stop counting <em>heads by hand</em>", lede: "Guests tap to reply. You see who is coming and how many, as it happens.",
     body: fan("gopuram", "griha-pravesham", "deepa-oli", "think", "height:330px;right:0;bottom:0") })],
   ["07-jewels", page({ kick: "The jewel collection", h1: "Neelam. Maragatham. <em>Manickam.</em>", lede: "Sapphire, emerald and ruby, with gold that catches the light.",
