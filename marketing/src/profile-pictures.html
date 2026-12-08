@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "C"; src: url(assets/cormorant-garamond-latin-500-normal.woff2); font-weight: 500; }
+* { margin: 0; box-sizing: border-box; }
+body { background: #777; }
+.pfp { position: relative; width: 1080px; height: 1080px; overflow: hidden; }
+.dark { background: radial-gradient(circle at 50% 45%, #6e1830 0%, #3a0a18 55%, #1c040b 100%); }
+.light { background: radial-gradient(circle at 50% 42%, #fffdf6 0%, #f6ecd6 60%, #ead9b4 100%); }
+.ring { position: absolute; inset: 34px; border-radius: 50%; border: 6px solid #c9a227; box-shadow: inset 0 0 0 14px rgba(201,162,39,.18); }
+.word { position: absolute; left: 0; right: 0; text-align: center; font-family: "C", serif; font-weight: 500; letter-spacing: .06em; }
+.dark .word { color: #f3e2ad; } .light .word { color: #4a1a12; }
+.star { position: absolute; }
+.mascot { position: absolute; left: 50%; transform: translateX(-50%); }
+.glow { position: absolute; left: 50%; border-radius: 50%; transform: translateX(-50%); }
+</style></head><body>
+
+<!-- A: dark, star + name above, Little Aiyer namaste -->
+<div class="pfp dark" id="a">
+  <div class="ring"></div>
+  <svg class="star" viewBox="0 0 24 24" style="left:510px;top:118px;width:60px"><path fill="#e6c55a" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
+  <div class="word" style="top:180px;font-size:112px">Mangalyam</div>
+  <div class="glow" style="top:360px;width:720px;height:720px;background:radial-gradient(circle,rgba(230,197,90,.35),transparent 65%)"></div>
+  <img class="mascot" src="assets/namaste.webp" style="top:330px;height:960px">
+</div>
+
+<!-- B: light, same layout -->
+<div class="pfp light" id="b">
+  <div class="ring"></div>
+  <svg class="star" viewBox="0 0 24 24" style="left:510px;top:118px;width:60px"><path fill="#b8901f" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
+  <div class="word" style="top:180px;font-size:112px">Mangalyam</div>
+  <div class="glow" style="top:360px;width:720px;height:720px;background:radial-gradient(circle,rgba(201,162,39,.25),transparent 65%)"></div>
+  <img class="mascot" src="assets/namaste.webp" style="top:330px;height:960px">
+</div>
+
+<!-- C: dark, waving Little Aiyer close up, small gold star, no text (reads best tiny) -->
+<div class="pfp dark" id="c">
+  <div class="ring"></div>
+  <div class="glow" style="top:180px;width:760px;height:760px;background:radial-gradient(circle,rgba(230,197,90,.32),transparent 65%)"></div>
+  <img class="mascot" src="assets/wave.webp" style="top:150px;height:1180px">
+  <svg class="star" viewBox="0 0 24 24" style="left:735px;top:170px;width:150px"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d77a"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><path fill="url(#g)" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
+</div>
+
+</body></html>
