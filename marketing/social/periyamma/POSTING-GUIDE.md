@@ -1,6 +1,6 @@
 # POV: You send Periyamma a digital invitation
 
-- Video: `marketing/videos/social/periyamma/pov-periyamma.mp4` (15s, light theme, silent)
+- Video: `marketing/videos/social/periyamma/pov-periyamma.mp4` (22s, light theme, silent)
 - Cover: `marketing/social/periyamma/cover.jpg`
 - Post at **8–9 pm Malaysia time** on TikTok (also Reels and Facebook).
 - Add a sound in the app: a funny or trending "aunty" sound works best for this one.
