@@ -1,10 +1,10 @@
 # Glow up: Amma's wedding invitation (1995) vs yours (2027)
 
-- Video: `marketing/videos/social/glowup/amma-vs-you-glowup.mp4` (20s, light theme, silent)
+- Video: `marketing/videos/social/glowup/amma-vs-you-glowup.mp4` (26s, light theme, silent)
 - Cover: `marketing/social/glowup/cover.jpg`
 - Post at **8–9 pm Malaysia time** on TikTok (also Reels, Facebook, Shorts).
 - Sound: a trending "glow up" / transformation sound, with the drop on the gold
-  "Glow up ✨" flash at about 9 seconds.
+  "Glow up ✨" flash at about 11.5 seconds.
 - "Free until 31 December" is on the end card: post before then, or ask me for a
   version without it.
 
