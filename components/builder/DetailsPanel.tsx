@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CoverAdjust } from "@/components/builder/CoverAdjust";
 import { coverFocus, coverImgStyle } from "@/lib/cover";
 import { DEFAULT_MESSAGE_TITLE } from "@/components/templates/sections/Couple";
+import { DEFAULT_CLOSING_TITLE } from "@/components/templates/art/ArtTemplate";
 import type { CeremonyType } from "@prisma/client";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
@@ -259,6 +260,34 @@ export function DetailsPanel({
         value={source.description ?? ""}
         onChange={(e) => onChange({ description: e.target.value || null })}
       />
+
+      <div>
+        <span className="field-label">Closing words</span>
+        <p className="field-hint" style={{ margin: ".2rem 0 .6rem", fontSize: "var(--t-xs)", color: "var(--ink-dim)" }}>
+          The words at the very end of your invitation.
+        </p>
+        <div style={{ display: "grid", gap: ".8rem" }}>
+          <Input
+            id="closingTitle"
+            label="Small heading"
+            maxLength={60}
+            placeholder="No heading (hidden)"
+            value={source.closingTitle ?? DEFAULT_CLOSING_TITLE}
+            onChange={(e) => onChange({ closingTitle: e.target.value })}
+          />
+          <Input
+            id="closingText"
+            label="Main line"
+            maxLength={120}
+            placeholder={source.hostNames || "Your names"}
+            value={source.closingText ?? ""}
+            onChange={(e) => onChange({ closingText: e.target.value || null })}
+          />
+        </div>
+        <p className="field-hint" style={{ marginTop: ".35rem", fontSize: "var(--t-xs)", color: "var(--ink-dim)" }}>
+          Leave the main line empty to show your names, e.g. try “Families of {source.hostNames || "the couple"}”.
+        </p>
+      </div>
 
       {wedding && (() => {
         const [one, two] = splitHostNames(source.hostNames);

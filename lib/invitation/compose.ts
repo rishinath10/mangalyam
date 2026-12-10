@@ -44,6 +44,8 @@ export interface InvitationSource {
   description: string | null;
   /** Null for the default heading, "" to hide it. Optional for older callers. */
   messageTitle?: string | null;
+  closingTitle?: string | null;
+  closingText?: string | null;
   fatherOne?: string | null;
   motherOne?: string | null;
   fatherTwo?: string | null;
@@ -121,6 +123,8 @@ export function composeInvitationJson(source: InvitationSource): InvitationJson 
       coverFocus: coverFocus(source.coverFocusX, source.coverFocusY, source.coverZoom),
       message: source.description,
       messageTitle: source.messageTitle ?? null,
+      closingTitle: source.closingTitle ?? null,
+      closingText: source.closingText ?? null,
       parents: [
         { father: source.fatherOne ?? null, mother: source.motherOne ?? null },
         { father: source.fatherTwo ?? null, mother: source.motherTwo ?? null },

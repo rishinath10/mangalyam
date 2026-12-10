@@ -58,6 +58,10 @@ export interface InvitationJson {
     message: string | null;
     /** Heading above the message: null for the default, "" to hide it. */
     messageTitle: string | null;
+    /** Heading at the foot of the page; null means "With love", "" hides it. */
+    closingTitle: string | null;
+    /** Line under it; null or empty means the hosts' names. */
+    closingText: string | null;
     /** Each side's parents, in the order of the names in hostNames. */
     parents: { father: string | null; mother: string | null }[];
   };

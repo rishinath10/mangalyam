@@ -2105,10 +2105,14 @@ header:has(> .inv-frame-stage){place-content:center}
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;
 }
-.art-scene-crest{width:min(24cqw,104px);margin-inline:auto}
+.art-scene-crest{flex:none;width:min(24cqw,104px);margin-inline:auto}
 .art-mark{width:84px}
+/* flex:none — the text area has a fixed height, and as a flex item the photo
+   was the one thing allowed to give way: two-line names squashed it to a thin
+   gold bar. It keeps its arch shape; the area is sized to fit it instead. */
 .art-scene-photo{
-  width:min(30cqw,132px);aspect-ratio:3/4;margin-inline:auto;overflow:hidden;
+  flex:none;
+  width:min(26cqw,112px);aspect-ratio:3/4;margin-inline:auto;overflow:hidden;
   border-radius:999px 999px 6px 6px;
   box-shadow:0 0 0 1px var(--ds-gold),0 0 0 5px var(--ds-surface),0 0 0 6px color-mix(in srgb,var(--ds-gold) 60%,transparent);
 }

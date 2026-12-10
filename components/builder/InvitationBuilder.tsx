@@ -170,6 +170,8 @@ export function InvitationBuilder({
             mapLink: source.mapLink,
             description: source.description,
             messageTitle: source.messageTitle ?? null,
+            closingTitle: source.closingTitle ?? null,
+            closingText: source.closingText ?? null,
             coverFocusX: source.coverFocusX ?? null,
             coverFocusY: source.coverFocusY ?? null,
             coverZoom: source.coverZoom ?? null,

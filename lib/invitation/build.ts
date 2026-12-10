@@ -78,6 +78,8 @@ export function toInvitationSource(
     design,
     description: row.description,
     messageTitle: row.messageTitle,
+    closingTitle: row.closingTitle,
+    closingText: row.closingText,
     fatherOne: row.fatherOne,
     motherOne: row.motherOne,
     fatherTwo: row.fatherTwo,

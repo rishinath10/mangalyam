@@ -83,6 +83,10 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       closing: "/templates/kalyana-mandapam/closing.webp",
       crest: "/templates/kalyana-mandapam/crest.webp",
       divider: "/templates/kalyana-mandapam/divider.webp",
+      // The clear middle of this painting: from under the hanging bells down
+      // to just above the lamps. Without it the default left the photo too
+      // little room and the space above the lamps empty.
+      sceneText: { top: 27, bottom: 23 },
       particles: { kind: "petals", colors: ["#F2A01F", "#E8641B", "#C7364F", "#F6C445"] },
     },
     built: true,

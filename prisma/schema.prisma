@@ -198,6 +198,10 @@ model Invitation {
   /// The small heading above the message. Null shows the default ("In our own
   /// words"); an empty string hides the heading altogether.
   messageTitle       String?          @map("message_title")
+  // The closing words at the foot of the invitation: a small heading (default
+  // "With love") and a line under it (default the hosts' names).
+  closingTitle       String?          @map("closing_title")
+  closingText        String?          @map("closing_text")
   /// Parents' names for the "With the blessings of" section on wedding
   /// ceremonies. "One" is the first name in hostNames, "Two" the second.
   fatherOne          String?          @map("father_one")

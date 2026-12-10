@@ -37,6 +37,8 @@ import { Ground } from "./Ground";
  * mounts inside the same shell as everything else, so the opening, the drift
  * and the action bar are unchanged.
  */
+export const DEFAULT_CLOSING_TITLE = "With love";
+
 export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   // From the JSON first: the server already merged any admin uploads over the
   // manifest, and a template must not go looking things up for itself (rule
@@ -45,6 +47,10 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   const manifest = invitation.design ?? getManifest(invitation.templateId);
   const art = invitation.art ?? manifest.art ?? {};
   const { couple, event, ceremonyLabel } = invitation;
+  // Closing words: the host's own, else "With love" over their names. An
+  // emptied heading is hidden; an emptied main line falls back to the names.
+  const closingTitle = (couple.closingTitle ?? DEFAULT_CLOSING_TITLE).trim();
+  const closingText = couple.closingText?.trim() || couple.hostNames;
   const [firstName, secondName] = splitHostNames(couple.hostNames);
   // A customer's own frame wins over the family's: they paid for it, and two
   // borders around one cover is one border too many.
@@ -236,17 +242,18 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
 
         {art.closing ? (
           <footer className="art-closing">
-            <p className="art-closing-thanks">With love</p>
-            <p className="art-closing-names">{couple.hostNames}</p>
+            {closingTitle && <p className="art-closing-thanks">{closingTitle}</p>}
+            <p className="art-closing-names">{closingText}</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={art.closing} alt="" aria-hidden="true" loading="lazy" />
           </footer>
         ) : (
           <footer className="px-6 pb-14 pt-4 text-center">
             <ArtDivider className="opacity-60" />
-            <p className="mt-5 text-[10px] uppercase tracking-[0.3em] text-[var(--ds-ink-muted)]">
-              {couple.hostNames}
-            </p>
+            {couple.closingTitle?.trim() && (
+              <p className="mt-5 text-[10px] uppercase tracking-[0.3em] text-[var(--ds-ink-muted)]">{closingTitle}</p>
+            )}
+            <p className={`${couple.closingTitle?.trim() ? "mt-2" : "mt-5"} text-[10px] uppercase tracking-[0.3em] text-[var(--ds-ink-muted)]`}>{closingText}</p>
           </footer>
         )}
       </div>
