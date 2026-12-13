@@ -1,10 +1,10 @@
 # 500 printed wedding cards vs 1 link
 
-- Video: `marketing/videos/social/printed-vs-digital/500-cards-vs-1-link.mp4` (23.5s, light theme, silent)
+- Video: `marketing/videos/social/printed-vs-digital/500-cards-vs-1-link.mp4` (20s, light theme, silent)
 - Cover: `marketing/social/printed-vs-digital/cover.jpg`
 - Post at **8–9 pm Malaysia time** on TikTok (also Reels, Facebook, Shorts).
 - Sound: a "money / cha-ching" or dramatic-reveal trending sound, with the beat drop
-  on the "RM0" at about 18 seconds.
+  on the "RM0" at about 14.6 seconds.
 - Post before 31 December: "FREE until 31 December" is on screen.
 
 The printed total is shown as **≈ RM1,000+**, marked "estimate · prices vary" on
@@ -16,11 +16,11 @@ the website.
 **Caption**
 500 printed wedding cards vs 1 link 💸
 
-Printing, envelopes, petrol, courier for outstation relatives, a reprint because someone's name was spelled wrong 😅… easily RM1,000+ and 3 weekends gone.
+Printing, envelopes, petrol, courier, a reprint because someone's name was spelled wrong 😅… easily RM1,000+ and 3 weekends gone.
 
-OR one beautiful link: your song, unlimited RSVPs counted for you, change details anytime.
+OR one beautiful link: your song, unlimited RSVPs counted for you.
 
-RM0. FREE until 31 December 💛 (RM45 after, still cheaper than one reprint 😉)
+RM0. Normal price RM45, FREE until 31 December 💛
 
 mangalyam.my (link in bio)
 
