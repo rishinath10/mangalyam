@@ -45,7 +45,7 @@ CSS = """
 .tick { position:absolute; left:80px; right:80px; top:360px; text-align:center; opacity:0; }
 .tick span { display:inline-block; padding:16px 36px; border-radius:99px; background:#fffdf7; border:2px solid rgba(63,122,58,.5);
   font-size:40px; color:#2a1a12; box-shadow:0 16px 30px -18px rgba(58,26,18,.5); }
-#rm0 { position:absolute; left:0; right:0; top:1170px; text-align:center; opacity:0; z-index:6; }
+#rm0 { position:absolute; left:0; right:0; top:900px; text-align:center; opacity:0; z-index:6; }
 #rm0 .big { display:inline-block; padding:10px 60px 22px; border-radius:28px; background:linear-gradient(180deg,#f0d277,#c29a22);
   font-family:"C",serif; font-weight:500; font-size:150px; line-height:1; color:#3a1a12; box-shadow:0 26px 50px -18px rgba(120,80,10,.65);
   font-variant-numeric:lining-nums; font-feature-settings:"lnum" 1; }
@@ -87,6 +87,7 @@ def video():
         <div id="phone" style="left:260px;top:520px;opacity:0"><div class="screen" style="background:#f6efe0"><div class="island"></div>
           <img src="assets/des-kalyana-end.jpg" alt="" />
           <video id="v1" class="clip" src="assets/des-kalyana-mandapam.mp4" muted playsinline data-start="12.0" data-duration="4.4" data-media-start="0.2" data-track-index="6"></video>
+          <div id="dim" style="position:absolute;inset:0;z-index:2;opacity:0;background:radial-gradient(ellipse at 50% 50%, rgba(251,244,230,.97) 0%, rgba(251,244,230,.9) 45%, rgba(251,244,230,.6) 100%)"></div>
         </div></div>
       </div>""" + scene("ticks", 12.0, 5.2, """
       <div class="tick" id="t0"><span>✅ Unlimited RSVPs, counted for you</span></div>
@@ -121,6 +122,7 @@ tl.to("#phone", {{ y: -14, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat
 const tick = (id, a, b) => {{ tl.fromTo(id, {{ opacity: 0, y: 34, scale: .85 }}, {{ opacity: 1, y: 0, scale: 1, duration: .6, ease: "back.out(2.2)" }}, a); tl.to(id, {{ opacity: 0, y: -20, duration: .35 }}, b); }};
 tick("#t0", 12.4, 14.4); tick("#t1", 14.55, 16.7);
 tl.fromTo("#rm0", {{ opacity: 0, y: -300, scale: 1.4 }}, {{ opacity: 1, y: 0, scale: 1, duration: .8, ease: "bounce.out" }}, 14.6);
+tl.fromTo("#dim", {{ opacity: 0 }}, {{ opacity: 1, duration: .5, ease: "power1.out" }}, 14.45);
 tl.to("#rm0 .big", {{ scale: 1.08, duration: .4, yoyo: true, repeat: 3, ease: "sine.inOut" }}, 15.5);
 tl.to(["#phone", "#rm0"], {{ opacity: 0, y: 160, duration: .45, ease: "power2.in" }}, 16.75);
 """
