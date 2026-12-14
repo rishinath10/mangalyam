@@ -38,6 +38,8 @@ import { Ground } from "./Ground";
  * and the action bar are unchanged.
  */
 export const DEFAULT_CLOSING_TITLE = "With love";
+/** When a filmed curtain has finished parting (its film is 1.8s). */
+const FILMED_REVEAL_S = 1.75;
 
 export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   // From the JSON first: the server already merged any admin uploads over the
@@ -151,14 +153,20 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   const sceneCover = art.scene ? (
     <header
       className="art-scene"
+      // A filmed curtain ends on exactly this painting: the cover must not
+      // move (no settle) and its lines rise only once the film has stopped.
+      data-filmed={art.curtainVideo ? "" : undefined}
       style={
-        art.sceneText
-          ? ({
-              "--scene-top": `${art.sceneText.top}%`,
-              "--scene-bottom": `${art.sceneText.bottom}%`,
-              ...(art.sceneText.width ? { "--scene-width": `${art.sceneText.width}cqw` } : {}),
-            } as React.CSSProperties)
-          : undefined
+        {
+          ...(art.sceneText
+            ? {
+                "--scene-top": `${art.sceneText.top}%`,
+                "--scene-bottom": `${art.sceneText.bottom}%`,
+                ...(art.sceneText.width ? { "--scene-width": `${art.sceneText.width}cqw` } : {}),
+              }
+            : {}),
+          ...(art.curtainVideo ? { "--reveal-delay": `${FILMED_REVEAL_S}s` } : {}),
+        } as React.CSSProperties
       }
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

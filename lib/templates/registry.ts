@@ -114,8 +114,8 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
     fontPairings: ["classic", "inscribed", "fine"],
     defaultFontPairing: "classic",
     tokens: {
-      surface: "#F7F1D9",
-      surfaceAlt: "#EFE5C8",
+      surface: "#F9F5EA",
+      surfaceAlt: "#F1E9D4",
       ink: "#2C1B10",
       inkMuted: "#7B6247",
       rule: "#E3CFA0",
@@ -134,7 +134,9 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       curtain: "/templates/custom-jasmine-lotus/curtain.webp",
       curtainVideo: "/templates/custom-jasmine-lotus/curtain.mp4",
       curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
-      sceneText: { top: 29, bottom: 25, width: 60 },
+      // The cover is the film's last frame, where the garlands stand widest
+      // apart; the names sit in that opening.
+      sceneText: { top: 31, bottom: 24, width: 46 },
       particles: { kind: "petals", colors: ["#F4B6C8", "#E58AA8", "#FFFFFF", "#F6E7B0"] },
     },
     built: false,

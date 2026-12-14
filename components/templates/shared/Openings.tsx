@@ -129,7 +129,7 @@ function Veil(props: OpeningProps) {
 function Curtain(props: OpeningProps & { curtain: string; video?: string; mark?: string }) {
   const { invitation, open, onOpen, onDone, curtain, video, mark } = props;
   const ref = useRef<HTMLVideoElement>(null);
-  // "done" lifts the whole curtain away: a crossfade into the cover behind.
+  // "done" lifts the curtain away, revealing the identical painting behind.
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -142,25 +142,25 @@ function Curtain(props: OpeningProps & { curtain: string; video?: string; mark?:
       setDone(true);
       return;
     }
-    const fadeAt = () => (Number.isFinite(v.duration) ? v.duration - 0.9 : 4.1);
-    const onTime = () => v.currentTime >= fadeAt() && setDone(true);
-    v.addEventListener("timeupdate", onTime);
-    v.addEventListener("ended", () => setDone(true));
-    v.play().catch(() => setDone(true));
-    const safety = window.setTimeout(() => setDone(true), 8000);
+    // The film ends on the cover's own painting, so the curtain can simply
+    // go: there is nothing to crossfade.
+    const end = () => setDone(true);
+    v.addEventListener("ended", end);
+    v.play().catch(end);
+    const safety = window.setTimeout(end, 4000);
     return () => {
-      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("ended", end);
       window.clearTimeout(safety);
     };
   }, [open]);
 
-  // Once faded, hand the page back: the crossfade takes .9s. The callback is
+  // Once faded, hand the page back (the fade is a quarter second). The callback is
   // read from a ref so a re-render of the page never restarts the wait.
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   useEffect(() => {
     if (!done) return;
-    const t = window.setTimeout(() => doneRef.current?.(), 950);
+    const t = window.setTimeout(() => doneRef.current?.(), 300);
     return () => window.clearTimeout(t);
   }, [done]);
 

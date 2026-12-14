@@ -1000,7 +1000,7 @@ section[id],header[id]{scroll-margin-top:112px}
    crossfades into the cover behind it. A second tap skips the film. */
 .inv-curtain-set{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--ds-surface)}
 .inv-curtain-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;pointer-events:none}
-.inv-curtain{transition:opacity .9s ease}
+.inv-curtain{transition:opacity .25s ease}
 .inv-curtain[data-open]:not([data-done]){pointer-events:auto;cursor:pointer}
 .inv-curtain[data-done]{opacity:0;pointer-events:none}
 .inv-curtain .inv-seal{z-index:3}
@@ -2185,11 +2185,18 @@ header:has(> .inv-frame-stage){place-content:center}
 .art-scene-text > *{opacity:0}
 .inv-shell[data-open] .art-scene-text > *{
   animation:art-rise 1s cubic-bezier(.22,.61,.36,1) both;
-  animation-delay:calc(.95s + var(--beat,0) * .17s);
+  animation-delay:calc(var(--reveal-delay,.95s) + var(--beat,0) * .17s);
 }
 .art-scene-text > :nth-child(2){--beat:1}
 .art-scene-text > :nth-child(3){--beat:2}
 .art-scene-text > :nth-child(4){--beat:3.4}
+.art-scene[data-filmed] .art-scene-img{transform:none !important;animation:none !important}
+.art-scene[data-filmed] .art-scene-text::before{
+  content:"";position:absolute;z-index:-1;left:-28%;right:-28%;top:-6%;bottom:-6%;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--ds-surface) 88%,transparent) 0%,color-mix(in srgb,var(--ds-surface) 55%,transparent) 55%,transparent 75%);
+  opacity:0;transition:opacity .6s ease;
+}
+.inv-shell[data-open] .art-scene[data-filmed] .art-scene-text::before{opacity:1;transition-delay:var(--reveal-delay,.95s)}
 @keyframes art-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .art-scene-when{display:flex;flex-direction:column;align-items:center}
 
