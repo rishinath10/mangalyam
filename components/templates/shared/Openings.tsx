@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 import { coverImgStyle } from "@/lib/cover";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationJson } from "@/lib/invitation/types";
@@ -17,6 +19,8 @@ export interface OpeningProps {
   invitation: InvitationJson;
   open: boolean;
   onOpen: () => void;
+  /** Called by an opening that decides its own length (a filmed curtain). */
+  onDone?: () => void;
 }
 
 function Seal({ invitation, onOpen, open }: OpeningProps) {
@@ -122,43 +126,59 @@ function Veil(props: OpeningProps) {
  * its own half, so the two meet exactly at the seam. The host's mark sits on
  * the seal in the middle; without one, the ordinary seal with their names.
  */
-function Curtain(props: OpeningProps & { curtain: string; mark?: string }) {
-  const { invitation, open, onOpen, curtain, mark } = props;
-  // The painting, cut into hanging strands. Each strand holds a full-width
-  // copy and shows only its own slice, so at rest they line up into the one
-  // picture; each then sways on its own, and on the tap they are drawn aside
-  // from the middle outwards, like garlands pulled back by hand.
-  const strands = Array.from({ length: CURTAIN_STRANDS }, (_, i) => {
-    const fromMiddle = Math.abs(i + 0.5 - CURTAIN_STRANDS / 2); // .5 … 3.5
-    const side = i < CURTAIN_STRANDS / 2 ? -1 : 1;
-    const style = {
-      left: `${(i * 100) / CURTAIN_STRANDS}%`,
-      width: `${100 / CURTAIN_STRANDS}%`,
-      "--i": i,
-      "--side": side,
-      "--far": fromMiddle,
-      "--sway": `${(i % 2 ? -1 : 1) * (0.55 + (i % 3) * 0.2)}deg`,
-      "--phase": `${-((i * 0.83) % 3.1).toFixed(2)}s`,
-    } as React.CSSProperties;
-    return (
-      <div key={i} className="inv-strand" style={style}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={curtain} alt="" style={{ left: `${-i * 100}%`, width: `${CURTAIN_STRANDS * 100}%` }} />
-      </div>
-    );
-  });
+function Curtain(props: OpeningProps & { curtain: string; video?: string; mark?: string }) {
+  const { invitation, open, onOpen, onDone, curtain, video, mark } = props;
+  const ref = useRef<HTMLVideoElement>(null);
+  // "done" lifts the whole curtain away: a crossfade into the cover behind.
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const v = ref.current;
+    const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // No film, a phone that asked for less motion, or a film that will not
+    // play: the curtain simply fades. Nobody is left waiting on a video.
+    if (!v || still) {
+      setDone(true);
+      return;
+    }
+    const fadeAt = () => (Number.isFinite(v.duration) ? v.duration - 0.9 : 4.1);
+    const onTime = () => v.currentTime >= fadeAt() && setDone(true);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("ended", () => setDone(true));
+    v.play().catch(() => setDone(true));
+    const safety = window.setTimeout(() => setDone(true), 8000);
+    return () => {
+      v.removeEventListener("timeupdate", onTime);
+      window.clearTimeout(safety);
+    };
+  }, [open]);
+
+  // Once faded, hand the page back: the crossfade takes .9s. The callback is
+  // read from a ref so a re-render of the page never restarts the wait.
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(() => doneRef.current?.(), 950);
+    return () => window.clearTimeout(t);
+  }, [done]);
+
   return (
-    <div className="inv-cover inv-curtain" data-open={open || undefined}>
+    <div
+      className="inv-cover inv-curtain"
+      data-open={open || undefined}
+      data-done={done || undefined}
+      // While the film plays, a second tap skips straight to the invitation.
+      onClick={open && !done ? () => setDone(true) : undefined}
+    >
       <div className="inv-curtain-set" aria-hidden="true">
-        {/* The whole painting behind the strands, so a sway never opens a gap. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="inv-curtain-back" src={curtain} alt="" />
-        {strands}
-        <div className="inv-curtain-petals">
-          {Array.from({ length: 12 }, (_, i) => (
-            <i key={i} style={{ "--i": i } as React.CSSProperties} />
-          ))}
-        </div>
+        {video ? (
+          <video ref={ref} className="inv-curtain-film" src={video} poster={curtain} muted playsInline preload="auto" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="inv-curtain-film" src={curtain} alt="" />
+        )}
       </div>
       {mark ? (
         <button
@@ -183,8 +203,6 @@ function Curtain(props: OpeningProps & { curtain: string; mark?: string }) {
   );
 }
 
-const CURTAIN_STRANDS = 8;
-
 const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil } as const;
 
 /**
@@ -194,7 +212,7 @@ const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil } as const;
  */
 export function Opening(props: OpeningProps) {
   const art = props.invitation.art ?? props.invitation.design?.art;
-  if (art?.curtain) return <Curtain {...props} curtain={art.curtain} mark={art.curtainMark} />;
+  if (art?.curtain) return <Curtain {...props} curtain={art.curtain} video={art.curtainVideo} mark={art.curtainMark} />;
   const Component = OPENINGS[props.invitation.opening.style] ?? Doors;
   return <Component {...props} />;
 }

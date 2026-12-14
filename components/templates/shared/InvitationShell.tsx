@@ -10,6 +10,8 @@ import { youtubeId } from "@/lib/music";
 
 /** How long the longest opening animation runs before the cover is removed. */
 const COVER_LIFETIME_MS = 1750;
+/** The longest a filmed curtain may hold the cover, should it never finish. */
+const FILMED_COVER_CAP_MS = 9000;
 /** Pause after the reveal so the guest sees the cover page before it drifts. */
 const AUTOSCROLL_DELAY_MS = 1800;
 /** Reading pace, in CSS pixels per second. Slow enough to read over. */
@@ -104,11 +106,14 @@ export function InvitationShell({
   // clamped to one screen until then: the cover is sized against the shell, so
   // releasing the clamp any earlier stretches it down the whole page and the
   // opening animates somewhere below the fold.
+  // A curtain with a film says itself when it has finished (film, crossfade,
+  // or the guest's skip); the cap is only there should it never say.
+  const filmed = Boolean((invitation.art ?? invitation.design?.art)?.curtainVideo);
   useEffect(() => {
     if (!opened) return;
-    const timer = setTimeout(() => setCoverGone(true), COVER_LIFETIME_MS);
+    const timer = setTimeout(() => setCoverGone(true), filmed ? FILMED_COVER_CAP_MS : COVER_LIFETIME_MS);
     return () => clearTimeout(timer);
-  }, [opened]);
+  }, [opened, filmed]);
 
   // The drift. Any deliberate input hands control straight back to the guest.
   useEffect(() => {
@@ -206,7 +211,7 @@ export function InvitationShell({
         />
       )}
 
-      {!coverGone && <Opening invitation={invitation} open={opened} onOpen={open} />}
+      {!coverGone && <Opening invitation={invitation} open={opened} onOpen={open} onDone={() => setCoverGone(true)} />}
 
       {musicAvailable && ytId && (
         <YouTubeMusic ref={ytRef} id={ytId} start={invitation.music.start} onPlaying={setPlaying} />

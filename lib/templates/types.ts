@@ -110,6 +110,11 @@ export interface TemplateArt {
    * this way whatever opening the host picked: it was drawn for it.
    */
   curtain?: string;
+  /**
+   * A short film of the curtain opening, its first frame the same picture as
+   * `curtain`. Plays on the tap, then crossfades into the cover.
+   */
+  curtainVideo?: string;
   /** The host's own mark (a monogram, a crest) shown on the curtain's seal. */
   curtainMark?: string;
   /**

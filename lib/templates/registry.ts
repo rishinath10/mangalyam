@@ -132,6 +132,7 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       crest: "/templates/custom-jasmine-lotus/crest.webp",
       divider: "/templates/custom-jasmine-lotus/divider.webp",
       curtain: "/templates/custom-jasmine-lotus/curtain.webp",
+      curtainVideo: "/templates/custom-jasmine-lotus/curtain.mp4",
       curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
       sceneText: { top: 29, bottom: 25, width: 60 },
       particles: { kind: "petals", colors: ["#F4B6C8", "#E58AA8", "#FFFFFF", "#F6E7B0"] },
