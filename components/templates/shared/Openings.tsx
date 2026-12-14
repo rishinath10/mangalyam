@@ -124,15 +124,41 @@ function Veil(props: OpeningProps) {
  */
 function Curtain(props: OpeningProps & { curtain: string; mark?: string }) {
   const { invitation, open, onOpen, curtain, mark } = props;
-  const half = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className="inv-curtain-img" src={curtain} alt="" />
-  );
+  // The painting, cut into hanging strands. Each strand holds a full-width
+  // copy and shows only its own slice, so at rest they line up into the one
+  // picture; each then sways on its own, and on the tap they are drawn aside
+  // from the middle outwards, like garlands pulled back by hand.
+  const strands = Array.from({ length: CURTAIN_STRANDS }, (_, i) => {
+    const fromMiddle = Math.abs(i + 0.5 - CURTAIN_STRANDS / 2); // .5 … 3.5
+    const side = i < CURTAIN_STRANDS / 2 ? -1 : 1;
+    const style = {
+      left: `${(i * 100) / CURTAIN_STRANDS}%`,
+      width: `${100 / CURTAIN_STRANDS}%`,
+      "--i": i,
+      "--side": side,
+      "--far": fromMiddle,
+      "--sway": `${(i % 2 ? -1 : 1) * (0.55 + (i % 3) * 0.2)}deg`,
+      "--phase": `${-((i * 0.83) % 3.1).toFixed(2)}s`,
+    } as React.CSSProperties;
+    return (
+      <div key={i} className="inv-strand" style={style}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={curtain} alt="" style={{ left: `${-i * 100}%`, width: `${CURTAIN_STRANDS * 100}%` }} />
+      </div>
+    );
+  });
   return (
     <div className="inv-cover inv-curtain" data-open={open || undefined}>
       <div className="inv-curtain-set" aria-hidden="true">
-        <div className="inv-curtain-half inv-curtain-l">{half}</div>
-        <div className="inv-curtain-half inv-curtain-r">{half}</div>
+        {/* The whole painting behind the strands, so a sway never opens a gap. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="inv-curtain-back" src={curtain} alt="" />
+        {strands}
+        <div className="inv-curtain-petals">
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} style={{ "--i": i } as React.CSSProperties} />
+          ))}
+        </div>
       </div>
       {mark ? (
         <button
@@ -156,6 +182,8 @@ function Curtain(props: OpeningProps & { curtain: string; mark?: string }) {
     </div>
   );
 }
+
+const CURTAIN_STRANDS = 8;
 
 const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil } as const;
 
