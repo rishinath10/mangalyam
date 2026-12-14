@@ -2179,19 +2179,6 @@ header:has(> .inv-frame-stage){place-content:center}
 @keyframes art-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .art-scene-when{display:flex;flex-direction:column;align-items:center}
 
-/* A quiet invitation to keep going, for anyone whose page is not drifting. */
-.art-scene-cue{
-  position:absolute;left:50%;bottom:calc(5.5rem + 1.5%);z-index:1;width:1px;height:34px;
-  background:linear-gradient(to bottom,transparent,var(--ds-gold));opacity:0;
-  transform-origin:top;
-}
-.inv-shell[data-revealed] .art-scene-cue{animation:art-cue 2.4s ease-in-out 2.2s infinite}
-@keyframes art-cue{
-  0%{opacity:0;transform:translateX(-50%) scaleY(0)}
-  35%{opacity:.8;transform:translateX(-50%) scaleY(1)}
-  100%{opacity:0;transform:translateX(-50%) scaleY(1) translateY(10px)}
-}
-
 /* ---------- petals and sparks ---------- */
 .art-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .art-particles span{position:absolute;top:-6%;opacity:0;will-change:transform,opacity}
@@ -2288,7 +2275,7 @@ header:has(> .inv-frame-stage){place-content:center}
   .inv-shell[data-open] .art-scene-img,
   .inv-shell[data-open] .art-scene-text > *{animation:none}
   .art-scene-text > *{opacity:1}
-  .art-particles,.art-scene-cue{display:none}
+  .art-particles{display:none}
 }
 
 /* ==========================================================
