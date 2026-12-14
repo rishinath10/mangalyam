@@ -200,8 +200,6 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
           </div>
         )}
       </div>
-
-      <span className="art-scene-cue" aria-hidden="true" />
     </header>
   ) : null;
 
