@@ -12,17 +12,15 @@ import { youtubeId } from "@/lib/music";
 const COVER_LIFETIME_MS = 1750;
 /** The longest a filmed curtain may hold the cover, should it never finish. */
 const FILMED_COVER_CAP_MS = 9000;
-/** Pause after the reveal so the guest sees the cover page before it drifts. */
-const AUTOSCROLL_DELAY_MS = 1800;
+/**
+ * Pause after the cover is gone so the guest sees the cover page before it
+ * drifts. Counted from the cover's removal, not the tap: until then the page
+ * is held to one screen and there is nothing to scroll (a filmed curtain holds
+ * it for a couple of seconds).
+ */
+const AUTOSCROLL_DELAY_MS = 1200;
 /** Reading pace, in CSS pixels per second. Slow enough to read over. */
 const AUTOSCROLL_SPEED = 26;
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 /**
  * The element that actually scrolls. On the published page that is the window;
@@ -117,11 +115,16 @@ export function InvitationShell({
 
   // The drift. Any deliberate input hands control straight back to the guest.
   useEffect(() => {
-    if (!opened || !live) return;
+    if (!coverGone || !live) return;
     if (!invitation.opening.autoScroll) return;
-    if (prefersReducedMotion()) return;
+    // Runs under "reduce motion" too: many guests have it on without knowing
+    // (battery savers turn it on), and the drift is a slow reading pace that
+    // stops at the first touch. The big movements still honour it.
 
-    const scroller = findScroller(shellRef.current);
+    // Chosen when the drift starts, not now: just as the cover goes the layout
+    // is still settling, and an element that is about to stop scrolling can
+    // look like the scroller for a moment.
+    let scroller: HTMLElement | null = null;
     const read = () => (scroller ? scroller.scrollTop : window.scrollY);
     const limit = () =>
       scroller
@@ -160,6 +163,7 @@ export function InvitationShell({
     };
 
     const begin = setTimeout(() => {
+      scroller = findScroller(shellRef.current);
       position = read();
       for (const type of EVENTS) {
         window.addEventListener(type, stop, { passive: true, once: true });
@@ -171,7 +175,7 @@ export function InvitationShell({
       clearTimeout(begin);
       stop();
     };
-  }, [opened, live, invitation.opening.autoScroll]);
+  }, [coverGone, live, invitation.opening.autoScroll]);
 
   function toggleMusic() {
     const m = music();

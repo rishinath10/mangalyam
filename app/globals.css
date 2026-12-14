@@ -2208,7 +2208,7 @@ header:has(> .inv-frame-stage){place-content:center}
   box-shadow:inset -1px -1px 2px rgba(0,0,0,.08);
 }
 .inv-shell[data-open] .art-particles[data-kind="petals"] span{
-  animation:art-petal var(--dur) linear var(--delay) 2 both;
+  animation:art-petal var(--dur) linear var(--delay) infinite both;
 }
 @keyframes art-petal{
   0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}
@@ -2221,7 +2221,7 @@ header:has(> .inv-frame-stage){place-content:center}
   box-shadow:0 0 8px 1px currentColor;color:rgba(255,214,130,.55);
 }
 .inv-shell[data-open] .art-particles[data-kind="sparks"] span{
-  animation:art-spark var(--dur) ease-out var(--delay) 2 both;
+  animation:art-spark var(--dur) ease-out var(--delay) infinite both;
 }
 @keyframes art-spark{
   0%{opacity:0;transform:translate3d(0,0,0) scale(.4)}
@@ -2296,7 +2296,9 @@ header:has(> .inv-frame-stage){place-content:center}
   .inv-shell[data-open] .art-scene-img,
   .inv-shell[data-open] .art-scene-text > *{animation:none}
   .art-scene-text > *{opacity:1}
-  .art-particles{display:none}
+  /* Petals stay, as a gentle drift: fewer of them, falling at half speed. */
+  .art-particles span:nth-child(2n){display:none}
+  .inv-shell[data-open] .art-particles span{animation-duration:calc(var(--dur) * 2) !important}
 }
 
 /* ==========================================================
