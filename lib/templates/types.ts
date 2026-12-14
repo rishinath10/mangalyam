@@ -105,6 +105,14 @@ export interface TemplateArt {
   /** The same painting at thumbnail size, for the pickers and the gallery. */
   sceneThumb?: string;
   /**
+   * A full-screen painting that hangs over the invitation like a curtain and
+   * parts down the middle when the guest taps. A design that has one opens
+   * this way whatever opening the host picked: it was drawn for it.
+   */
+  curtain?: string;
+  /** The host's own mark (a monogram, a crest) shown on the curtain's seal. */
+  curtainMark?: string;
+  /**
    * Where the scene leaves room for the names: percentages of the scene from
    * its top and bottom edges, and the width of the clear space. Each painting
    * puts its opening somewhere different — an arch has it high, a temple on

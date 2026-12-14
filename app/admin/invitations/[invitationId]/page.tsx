@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { invitationDetail } from "@/lib/admin/queries";
 import { humanise, shortDate } from "@/lib/admin/format";
-import { resolveDesign } from "@/lib/templates/design-store";
+import { allManifests, resolveDesign } from "@/lib/templates/design-store";
 import { DeleteRsvp, InvitationActions } from "@/components/admin/InvitationControls";
 import { InvitationFrame } from "@/components/admin/InvitationFrame";
+import { InvitationDesign } from "@/components/admin/InvitationDesign";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,11 @@ export default async function AdminInvitation({ params }: { params: Promise<{ in
   const inv = await invitationDetail(invitationId);
   if (!inv) notFound();
   const design = await resolveDesign(inv.templateId);
+  // Designs no customer can pick (made privately for one host, or hidden):
+  // assignable from here only.
+  const privateDesigns = (await allManifests())
+    .filter((m) => !m.built && m.eventTypes.includes(inv.event.eventType))
+    .map((m) => ({ id: m.templateId, name: m.name }));
   const coming = inv.rsvps.filter((r) => r.attending);
   const guests = coming.reduce((n, r) => n + r.guestCount, 0);
 
@@ -49,6 +55,9 @@ export default async function AdminInvitation({ params }: { params: Promise<{ in
         <div style={{ marginTop: "1rem" }}>
           <span className="adm-label" style={{ marginTop: 0 }}>Frame artwork</span>
           <InvitationFrame invitationId={inv.id} frameUrl={inv.frameUrl} />
+        </div>
+        <div style={{ marginTop: "1rem" }}>
+          <InvitationDesign id={inv.id} current={inv.templateId} options={privateDesigns} />
         </div>
         <p className="set-help">
           Created {shortDate(inv.createdAt)}{inv.publishedAt ? ` · first published ${shortDate(inv.publishedAt)}` : " · never published"} ·{" "}

@@ -28,7 +28,13 @@ export async function PATCH(req: Request, { params }: Params) {
     const input = await parseBody(req, invitationUpdateSchema);
 
     const eventType = invitation.event.eventType;
-    if (input.templateId && !(await isSelectableDesign(input.templateId, eventType))) {
+    // An invitation may keep the design it already has even when nobody can
+    // pick it any more: a hidden design, or one made privately for this host.
+    if (
+      input.templateId &&
+      input.templateId !== invitation.templateId &&
+      !(await isSelectableDesign(input.templateId, eventType))
+    ) {
       throw badRequest("That design is not available for this occasion");
     }
 

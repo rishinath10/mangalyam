@@ -114,6 +114,49 @@ function Veil(props: OpeningProps) {
   );
 }
 
+/**
+ * A painted curtain — garlands, a drape — that parts down the middle. Only a
+ * design drawn with one has it, and that design always opens this way.
+ *
+ * Like the doors, each half holds a screen-wide copy of the painting and shows
+ * its own half, so the two meet exactly at the seam. The host's mark sits on
+ * the seal in the middle; without one, the ordinary seal with their names.
+ */
+function Curtain(props: OpeningProps & { curtain: string; mark?: string }) {
+  const { invitation, open, onOpen, curtain, mark } = props;
+  const half = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className="inv-curtain-img" src={curtain} alt="" />
+  );
+  return (
+    <div className="inv-cover inv-curtain" data-open={open || undefined}>
+      <div className="inv-curtain-set" aria-hidden="true">
+        <div className="inv-curtain-half inv-curtain-l">{half}</div>
+        <div className="inv-curtain-half inv-curtain-r">{half}</div>
+      </div>
+      {mark ? (
+        <button
+          type="button"
+          className="inv-seal inv-mark-seal"
+          data-open={open || undefined}
+          onClick={onOpen}
+          disabled={open}
+          aria-label={`Open the invitation for ${invitation.couple.hostNames}`}
+        >
+          <span className="inv-seal-pulse" aria-hidden="true" />
+          <span className="inv-seal-face">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="inv-mark" src={mark} alt="" aria-hidden="true" />
+            <span className="inv-seal-cta">{invitation.opening.text?.trim() || "Tap to open"}</span>
+          </span>
+        </button>
+      ) : (
+        <Seal {...props} />
+      )}
+    </div>
+  );
+}
+
 const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil } as const;
 
 /**
@@ -122,6 +165,8 @@ const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil } as const;
  * looking at a bare invitation with no way to open it.
  */
 export function Opening(props: OpeningProps) {
+  const art = props.invitation.art ?? props.invitation.design?.art;
+  if (art?.curtain) return <Curtain {...props} curtain={art.curtain} mark={art.curtainMark} />;
   const Component = OPENINGS[props.invitation.opening.style] ?? Doors;
   return <Component {...props} />;
 }

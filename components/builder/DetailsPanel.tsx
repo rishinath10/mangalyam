@@ -34,8 +34,12 @@ export function DetailsPanel({
   const wedding = isWeddingEvent(source.eventType);
   const [adjusting, setAdjusting] = useState(false);
   const focus = coverFocus(source.coverFocusX, source.coverFocusY, source.coverZoom);
-  const families = useFamilies(source.eventType);
+  const offered = useFamilies(source.eventType);
   const manifest = useManifest(source.templateId);
+  // A design nobody else can pick (a hidden one, or one made privately for
+  // this host) still shows as theirs, so it can be chosen back after a look
+  // at the others.
+  const families = offered.some((f) => f.templateId === manifest.templateId) ? offered : [manifest, ...offered];
   // What the accent lands on with nothing chosen: the ceremony's own swatch,
   // else the family default (CLAUDE.md Sections 4.4 and 7).
   const inherited = accentFromManifest(manifest, source.ceremonyType, null);

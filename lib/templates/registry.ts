@@ -92,6 +92,53 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
     built: true,
   },
   {
+    // Made for one couple, at their request, from their own curtain painting
+    // and monogram. Never offered in any picker (`built: false`): it reaches an
+    // invitation only when an admin assigns it (Admin → Invitations), and an
+    // invitation keeps it from then on. Do not publish it without the
+    // couple's permission, and without first removing their monogram.
+    templateId: "custom-jasmine-lotus-01",
+    name: "Malligai Thamarai (private)",
+    tagline: "Jasmine and lotus garlands that part like a curtain",
+    eventTypes: ["wedding"],
+    sections: FULL_SECTIONS,
+    features: { music: true, countdown: true },
+    accents: [
+      { key: "lotus", name: "Lotus", hex: "#B0335C" },
+      { key: "wine", name: "Wine", hex: "#7A1F3D" },
+      { key: "temple-brass", name: "Temple brass", hex: "#9A7420" },
+      { key: "mango-leaf", name: "Mango leaf", hex: "#3F7A3A" },
+    ],
+    defaultAccentKey: "lotus",
+    ceremonyAccentKeys: {},
+    fontPairings: ["classic", "inscribed", "fine"],
+    defaultFontPairing: "classic",
+    tokens: {
+      surface: "#F7F1D9",
+      surfaceAlt: "#EFE5C8",
+      ink: "#2C1B10",
+      inkMuted: "#7B6247",
+      rule: "#E3CFA0",
+      brand: "#8A2346",
+      brandDeep: "#6E1A37",
+      gold: "#B98A2C",
+      radius: "3px",
+      motionIntensity: 1,
+    },
+    art: {
+      scene: "/templates/custom-jasmine-lotus/scene.webp",
+      sceneThumb: "/templates/custom-jasmine-lotus/scene-sm.webp",
+      closing: "/templates/custom-jasmine-lotus/closing.webp",
+      crest: "/templates/custom-jasmine-lotus/crest.webp",
+      divider: "/templates/custom-jasmine-lotus/divider.webp",
+      curtain: "/templates/custom-jasmine-lotus/curtain.webp",
+      curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
+      sceneText: { top: 29, bottom: 25, width: 60 },
+      particles: { kind: "petals", colors: ["#F4B6C8", "#E58AA8", "#FFFFFF", "#F6E7B0"] },
+    },
+    built: false,
+  },
+  {
     templateId: "malligai-01",
     name: "Malligai",
     tagline: "Strings of jasmine, the way a doorway is dressed",
