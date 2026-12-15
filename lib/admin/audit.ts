@@ -10,7 +10,7 @@ export async function audit(entry: {
   actor: string;
   action: string;
   summary: string;
-  targetType?: "user" | "purchase" | "invitation" | "rsvp" | "setting" | "design" | "event" | "quote";
+  targetType?: "user" | "purchase" | "invitation" | "rsvp" | "setting" | "design" | "event" | "quote" | "vendor";
   targetId?: string;
   meta?: Prisma.InputJsonValue;
 }): Promise<void> {

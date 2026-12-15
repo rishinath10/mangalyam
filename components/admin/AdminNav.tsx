@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/payments", label: "Payments", icon: "◎" },
   { href: "/admin/designs", label: "Designs", icon: "◇" },
   { href: "/admin/quotes", label: "Quotes", icon: "✎" },
+  { href: "/admin/vendors", label: "Vendors", icon: "✦" },
   { href: "/admin/activity", label: "Activity log", icon: "☰" },
   { href: "/admin/settings", label: "Settings", icon: "⚙" },
 ];

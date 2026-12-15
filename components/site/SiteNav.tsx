@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/#designs", id: "designs", label: "Designs" },
   { href: "/#how", id: "how", label: "How it works" },
   { href: "/#pricing", id: "pricing", label: "Pricing" },
+  { href: "/vendors", id: "vendors", label: "Vendors" },
 ];
 
 /** Each occasion opens the wizard with that occasion already chosen. */

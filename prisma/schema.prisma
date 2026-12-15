@@ -540,3 +540,63 @@ model PageView {
   @@index([visitor, createdAt])
   @@map("page_views")
 }
+
+enum VendorCategory {
+  planner
+  decor
+  photography
+  catering
+  makeup
+  venue
+  music
+}
+
+/**
+ * A wedding or events business featured on /vendors.
+ *
+ * Added only from the admin: nothing here is written by the public, so there
+ * is no submission queue. A vendor is hidden until `published`, so a half
+ * filled listing never reaches the site. Photos are stored like invitation
+ * photos (re-encoded WebP in object storage); `photos` holds their URLs in
+ * display order.
+ *
+ * The tap counters are plain integers, bumped by a rate-limited public
+ * endpoint: enough to tell a partner "42 people messaged you from us", and
+ * nothing in them identifies the person who tapped.
+ */
+model Vendor {
+  id         String         @id @default(uuid()) @db.Uuid
+  slug       String         @unique
+  name       String
+  category   VendorCategory
+  /** One of lib/vendors.ts STATES, or null for "nationwide". */
+  state      String?
+  /** Free text under the name: "Klang", "Penang island". */
+  area       String?
+  blurb      String
+  about      String?
+  logoUrl    String?        @map("logo_url")
+  coverUrl   String?        @map("cover_url")
+  photos     String[]       @default([])
+  whatsapp   String?
+  instagram  String?
+  tiktok     String?
+  facebook   String?
+  website    String?
+  published  Boolean        @default(false)
+  featured   Boolean        @default(false)
+  /** Lower first; ties fall back to name. */
+  sortOrder  Int            @default(0) @map("sort_order")
+  views      Int            @default(0)
+  waTaps     Int            @default(0) @map("wa_taps")
+  igTaps     Int            @default(0) @map("ig_taps")
+  ttTaps     Int            @default(0) @map("tt_taps")
+  fbTaps     Int            @default(0) @map("fb_taps")
+  webTaps    Int            @default(0) @map("web_taps")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  @@index([published, category, sortOrder])
+  @@index([published, featured, sortOrder])
+  @@map("vendors")
+}

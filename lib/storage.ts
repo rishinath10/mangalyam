@@ -47,10 +47,10 @@ export const ACCEPTED_IMAGE_TYPES = [
   "image/heif",
 ] as const;
 
-type Variant = "cover" | "gallery" | "qr" | "frame" | "ground" | "crest" | "divider";
+type Variant = "cover" | "gallery" | "qr" | "frame" | "ground" | "crest" | "divider" | "logo";
 
 /** The artwork variants: line work with an alpha channel that has to survive. */
-const ART_VARIANTS: Variant[] = ["frame", "crest", "divider"];
+const ART_VARIANTS: Variant[] = ["frame", "crest", "divider", "logo"];
 
 // Wedding photos come straight off a phone at 4000px+. Resizing on upload is
 // what keeps a guest on venue wifi from downloading 8MB per image.
@@ -66,6 +66,8 @@ const VARIANTS: Record<Variant, { width: number; height: number; quality: number
   ground: { width: 900, height: 900, quality: 82 },
   crest: { width: 900, height: 560, quality: 90 },
   divider: { width: 1200, height: 160, quality: 90 },
+  // A vendor's logo: often a transparent PNG, shown small in a circle.
+  logo: { width: 480, height: 480, quality: 88 },
   // Quality is ignored for a QR — see LOSSLESS_VARIANTS below.
   qr: { width: 1000, height: 1000, quality: 100 },
 };

@@ -24,6 +24,8 @@ import { Particles } from "@/components/site/Particles";
 import { Reveal } from "@/components/site/Reveal";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
+import { VendorCard } from "@/components/site/VendorCard";
+import { featuredVendors } from "@/lib/vendor-store";
 
 const STEPS = [
   {
@@ -208,6 +210,9 @@ export default async function HomePage() {
   // DATABASE_URL during the Docker build, so anything Next tries to
   // prerender here would fail the deploy rather than the request.
   const designs = (await allManifestsOrCoded()).filter((d) => d.built);
+  // Hidden entirely until at least one vendor is featured: an empty strip
+  // on the home page reads as a business nobody works with.
+  const vendors = await featuredVendors(8);
   // Three covers for the hero: a dark one between two light ones reads as a
   // range rather than as three of the same thing.
   const painted = designs.filter((d) => d.art?.scene);
@@ -407,6 +412,32 @@ export default async function HomePage() {
         </section>
 
         {/* ---------- story ---------- */}
+        {/* ---------- featured vendors ---------- */}
+        {vendors.length > 0 && (
+          <section className="sec tone-cream" id="vendors">
+            <div className="wrap">
+              <div className="head mid rv" style={{ marginBottom: "clamp(1.6rem,3vw,2.4rem)" }}>
+                <p className="kick">Featured vendors</p>
+                <h2 data-split>The people who make the day</h2>
+                <p>
+                  Planners, décor, photographers, caterers and more who know how our families
+                  celebrate. Message them directly.
+                </p>
+              </div>
+              <div className="vnd-strip rv">
+                {vendors.map((v) => (
+                  <VendorCard key={v.id} vendor={v} />
+                ))}
+              </div>
+              <p style={{ textAlign: "center", marginTop: "1.8rem" }}>
+                <Link href="/vendors" className="btn btn-line">
+                  See all vendors <Arrow />
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
+
         <section className="sec tone-cream" id="story">
           <div className="wrap bento">
             <div className="t t--img t--lift rv c5 r2" style={{ minHeight: 400, position: "relative" }}>
