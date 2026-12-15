@@ -80,6 +80,8 @@ function kolamPath(eyes: number, sideLoops: boolean): { d: string; dots: [number
 }
 
 const WIDTH = r1(2 * (A + 2 * R + 1.5));
+/** Drawn this much larger than its own units: big enough to read as a kolam on a phone. */
+const SCALE = 1.5;
 
 /** The motif for a section, varied down the page so no two neighbours match. */
 const MOTIFS = [
@@ -93,7 +95,7 @@ function KolamStrip({ index, color }: { index: number; color: string }) {
   const { eyes, sideLoops } = MOTIFS[index % MOTIFS.length];
   const { d, dots, height } = kolamPath(eyes, sideLoops);
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${height}`} width={WIDTH} height={height} aria-hidden="true">
+    <svg viewBox={`0 0 ${WIDTH} ${height}`} width={r1(WIDTH * SCALE)} height={r1(height * SCALE)} aria-hidden="true">
       <g fill={color} className="art-kolam-dots">
         {dots.map(([x, y], i) => (
           <circle key={i} cx={x} cy={y} r={0.9} />
