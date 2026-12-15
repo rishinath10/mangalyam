@@ -5,6 +5,7 @@ import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { COMPANY, whatsappLink } from "@/lib/company";
 import { Mascot } from "@/components/mascot/Mascot";
+import { Logo } from "@/components/site/Logo";
 
 /** The sections the header can highlight as you scroll past them. */
 const LINKS = [
@@ -25,7 +26,7 @@ const OCCASIONS = [
   { type: "community_event", label: "Community Event", note: "Deepavali open house and more" },
 ];
 
-/** A small four-point star: the brand mark until the new logo arrives. */
+/** The four-point star that sits before the wordmark, glowing and now and then twinkling. */
 function Mark() {
   return (
     <svg className="nav-mark" viewBox="0 0 24 24" aria-hidden="true">
@@ -136,7 +137,7 @@ export function SiteNav({
         <div className="nav-in">
           <Link href="/#top" className="nav-brand" aria-label={`${COMPANY.brand} — home`}>
             <Mark />
-            <span className="wm">{COMPANY.wordmark}</span>
+            <Logo tone={light ? "maroon" : "gold"} alt="" className="nav-logo" />
           </Link>
 
           <nav className="nav-links" aria-label="Site">

@@ -12,7 +12,7 @@ const page = (title: string, body: string) =>
   new Response(
     `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
 <body style="margin:0;background:#190409;font-family:Georgia,serif;color:#F3E9D8;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center">
-<div><p style="letter-spacing:6px;color:#EBD79B">${COMPANY.wordmark}</p><h1 style="font-weight:400">${title}</h1><p style="font-family:Helvetica,Arial,sans-serif;color:#C9B8A8;max-width:30em">${body}</p>
+<div><p><img src="/brand/logo-gold.png" width="180" alt="${COMPANY.wordmark}" style="height:auto;color:#EBD79B;letter-spacing:2px"></p><h1 style="font-weight:400">${title}</h1><p style="font-family:Helvetica,Arial,sans-serif;color:#C9B8A8;max-width:30em">${body}</p>
 <p><a href="/dashboard" style="color:#EBD79B">Go to your dashboard</a></p></div></body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8" } },
   );

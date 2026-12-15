@@ -37,7 +37,7 @@ function layout(opts: { preheader: string; title: string; body: string; footer?:
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(opts.preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.wine}"><tr><td align="center" style="padding:32px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td align="center" style="padding:0 0 22px;font:400 26px ${SERIF};letter-spacing:6px;color:${C.goldLt}">${esc(COMPANY.wordmark)}</td></tr>
+<tr><td align="center" style="padding:0 0 22px;font:400 26px ${SERIF};letter-spacing:2px;color:${C.goldLt}"><img src="${siteUrl()}/brand/logo-gold.png" width="200" height="41" alt="${esc(COMPANY.wordmark)}" style="display:block;border:0;width:200px;height:auto;font:400 26px ${SERIF};letter-spacing:2px;color:${C.goldLt}"></td></tr>
 <tr><td style="background:${C.card};border-radius:18px;padding:34px 30px;border-top:3px solid ${C.gold}">
 <h1 style="margin:0 0 16px;font:400 26px/1.25 ${SERIF};color:${C.ink}">${esc(opts.title)}</h1>
 <div style="font:400 15px/1.65 ${SANS};color:${C.ink}">${opts.body}</div>

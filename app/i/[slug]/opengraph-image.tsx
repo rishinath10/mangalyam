@@ -77,6 +77,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   });
 
   if (!row) {
+    const logoData = await readFile(path.join(process.cwd(), "public", "brand", "logo-gold.png"))
+      .then((b) => `data:image/png;base64,${b.toString("base64")}`)
+      .catch(() => null);
     return new ImageResponse(
       (
         <div
@@ -87,7 +90,12 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             fontFamily: "Cormorant", letterSpacing: 6,
           }}
         >
-          {COMPANY.wordmark}
+          {logoData ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoData} alt={COMPANY.wordmark} width={540} height={112} />
+          ) : (
+            COMPANY.wordmark
+          )}
         </div>
       ),
       { ...size, fonts },

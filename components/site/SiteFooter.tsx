@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BUILT_TEMPLATES } from "@/lib/templates/registry";
 import type { TemplateManifest } from "@/lib/templates/types";
 import { COMPANY } from "@/lib/company";
+import { Logo } from "@/components/site/Logo";
 import { withFigures } from "@/lib/typography";
 
 // Read from the resolved design list rather than repeating the names here:
@@ -33,7 +34,7 @@ export function SiteFooter({ designs }: { designs?: TemplateManifest[] }) {
       <div className="foot">
         <div className="about">
           <Link href="/#top" className="nav-brand">
-            <span className="wm">{COMPANY.wordmark}</span>
+            <Logo tone="gold" height={30} className="foot-logo" />
             <span className="tg">Celebrations that last a lifetime</span>
           </Link>
           <p>

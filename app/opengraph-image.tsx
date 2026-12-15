@@ -16,11 +16,22 @@ async function font(file: string) {
   }
 }
 
+/** The wordmark as a data URL: the image renderer cannot fetch from the site itself. */
+async function logo(): Promise<string | null> {
+  try {
+    const png = await readFile(path.join(process.cwd(), "public", "brand", "logo-gold.png"));
+    return `data:image/png;base64,${png.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 export default async function Image() {
-  const [serif, italic, sans] = await Promise.all([
+  const [serif, italic, sans, mark] = await Promise.all([
     font("cormorant-garamond-latin-500-normal.woff"),
     font("cormorant-garamond-latin-500-italic.woff"),
     font("jost-latin-500-normal.woff"),
+    logo(),
   ]);
   const fonts = [
     serif && { name: "Cormorant", data: serif, weight: 500 as const, style: "normal" as const },
@@ -38,7 +49,12 @@ export default async function Image() {
       >
         <div style={{ position: "absolute", top: 28, left: 28, right: 28, bottom: 28, border: "2px solid rgba(201,162,39,.7)", borderRadius: 24, display: "flex" }} />
         <div style={{ fontFamily: "Jost", fontSize: 26, letterSpacing: 8, color: "#EBD79B", textTransform: "uppercase" }}>Vanakkam</div>
-        <div style={{ fontFamily: "Cormorant", fontSize: 132, marginTop: 10, letterSpacing: 2 }}>Mangalyam</div>
+        {mark ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={mark} alt="Mangalyam" width={620} height={128} style={{ marginTop: 22, marginBottom: 14 }} />
+        ) : (
+          <div style={{ fontFamily: "Cormorant", fontSize: 132, marginTop: 10, letterSpacing: 2 }}>Mangalyam</div>
+        )}
         <div style={{ fontFamily: "Cormorant", fontStyle: "italic", fontSize: 46, color: "#EBD79B", marginTop: 6 }}>
           E-invitations for every celebration
         </div>

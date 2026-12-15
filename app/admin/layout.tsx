@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { COMPANY } from "@/lib/company";
+import { Logo } from "@/components/site/Logo";
 import { AdminNav } from "@/components/admin/AdminNav";
 
 export const metadata = {
@@ -32,7 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="tone-cream adm-shell">
       <aside className="adm-side">
         <Link href="/admin" className="adm-brand">
-          <span className="wm">{COMPANY.wordmark}</span>
+          <Logo tone="maroon" height={26} />
           <span className="adm-tag">Admin</span>
         </Link>
         <AdminNav />
