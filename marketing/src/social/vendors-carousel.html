@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- TikTok photo carousel: featured vendors, aimed at vendors joining.
+     Six 1080x1920 slides; marketing/src/social/vendors-carousel.cjs screenshots each.
+     Phone screens are local sample vendors marked "(sample)", loaded from ../../../scratch via ?shots=. -->
+<style>
+@font-face{font-family:Corm;src:url(../../../app/fonts/cormorant-garamond-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Corm;src:url(../../../app/fonts/cormorant-garamond-latin-500-italic.woff2);font-weight:500;font-style:italic}
+@font-face{font-family:Corm;src:url(../../../app/fonts/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Jost;src:url(../../../app/fonts/jost-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Jost;src:url(../../../app/fonts/jost-latin-500-normal.woff2);font-weight:500}
+:root{--wine:#6E1A37;--wine-dk:#2A0810;--gold:#C9A227;--gold-lt:#E8C67A;--cream:#FBF6EC;--ink:#2A1712;--ink2:#6B5346}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:Jost,sans-serif}
+.slide{width:1080px;height:1920px;position:relative;overflow:hidden;margin-bottom:40px}
+.cream{background:radial-gradient(60% 40% at 15% 5%,rgba(201,162,39,.22),transparent 70%),radial-gradient(50% 35% at 90% 30%,rgba(178,30,86,.10),transparent 70%),var(--cream);color:var(--ink)}
+.dark{background:radial-gradient(60% 45% at 15% 5%,rgba(178,30,86,.25),transparent 65%),radial-gradient(50% 40% at 90% 40%,rgba(201,162,39,.18),transparent 65%),var(--wine-dk);color:#F6EBD6}
+.kick{font-family:Jost;font-size:30px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+.cream .kick{color:#8A6B14}
+h1,h2{font-family:Corm;font-weight:500;line-height:1.05}
+h1{font-size:118px}
+h2{font-size:92px}
+em{font-style:italic;color:var(--gold-lt)}
+.cream em{color:var(--wine)}
+p.lead{font-size:44px;line-height:1.45}
+.dark p.lead{color:#D9C6A6}
+.cream p.lead{color:var(--ink2)}
+.pad{position:absolute;left:90px;right:90px}
+.num{position:absolute;top:84px;right:90px;font-family:Corm;font-size:40px;opacity:.6}
+.brand{position:absolute;top:80px;left:90px;font-family:Corm;font-size:44px;letter-spacing:.16em}
+.dark .brand{color:var(--gold-lt)} .cream .brand{color:var(--wine)}
+.brand b{font-weight:500;color:var(--gold)}
+/* phone */
+.phone{position:absolute;width:560px;height:1150px;border-radius:72px;background:#0d0d0d;padding:18px;box-shadow:0 60px 120px -40px rgba(0,0,0,.65),0 0 0 3px rgba(255,255,255,.08) inset}
+.phone .scr{width:100%;height:100%;border-radius:56px;overflow:hidden;background:#fff}
+.phone img{width:100%;display:block}
+.sample{position:absolute;padding:14px 26px;border-radius:999px;background:var(--gold);color:#2C1B04;font-size:28px;letter-spacing:.24em;font-weight:500;box-shadow:0 14px 30px -10px rgba(0,0,0,.4)}
+.chips{display:flex;flex-wrap:wrap;gap:22px}
+.chip{padding:24px 38px;border-radius:999px;font-size:40px;border:2px solid rgba(232,198,122,.45);background:rgba(255,255,255,.06);color:#F6EBD6}
+.chip b{font-weight:500;color:var(--gold-lt)}
+.pill{display:inline-block;padding:28px 54px;border-radius:999px;background:var(--gold);color:#2C1B04;font-size:44px;font-weight:500}
+.url{font-family:Corm;font-size:64px;color:var(--wine)}
+.dark .url{color:var(--gold-lt)}
+.art{position:absolute;inset:0;background-size:cover;background-position:center top}
+.veil{position:absolute;inset:0}
+.tick{display:flex;gap:26px;align-items:flex-start;font-size:44px;line-height:1.35;margin-top:34px}
+.tick i{flex:none;width:58px;height:58px;border-radius:50%;background:var(--gold);color:#2C1B04;display:grid;place-items:center;font-style:normal;font-size:34px;margin-top:2px}
+.dark .tick{color:#F0E2C8}
+.cream .tick{color:var(--ink)}
+.swipe{position:absolute;bottom:420px;right:90px;font-size:32px;letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+</style></head><body>
+
+<!-- 1. Hook -->
+<section class="slide dark" id="s1">
+  <div class="art" style="background-image:url(../../../public/templates/kalyana-mandapam/scene.webp);opacity:.32"></div>
+  <div class="veil" style="background:linear-gradient(180deg,rgba(42,8,16,.2) 0%,rgba(42,8,16,.75) 45%,#2A0810 80%)"></div>
+  <div class="brand">Mangalyam<b>.my</b></div>
+  <div class="pad" style="top:560px">
+    <p class="kick">Calling wedding &amp; event vendors</p>
+    <h1 style="margin-top:44px">Decorators.<br>Photographers.<br>Caterers.</h1>
+    <h2 style="margin-top:56px;font-size:96px"><em>Families are<br>looking for you.</em></h2>
+    <p class="lead" style="margin-top:56px">Get featured on Mangalyam.my — free.</p>
+  </div>
+  <div class="swipe">Swipe →</div>
+</section>
+
+<!-- 2. Why -->
+<section class="slide cream" id="s2">
+  <div class="brand">Mangalyam<b>.my</b></div><div class="num">2/6</div>
+  <div class="pad" style="top:300px">
+    <p class="kick">Why it works</p>
+    <h2 style="margin-top:40px">Every invitation<br>is a celebration<br><em>about to happen.</em></h2>
+    <p class="lead" style="margin-top:56px">Malaysian Indian families make their wedding, housewarming and 60th birthday invitations on Mangalyam.</p>
+    <p class="lead" style="margin-top:36px">Next, they need a <b style="color:var(--wine);font-weight:500">hall, décor, photos, food and music.</b></p>
+    <p class="lead" style="margin-top:36px">That's where <b style="color:var(--wine);font-weight:500">you</b> come in.</p>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:520px;background:url(../../../public/templates/thamarai/closing.webp) center bottom/cover no-repeat;opacity:.9"></div>
+</section>
+
+<!-- 3. Your own page -->
+<section class="slide dark" id="s3">
+  <div class="brand">Mangalyam<b>.my</b></div><div class="num">3/6</div>
+  <div class="pad" style="top:230px">
+    <p class="kick">Your own page</p>
+    <h2 style="margin-top:34px;font-size:84px">A listing page<br><em>made to share.</em></h2>
+  </div>
+  <div class="phone" style="left:90px;top:640px;transform:rotate(-3deg)"><div class="scr"><img src="SHOTS/ph-profile.png"></div></div>
+  <div class="sample" style="left:110px;top:600px;transform:rotate(-3deg)">SAMPLE</div>
+  <div class="pad" style="left:690px;right:70px;top:700px">
+    <div class="tick" style="font-size:38px;margin-top:0"><i>✓</i><span>Your photos &amp; portfolio</span></div>
+    <div class="tick" style="font-size:38px"><i>✓</i><span>Your area &amp; your story</span></div>
+    <div class="tick" style="font-size:38px"><i>✓</i><span>Share the link in your bio &amp; WhatsApp</span></div>
+  </div>
+  <div class="pad" style="top:1520px;left:690px;right:60px">
+    <p style="font-size:30px;letter-spacing:.12em;color:#D9C6A6">YOUR LINK</p>
+    <p class="url" style="font-size:44px;margin-top:10px;line-height:1.2">mangalyam.my/<br>vendors/<em>your-name</em></p>
+  </div>
+</section>
+
+<!-- 4. Direct enquiries -->
+<section class="slide cream" id="s4">
+  <div class="brand">Mangalyam<b>.my</b></div><div class="num">4/6</div>
+  <div class="phone" style="right:90px;top:560px;transform:rotate(3deg)"><div class="scr"><img src="SHOTS/ph-vendor.png"></div></div>
+  <div class="sample" style="right:120px;top:520px;transform:rotate(3deg)">SAMPLE</div>
+  <div class="pad" style="top:250px">
+    <p class="kick">Real enquiries</p>
+    <h2 style="margin-top:34px;font-size:84px">Families WhatsApp<br><em>you directly.</em></h2>
+  </div>
+  <div class="pad" style="top:820px;right:690px">
+    <div class="tick" style="font-size:38px;margin-top:0"><i>✓</i><span>No middleman</span></div>
+    <div class="tick" style="font-size:38px"><i>✓</i><span>No booking fee</span></div>
+    <div class="tick" style="font-size:38px"><i>✓</i><span>No commission</span></div>
+    <div class="tick" style="font-size:38px"><i>✓</i><span>Instagram &amp; TikTok linked too</span></div>
+  </div>
+</section>
+
+<!-- 5. Who -->
+<section class="slide dark" id="s5">
+  <div class="brand">Mangalyam<b>.my</b></div><div class="num">5/6</div>
+  <div class="pad" style="top:330px">
+    <p class="kick">Who we're featuring</p>
+    <h2 style="margin-top:40px">The people who<br><em>make the day.</em></h2>
+    <div class="chips" style="margin-top:80px">
+      <span class="chip">Event planners</span>
+      <span class="chip"><b>Décor</b></span>
+      <span class="chip">Photographers</span>
+      <span class="chip"><b>Caterers</b></span>
+      <span class="chip">Mehendi &amp; makeup</span>
+      <span class="chip"><b>Venues &amp; halls</b></span>
+      <span class="chip">Nadhaswaram, DJs &amp; music</span>
+    </div>
+    <p class="lead" style="margin-top:80px">All across Malaysia — KL, Selangor, Penang, Perak, Johor and beyond.</p>
+  </div>
+</section>
+
+<!-- 6. CTA -->
+<section class="slide cream" id="s6">
+  <div class="brand">Mangalyam<b>.my</b></div><div class="num">6/6</div>
+  <div class="pad" style="top:300px;text-align:center">
+    <p class="kick">Free to join</p>
+    <h2 style="margin-top:40px;font-size:100px">Be one of the<br><em>first featured.</em></h2>
+    <p class="lead" style="margin-top:60px">Comment or DM us <b style="color:var(--wine);font-weight:600">“VENDOR”</b></p>
+    <p class="lead" style="margin-top:14px">or tap <b style="color:var(--wine);font-weight:500">Ask to be listed</b> at</p>
+    <p class="url" style="margin-top:26px">mangalyam.my/vendors</p>
+  </div>
+  <img src="../../../public/mascot/namaste.webp" style="position:absolute;left:50%;transform:translateX(-50%);bottom:300px;height:560px">
+</section>
+
+</body></html>
