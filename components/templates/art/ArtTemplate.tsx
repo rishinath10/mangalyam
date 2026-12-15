@@ -16,6 +16,7 @@ import { getManifest } from "@/lib/templates/registry";
 import type { TemplateProps } from "@/lib/templates/types";
 import { ArtFrame } from "./ArtFrame";
 import { EventCard } from "./EventCard";
+import { KolamSection } from "./Kolam";
 import { Particles } from "./Particles";
 import { Crest } from "./Crest";
 import { Divider } from "./Divider";
@@ -242,9 +243,21 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
 
       {/* Above the ground, or the texture sits on top of the words. */}
       <div className="art-body relative">
-        {manifest.sections.map((key) => (
-          <div key={key}>{sections[key]}</div>
-        ))}
+        {art.particles?.page && (
+          <div className="art-page-petals">
+            <Particles particles={art.particles} page />
+          </div>
+        )}
+
+        {manifest.sections.map((key, i) =>
+          art.kolam && key !== "cover" ? (
+            <KolamSection key={key} index={i} color={art.kolam.color}>
+              {sections[key]}
+            </KolamSection>
+          ) : (
+            <div key={key}>{sections[key]}</div>
+          ),
+        )}
 
         {art.closing ? (
           <footer className="art-closing">

@@ -15,6 +15,8 @@ import type { TemplateArt } from "@/lib/templates/types";
  * disagree about.
  */
 const COUNT = 16;
+/** Fewer down the page: a petal here and there, not a shower over the words. */
+const PAGE_COUNT = 8;
 
 /**
  * A cheap repeatable scatter: the fractional part of a sine, rounded.
@@ -31,20 +33,34 @@ function scatter(i: number, salt: number): number {
 
 const px = (n: number) => Math.round(n * 10) / 10;
 
-export function Particles({ particles }: { particles: NonNullable<TemplateArt["particles"]> }) {
-  const { kind, colors } = particles;
+export function Particles({
+  particles,
+  page = false,
+}: {
+  particles: NonNullable<TemplateArt["particles"]>;
+  /** The sparse layer that drifts down the whole page rather than the cover. */
+  page?: boolean;
+}) {
+  const { kind, colors, edge } = particles;
   if (colors.length === 0) return null;
 
   return (
-    <div className="art-particles" data-kind={kind} aria-hidden="true">
-      {Array.from({ length: COUNT }, (_, i) => {
+    <div
+      className="art-particles"
+      data-kind={kind}
+      data-page={page ? "" : undefined}
+      data-edge={edge ? "" : undefined}
+      style={edge ? ({ "--petal-edge": edge } as React.CSSProperties) : undefined}
+      aria-hidden="true"
+    >
+      {Array.from({ length: page ? PAGE_COUNT : COUNT }, (_, i) => {
         const size = px(kind === "sparks" ? 3 + scatter(i, 1) * 4 : 9 + scatter(i, 1) * 9);
         return (
           <span
             key={i}
             style={
               {
-                left: `${px(4 + scatter(i, 2) * 92)}%`,
+                left: `${px(4 + scatter(i + (page ? 40 : 0), 2) * 92)}%`,
                 width: size,
                 height: kind === "sparks" ? size : px(size * 1.25),
                 background: colors[i % colors.length],

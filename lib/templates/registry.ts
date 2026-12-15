@@ -137,7 +137,15 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       // The cover is the film's last frame, where the garlands stand widest
       // apart; the names sit in that opening.
       sceneText: { top: 31, bottom: 24, width: 46 },
-      particles: { kind: "petals", colors: ["#F4B6C8", "#E58AA8", "#FFFFFF", "#F6E7B0"] },
+      // Mostly jasmine white with the odd lotus-pink one, falling down the
+      // whole page; the edge keeps the white ones visible on the cream.
+      particles: {
+        kind: "petals",
+        colors: ["#FFFFFF", "#FFFDF6", "#F4B6C8", "#FFFFFF", "#FFFCF2", "#FFFFFF", "#EFA3BB"],
+        page: true,
+        edge: "rgba(122,31,61,.28)",
+      },
+      kolam: { color: "#7A1F3D" },
     },
     built: false,
   },

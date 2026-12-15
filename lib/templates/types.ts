@@ -130,7 +130,19 @@ export interface TemplateArt {
    * What drifts over the cover as it opens — petals for a daytime design,
    * sparks for a night one — in the painting's own colours.
    */
-  particles?: { kind: "petals" | "sparks"; colors: string[] };
+  particles?: {
+    kind: "petals" | "sparks";
+    colors: string[];
+    /** Also drift a few down the whole page as the guest scrolls, not only the cover. */
+    page?: boolean;
+    /** A faint outline, for pale petals that would vanish on a pale page. */
+    edge?: string;
+  };
+  /**
+   * A pulli kolam down both edges of every section, drawn line by line as the
+   * guest scrolls to it, in this colour.
+   */
+  kolam?: { color: string };
 }
 
 /**

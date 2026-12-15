@@ -2216,6 +2216,37 @@ header:has(> .inv-frame-stage){place-content:center}
   85%{opacity:.9}
   100%{opacity:0;transform:translate3d(var(--drift),min(112cqw * 1.78,105svh),0) rotate(var(--spin))}
 }
+/* Pale petals on a pale page keep a hairline of the design's own colour. */
+.art-particles[data-edge] span{filter:drop-shadow(0 0 .6px var(--petal-edge)) drop-shadow(0 1px 1px var(--petal-edge))}
+/* The page layer: pinned to the guest's screen however far they scroll, taking
+   no room in the flow, and slower and sparser than the cover's shower. */
+.art-page-petals{
+  position:sticky;top:0;z-index:6;pointer-events:none;
+  height:var(--frame-h,100svh);margin-bottom:calc(-1 * var(--frame-h,100svh));
+}
+.inv-shell[data-open] .art-particles[data-page][data-kind="petals"] span{
+  animation-name:art-petal-page;animation-duration:calc(var(--dur) * 1.7);
+}
+@keyframes art-petal-page{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}
+  8%{opacity:.9}
+  85%{opacity:.85}
+  100%{opacity:0;transform:translate3d(var(--drift),calc(var(--frame-h,100svh) + 20px),0) rotate(var(--spin))}
+}
+
+/* ---------- pulli kolam down the edges ---------- */
+.art-kolam-sec{position:relative}
+.art-kolam{position:absolute;top:1.6rem;pointer-events:none;opacity:.7;z-index:0}
+.art-kolam[data-side="left"]{left:3px}
+.art-kolam[data-side="right"]{right:3px}
+.art-kolam svg{display:block}
+.art-kolam-line{stroke-dasharray:1;stroke-dashoffset:1}
+.art-kolam-dots circle{opacity:0;transition:opacity .5s ease}
+.art-kolam-sec[data-drawn] .art-kolam-dots circle{opacity:1}
+.art-kolam-sec[data-drawn] .art-kolam-line{stroke-dashoffset:0;transition:stroke-dashoffset 3.2s cubic-bezier(.45,.1,.35,1) .45s}
+.art-kolam-sec[data-drawn] .art-kolam[data-side="right"] .art-kolam-line{transition-delay:.75s}
+.art-kolam-sec > :not(.art-kolam){position:relative;z-index:1}
+
 .art-particles[data-kind="sparks"] span{
   top:auto;bottom:18%;border-radius:50%;
   box-shadow:0 0 8px 1px currentColor;color:rgba(255,214,130,.55);
@@ -2298,6 +2329,8 @@ header:has(> .inv-frame-stage){place-content:center}
   .art-scene-text > *{opacity:1}
   /* Petals stay, as a gentle drift: fewer of them, falling at half speed. */
   .art-particles span:nth-child(2n){display:none}
+  .art-kolam-line{stroke-dashoffset:0 !important;transition:none !important}
+  .art-kolam-dots circle{opacity:1 !important}
   .inv-shell[data-open] .art-particles span{animation-duration:calc(var(--dur) * 2) !important}
 }
 
