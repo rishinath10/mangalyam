@@ -99,14 +99,16 @@ export function RsvpForm({
           aria-pressed={attending === true}
           onClick={() => { setAttending(true); setError(null); }}
         >
-          Joyfully accept
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+          <span>Joyfully accept</span>
         </button>
         <button
           type="button"
           aria-pressed={attending === false}
           onClick={() => { setAttending(false); setError(null); }}
         >
-          Regretfully decline
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2" /><path d="M4 7l8 6 8-6" /></svg>
+          <span>Regretfully decline</span>
         </button>
       </div>
 
@@ -142,11 +144,12 @@ export function RsvpForm({
             and a note meant for the page are not the same note. */}
         <span>A message for the couple — shown on this page</span>
         <textarea
-          rows={3}
+          rows={4}
           maxLength={500}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
+        <small className="rsvp-count" aria-live="polite">{message.length}/500</small>
       </label>
 
       {error && (

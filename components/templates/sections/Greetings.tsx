@@ -35,9 +35,17 @@ export function Greetings({ invitation, Rule, align }: SectionProps) {
       <StaggerList className={`mt-9 grid max-w-xl gap-3 ${a.block}`}>
         {greetings.map((g, i) => (
           <StaggerItem key={`${g.at}-${i}`}>
+            {/* A blessing note: framed corners, a large quote mark in the
+                design's accent, and the guest's name signed underneath. */}
             <figure className="greet">
+              <span className="greet-corner" data-at="tl" aria-hidden="true" />
+              <span className="greet-corner" data-at="br" aria-hidden="true" />
+              <span className="greet-q" aria-hidden="true">&ldquo;</span>
               <blockquote>{g.message}</blockquote>
-              <figcaption>{g.guestName}</figcaption>
+              <figcaption>
+                <span className="greet-orn" aria-hidden="true">✦</span>
+                <span className="greet-by">{g.guestName}</span>
+              </figcaption>
             </figure>
           </StaggerItem>
         ))}

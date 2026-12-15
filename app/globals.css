@@ -888,33 +888,90 @@ section[id],header[id]{scroll-margin-top:112px}
    system's tokens rather than the app's
    ========================================================== */
 .rsvp-form{display:grid;gap:.9rem}
-.rsvp-field span{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ds-ink-muted);margin-bottom:.4rem}
+/* ---------- reply form: gold-rim glass pills ----------
+   The same family as the bottom bar. Each control is frosted glass over the
+   page, a lit top edge, and a hairline rim drawn in the design's own gold —
+   a gradient border, painted as the border-box layer under a padding-box
+   glass layer. */
+.rsvp-field{position:relative;display:block}
+.rsvp-field span{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ds-ink-muted);margin:0 0 .5rem 1.1rem}
+.rsvp-form{
+  /* Opaque underneath, or the rim's gradient (painted across the whole
+     border box) shows through the glass and tints the field gold. The glass
+     is the lit sheen on top: bright at the top edge, settling into the page. */
+  --glass:linear-gradient(180deg,color-mix(in srgb,var(--ds-surface) 78%,#fff) 0%,var(--ds-surface) 55%,color-mix(in srgb,var(--ds-surface) 92%,var(--ds-surface-alt)) 100%);
+  --rim:linear-gradient(135deg,color-mix(in srgb,var(--ds-gold) 45%,#fff),var(--ds-gold) 40%,color-mix(in srgb,var(--ds-gold) 60%,#fff) 70%,var(--ds-gold));
+  --lit:inset 0 1px 0 rgba(255,255,255,.55);
+}
+.inv-root[data-dark] .rsvp-form{
+  --glass:linear-gradient(180deg,color-mix(in srgb,var(--ds-surface) 86%,#fff) 0%,color-mix(in srgb,var(--ds-surface) 94%,#fff) 50%,var(--ds-surface) 100%);
+  --lit:inset 0 1px 0 rgba(255,255,255,.16);
+}
 .rsvp-field input,.rsvp-field textarea,.rsvp-field select{
-  width:100%;font-family:var(--font-ui),sans-serif;font-size:.92rem;color:var(--ds-ink);
-  background:var(--ds-surface);border:1px solid var(--ds-rule);border-radius:var(--ds-radius);
-  padding:.72rem .85rem;outline:none;transition:border-color .2s;
+  width:100%;font-family:var(--font-ui),sans-serif;font-size:.95rem;color:var(--ds-ink);
+  border:1.5px solid transparent;border-radius:999px;padding:.85rem 1.2rem;outline:none;
+  background:var(--glass) padding-box,var(--rim) border-box;
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:var(--lit),0 8px 22px -16px color-mix(in srgb,var(--ds-ink) 55%,transparent);
+  transition:box-shadow .25s,transform .15s;
 }
-.rsvp-field textarea{resize:vertical}
-.rsvp-field input:focus,.rsvp-field textarea:focus,.rsvp-field select:focus{border-color:var(--ds-accent)}
+.rsvp-field select{appearance:none;padding-right:2.6rem;
+  background:
+    linear-gradient(45deg,transparent 50%,var(--ds-accent) 50%) calc(100% - 1.4rem) 55%/6px 6px no-repeat padding-box,
+    linear-gradient(135deg,var(--ds-accent) 50%,transparent 50%) calc(100% - 1.05rem) 55%/6px 6px no-repeat padding-box,
+    var(--glass) padding-box,var(--rim) border-box}
+.rsvp-field input:focus,.rsvp-field textarea:focus,.rsvp-field select:focus{
+  box-shadow:var(--lit),0 0 0 4px color-mix(in srgb,var(--ds-gold) 22%,transparent),0 10px 26px -14px color-mix(in srgb,var(--ds-gold) 70%,transparent);
+}
+.rsvp-field textarea{resize:vertical;border-radius:26px;line-height:1.6;min-height:8rem;padding:1rem 1.2rem 1.6rem}
+.rsvp-count{position:absolute;right:1.2rem;bottom:.7rem;font-size:.62rem;letter-spacing:.08em;color:var(--ds-ink-muted);opacity:.75;pointer-events:none}
 
-.rsvp-choice{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+/* Accept / decline: two glass pills; the chosen one fills with the design's
+   colour, its icon filled in, and a small gold tick. */
+.rsvp-choice{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .rsvp-choice button{
-  font-family:var(--font-ui),sans-serif;font-size:.83rem;cursor:pointer;padding:.78rem .6rem;
-  color:var(--ds-ink-muted);background:var(--ds-surface);
-  border:1px solid var(--ds-rule);border-radius:var(--ds-radius);transition:.2s;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;
+  font-family:var(--font-ui),sans-serif;font-size:clamp(.74rem,3.3vw,.86rem);white-space:nowrap;cursor:pointer;padding:.85rem .7rem;
+  color:var(--ds-ink);border:1.5px solid transparent;border-radius:999px;
+  background:var(--glass) padding-box,var(--rim) border-box;
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:var(--lit),0 8px 22px -16px color-mix(in srgb,var(--ds-ink) 55%,transparent);
+  transition:background .25s,color .25s,box-shadow .25s,transform .15s;
 }
-.rsvp-choice button:hover{border-color:var(--ds-accent-line)}
+.rsvp-choice button svg{width:19px;height:19px;flex:none;fill:none;stroke:var(--ds-accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;transition:fill .2s,stroke .2s}
+.rsvp-choice button:active{transform:scale(.97)}
 .rsvp-choice button[aria-pressed="true"]{
-  border-color:var(--ds-accent);background:var(--ds-accent-soft);color:var(--ds-ink);font-weight:500;
+  color:var(--ds-on-brand,#FFF6E4);font-weight:500;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ds-accent) 82%,#fff),var(--ds-accent)) padding-box,var(--rim) border-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px color-mix(in srgb,var(--ds-gold) 20%,transparent),0 12px 26px -14px color-mix(in srgb,var(--ds-accent) 85%,transparent);
+}
+.rsvp-choice button[aria-pressed="true"] svg{stroke:currentColor;fill:color-mix(in srgb,currentColor 35%,transparent)}
+.rsvp-choice button[aria-pressed="true"]::after{
+  content:"✓";position:absolute;top:-.45rem;right:.6rem;width:1.25rem;height:1.25rem;border-radius:50%;
+  display:grid;place-items:center;font-size:.68rem;line-height:1;font-weight:600;
+  background:var(--rim);color:#3A2606;box-shadow:0 3px 8px -3px rgba(0,0,0,.35);
 }
 
+/* Send: a glowing pill in the design's colour with a gold rim and a slow shine. */
 .rsvp-submit{
-  font-family:var(--font-ui),sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
-  cursor:pointer;padding:.9rem 1.4rem;border:0;border-radius:var(--ds-radius);
-  background:var(--ds-brand);color:var(--ds-on-brand,#FFF6E4);transition:opacity .2s;
+  position:relative;overflow:hidden;margin-top:.3rem;
+  font-family:var(--font-ui),sans-serif;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;
+  cursor:pointer;padding:1.05rem 1.4rem;border:1.5px solid transparent;border-radius:999px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ds-brand) 82%,#fff),var(--ds-brand)) padding-box,var(--rim) border-box;
+  color:var(--ds-on-brand,#FFF6E4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 30px -14px color-mix(in srgb,var(--ds-brand) 85%,transparent),0 0 22px -6px color-mix(in srgb,var(--ds-gold) 45%,transparent);
+  transition:transform .15s,box-shadow .2s;
 }
-.rsvp-submit:hover{opacity:.9}
+.rsvp-submit::after{
+  content:"";position:absolute;inset:0;transform:translateX(-120%);
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);
+  animation:rsvp-sheen 5s ease-in-out 2s infinite;
+}
+@keyframes rsvp-sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.rsvp-submit:active{transform:translateY(1px)}
 .rsvp-submit:disabled{opacity:.5;cursor:not-allowed}
+.rsvp-submit:disabled::after{animation:none}
+@media (prefers-reduced-motion:reduce){.rsvp-submit::after{animation:none}}
 
 .rsvp-error{font-size:.82rem;color:color-mix(in srgb,#C0392B 70%,var(--ds-ink));background:rgba(190,60,50,.12);border-radius:var(--ds-radius);padding:.6rem .8rem}
 .rsvp-preview-note{font-size:.7rem;color:var(--ds-ink-muted);text-align:center;margin-top:.2rem}
@@ -1795,7 +1852,7 @@ header:has(> .inv-frame-stage){place-content:center}
      9px form label is no more readable there than anywhere else. */
   .rsvp-field span{font-size:.72rem;letter-spacing:.18em}
   .rsvp-field input,.rsvp-field textarea,.rsvp-field select{font-size:1rem}
-  .rsvp-choice button{font-size:.95rem}
+  .rsvp-choice button{font-size:clamp(.78rem,3.6vw,.95rem)}
   .rsvp-submit{font-size:.82rem}
   .rsvp-error{font-size:.9rem}
   .rsvp-preview-note{font-size:.8rem}
@@ -1974,19 +2031,47 @@ header:has(> .inv-frame-stage){place-content:center}
 
 /* The wall of guest wishes on the invitation. Set in the design system's own
    tokens, like every other section inside a card. */
+/* Wishes as blessing notes: paper a shade warmer than the page, a fine
+   double frame, two ornamental corners, a large quote mark in the design's
+   accent, and the guest's name signed underneath like a letter. */
 .greet{
-  margin:0;padding:1rem 1.1rem;
-  border:1px solid var(--ds-rule);border-radius:var(--ds-radius);
-  background:var(--ds-surface-alt);
+  position:relative;margin:0;padding:1.7rem 1.5rem 1.3rem;text-align:center;
+  background:
+    radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--ds-surface) 70%,#fff),transparent 70%),
+    linear-gradient(180deg,var(--ds-surface),var(--ds-surface-alt));
+  border:1px solid color-mix(in srgb,var(--ds-rule) 90%,transparent);border-radius:18px;
+  box-shadow:
+    inset 0 0 0 5px color-mix(in srgb,var(--ds-surface) 85%,transparent),
+    inset 0 0 0 6px color-mix(in srgb,var(--ds-rule) 55%,transparent),
+    0 14px 30px -22px color-mix(in srgb,var(--ds-ink) 55%,transparent);
+}
+.greet-corner{
+  position:absolute;width:26px;height:26px;pointer-events:none;
+  border-color:var(--ds-accent);border-style:solid;border-width:0;opacity:.75;
+}
+.greet-corner::after{
+  content:"";position:absolute;width:6px;height:6px;background:var(--ds-accent);transform:rotate(45deg);
+}
+.greet-corner[data-at="tl"]{top:11px;left:11px;border-top-width:1.5px;border-left-width:1.5px;border-top-left-radius:10px}
+.greet-corner[data-at="tl"]::after{top:-4px;left:-4px}
+.greet-corner[data-at="br"]{bottom:11px;right:11px;border-bottom-width:1.5px;border-right-width:1.5px;border-bottom-right-radius:10px}
+.greet-corner[data-at="br"]::after{bottom:-4px;right:-4px}
+.greet-q{
+  display:block;height:1.6rem;margin:-.3rem auto .1rem;
+  font-family:var(--ds-font-display),serif;font-size:3.4rem;line-height:1;color:var(--ds-accent);opacity:.55;
 }
 .greet blockquote{
-  margin:0;font-size:.92rem;line-height:1.6;color:var(--ds-ink);
+  margin:0;font-family:var(--ds-font-display),serif;font-size:1.12rem;line-height:1.55;color:var(--ds-ink);
   white-space:pre-line;overflow-wrap:anywhere;
 }
 .greet figcaption{
-  margin-top:.6rem;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--ds-accent);
+  margin-top:.85rem;display:grid;justify-items:center;gap:.35rem;
+  font-family:var(--ds-font-display),serif;font-style:italic;font-size:1.02rem;color:var(--ds-accent);
 }
+/* A small divider — line, star, line — then the signature. */
+.greet-orn{display:flex;align-items:center;gap:.5rem;font-style:normal;font-size:.62rem;opacity:.85}
+.greet-orn::before,.greet-orn::after{content:"";width:1.7rem;height:1px;background:color-mix(in srgb,var(--ds-accent) 55%,transparent)}
+.greet-by::before{content:"— "}
 
 /* Blessings — where guests send gift money.
    The QR sits on its own white card whatever the family's ground is: a bank
