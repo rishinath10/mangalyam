@@ -291,6 +291,53 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
     built: true,
   },
   {
+    // Private: one host's reception, kept exactly as Thamarai except that their
+    // own H&K monogram stands above the names in place of the lotus. Assigned
+    // from Admin; never offered in the pickers.
+    templateId: "custom-thamarai-hk-01",
+    name: "Thamarai H&K (private)",
+    tagline: "Thamarai with the host's own monogram",
+    eventTypes: ["wedding"],
+    sections: FULL_SECTIONS,
+    features: { music: true, countdown: true },
+    accents: [
+      { key: "lotus", name: "Lotus", hex: "#B84E72" },
+      { key: "lily-pad", name: "Lily pad", hex: "#4F7A5B" },
+      { key: "brass", name: "Brass", hex: "#96741F" },
+      { key: "dusk", name: "Dusk", hex: "#5D5E96" },
+      { key: "plum", name: "Plum", hex: "#7C3B68" },
+      { key: "peacock", name: "Peacock", hex: "#1F6E7A" },
+    ],
+    // Lotus whatever the ceremony: their reception is on Lotus today, and
+    // assigning the design clears the chosen colour.
+    defaultAccentKey: "lotus",
+    ceremonyAccentKeys: {},
+    fontPairings: ["fine", "classic", "inscribed"],
+    defaultFontPairing: "fine",
+    tokens: {
+      surface: "#FBF3F1",
+      surfaceAlt: "#F4E4E2",
+      ink: "#2F1D22",
+      inkMuted: "#7C6268",
+      rule: "#E6CACD",
+      brand: "#B84E72",
+      brandDeep: "#7C2A49",
+      gold: "#B58E45",
+      radius: "16px",
+      motionIntensity: 1,
+    },
+    art: {
+      scene: "/templates/thamarai/scene.webp",
+      sceneThumb: "/templates/thamarai/scene-sm.webp",
+      sceneText: { top: 24, bottom: 39 },
+      closing: "/templates/thamarai/closing.webp",
+      crest: "/templates/custom-thamarai-hk/crest.webp",
+      divider: "/templates/thamarai/divider.webp",
+      particles: { kind: "petals", colors: ["#F2A7BD", "#F7CAD5", "#E98AA8", "#FBE3E8"] },
+    },
+    built: false,
+  },
+  {
     templateId: "griha-pravesham-01",
     name: "Griha Pravesham",
     tagline: "The front door, dressed for the first day",
