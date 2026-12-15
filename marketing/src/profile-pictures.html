@@ -10,16 +10,21 @@ body { background: #777; }
 .ring { position: absolute; inset: 34px; border-radius: 50%; border: 6px solid #c9a227; box-shadow: inset 0 0 0 14px rgba(201,162,39,.18); }
 .word { position: absolute; left: 0; right: 0; text-align: center; font-family: "C", serif; font-weight: 500; letter-spacing: .06em; }
 .dark .word { color: #f3e2ad; } .light .word { color: #4a1a12; }
-.star { position: absolute; }
+.star { position: absolute; filter: drop-shadow(0 0 10px rgba(240,207,99,.8)) drop-shadow(0 0 26px rgba(224,189,74,.45)); }
+/* The designer's wordmark (public/brand), centred. */
+.logo { position: absolute; left: 50%; transform: translateX(-50%); height: auto; }
+.lockup { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-start; gap: 4px; }
+.lockup span { font-family: "C", serif; font-weight: 500; font-size: 74px; line-height: 1; margin-top: 12px; color: #e6c55a; }
 .mascot { position: absolute; left: 50%; transform: translateX(-50%); }
 .glow { position: absolute; left: 50%; border-radius: 50%; transform: translateX(-50%); }
 </style></head><body>
 
+<!-- Wordmarks are the designer's logo (public/brand/logo-*.svg). Build: node marketing/src/profile-pictures.cjs -->
 <!-- A: dark, star + name above, Little Aiyer namaste -->
 <div class="pfp dark" id="a">
   <div class="ring"></div>
   <svg class="star" viewBox="0 0 24 24" style="left:510px;top:118px;width:60px"><path fill="#e6c55a" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
-  <div class="word" style="top:180px;font-size:112px">Mangalyam</div>
+  <img class="logo" src="assets/logo-gold.svg" style="top:196px;width:600px">
   <div class="glow" style="top:360px;width:720px;height:720px;background:radial-gradient(circle,rgba(230,197,90,.35),transparent 65%)"></div>
   <img class="mascot" src="assets/namaste.webp" style="top:330px;height:960px">
 </div>
@@ -28,7 +33,7 @@ body { background: #777; }
 <div class="pfp light" id="b">
   <div class="ring"></div>
   <svg class="star" viewBox="0 0 24 24" style="left:510px;top:118px;width:60px"><path fill="#b8901f" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
-  <div class="word" style="top:180px;font-size:112px">Mangalyam</div>
+  <img class="logo" src="assets/logo-maroon.svg" style="top:196px;width:600px">
   <div class="glow" style="top:360px;width:720px;height:720px;background:radial-gradient(circle,rgba(201,162,39,.25),transparent 65%)"></div>
   <img class="mascot" src="assets/namaste.webp" style="top:330px;height:960px">
 </div>
@@ -49,7 +54,7 @@ body { background: #777; }
   <img class="mascot" src="assets/peek.webp" style="top:150px;height:640px">
   <div style="position:absolute;left:190px;right:190px;top:782px;height:16px;border-radius:8px;background:linear-gradient(180deg,#f3d77a,#b8901f);box-shadow:0 10px 24px -8px rgba(0,0,0,.6)"></div>
   <svg class="star" viewBox="0 0 24 24" style="left:760px;top:190px;width:110px"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d77a"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><path fill="url(#g2)" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
-  <div class="word" style="top:820px;font-size:96px">Mangalyam</div>
+  <img class="logo" src="assets/logo-gold.svg" style="top:842px;width:560px">
 </div>
 
 <!-- E: peek pose, bigger, no text -->
@@ -67,7 +72,7 @@ body { background: #777; }
   <img class="mascot" src="assets/peek.webp" style="top:150px;height:640px">
   <div style="position:absolute;left:190px;right:190px;top:782px;height:16px;border-radius:8px;background:linear-gradient(180deg,#f3d77a,#b8901f);box-shadow:0 10px 24px -8px rgba(0,0,0,.6)"></div>
   <svg class="star" viewBox="0 0 24 24" style="left:760px;top:190px;width:110px"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d77a"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><path fill="url(#g2)" d="M12 1.5c.5 5.2 2.3 9 10.5 10.5C14.3 13.5 12.5 17.3 12 22.5 11.5 17.3 9.7 13.5 1.5 12 9.7 10.5 11.5 6.7 12 1.5z"/></svg>
-  <div class="word" style="top:826px;font-size:88px">Mangalyam<span style="color:#e6c55a">.my</span></div>
+  <div class="lockup" style="top:846px"><img src="assets/logo-gold.svg" style="width:500px"><span>.my</span></div>
 </div>
 
 </body></html>
