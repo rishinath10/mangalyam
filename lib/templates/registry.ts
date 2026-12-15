@@ -129,7 +129,8 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       scene: "/templates/custom-jasmine-lotus/scene.webp",
       sceneThumb: "/templates/custom-jasmine-lotus/scene-sm.webp",
       closing: "/templates/custom-jasmine-lotus/closing.webp",
-      crest: "/templates/custom-jasmine-lotus/crest.webp",
+      // The host asked for Ganesha in their monogram's maroon in place of the lotus.
+      crest: "/templates/custom-jasmine-lotus/ganesha.webp",
       divider: "/templates/custom-jasmine-lotus/divider.webp",
       curtain: "/templates/custom-jasmine-lotus/curtain.webp",
       curtainVideo: "/templates/custom-jasmine-lotus/curtain.mp4",
