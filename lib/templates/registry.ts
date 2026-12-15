@@ -137,7 +137,9 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
       // The cover is the film's last frame, where the garlands stand widest
       // apart; the names sit in that opening.
-      sceneText: { top: 31, bottom: 24, width: 46 },
+      // The lotus bed along the foot is gone, so the words come down into
+      // the room it left rather than leaving it empty.
+      sceneText: { top: 32, bottom: 19, width: 46 },
       // Mostly jasmine white with the odd lotus-pink one, falling down the
       // whole page; the edge keeps the white ones visible on the cream.
       particles: {
@@ -332,6 +334,8 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       sceneText: { top: 24, bottom: 39 },
       closing: "/templates/thamarai/closing.webp",
       crest: "/templates/custom-thamarai-hk/crest.webp",
+      // Their monogram alone on the tap-to-open seal, as on the Muhurtham.
+      curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
       divider: "/templates/thamarai/divider.webp",
       particles: { kind: "petals", colors: ["#F2A7BD", "#F7CAD5", "#E98AA8", "#FBE3E8"] },
     },

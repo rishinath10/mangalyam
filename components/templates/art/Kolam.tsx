@@ -83,16 +83,15 @@ const WIDTH = r1(2 * (A + 2 * R + 1.5));
 /** Drawn this much larger than its own units: big enough to read as a kolam on a phone. */
 const SCALE = 1.5;
 
-/** The motif for a section, varied down the page so no two neighbours match. */
-const MOTIFS = [
-  { eyes: 4, sideLoops: true },
-  { eyes: 3, sideLoops: false },
-  { eyes: 5, sideLoops: true },
-  { eyes: 3, sideLoops: true },
-] as const;
+/**
+ * One motif everywhere, the same on both edges: a long strip of seven eyes
+ * with a side loop at each, so the page reads as one kolam border rather
+ * than a scatter of different ones.
+ */
+const MOTIF = { eyes: 7, sideLoops: true } as const;
 
-function KolamStrip({ index, color }: { index: number; color: string }) {
-  const { eyes, sideLoops } = MOTIFS[index % MOTIFS.length];
+function KolamStrip({ color }: { color: string }) {
+  const { eyes, sideLoops } = MOTIF;
   const { d, dots, height } = kolamPath(eyes, sideLoops);
   return (
     <svg viewBox={`0 0 ${WIDTH} ${height}`} width={r1(WIDTH * SCALE)} height={r1(height * SCALE)} aria-hidden="true">
@@ -120,11 +119,12 @@ function KolamStrip({ index, color }: { index: number; color: string }) {
  * comes into view; a section with nothing in it gets none.
  */
 export function KolamSection({
-  index,
+  section,
   color,
   children,
 }: {
-  index: number;
+  /** Which section this wraps, so the CSS can make room where it must. */
+  section: string;
   color: string;
   children: React.ReactNode;
 }) {
@@ -153,14 +153,14 @@ export function KolamSection({
   }, []);
 
   return (
-    <div ref={ref} className="art-kolam-sec" data-drawn={drawn ? "" : undefined}>
+    <div ref={ref} className="art-kolam-sec" data-section={section} data-drawn={drawn ? "" : undefined}>
       {shown && (
         <>
           <div className="art-kolam" data-side="left">
-            <KolamStrip index={index} color={color} />
+            <KolamStrip color={color} />
           </div>
           <div className="art-kolam" data-side="right">
-            <KolamStrip index={index + 1} color={color} />
+            <KolamStrip color={color} />
           </div>
         </>
       )}

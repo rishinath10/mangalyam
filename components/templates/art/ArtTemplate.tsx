@@ -249,9 +249,9 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
           </div>
         )}
 
-        {manifest.sections.map((key, i) =>
+        {manifest.sections.map((key) =>
           art.kolam && key !== "cover" ? (
-            <KolamSection key={key} index={i} color={art.kolam.color}>
+            <KolamSection key={key} section={key} color={art.kolam.color}>
               {sections[key]}
             </KolamSection>
           ) : (

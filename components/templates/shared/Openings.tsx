@@ -23,11 +23,40 @@ export interface OpeningProps {
   onDone?: () => void;
 }
 
+/** The seal with only the host's monogram on it, and the call to open. */
+function MarkSeal({
+  invitation,
+  onOpen,
+  open,
+  mark,
+}: Pick<OpeningProps, "invitation" | "onOpen" | "open"> & { mark: string }) {
+  return (
+    <button
+      type="button"
+      className="inv-seal inv-mark-seal"
+      data-open={open || undefined}
+      onClick={onOpen}
+      disabled={open}
+      aria-label={`Open the invitation for ${invitation.couple.hostNames}`}
+    >
+      <span className="inv-seal-pulse" aria-hidden="true" />
+      <span className="inv-seal-face">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="inv-mark" src={mark} alt="" aria-hidden="true" />
+        <span className="inv-seal-cta">{invitation.opening.text?.trim() || "Tap to open"}</span>
+      </span>
+    </button>
+  );
+}
+
 function Seal({ invitation, onOpen, open }: OpeningProps) {
   const { couple, opening } = invitation;
   const [first, second] = splitHostNames(couple.hostNames);
+  const art = invitation.art ?? invitation.design?.art;
+  // A host's own monogram fills the seal on its own, as on the curtain.
+  if (art?.curtainMark) return <MarkSeal invitation={invitation} onOpen={onOpen} open={open} mark={art.curtainMark} />;
   // A painted family's own emblem, pressed into the seal like wax.
-  const crest = (invitation.art ?? invitation.design?.art)?.crest;
+  const crest = art?.crest;
   return (
     <button
       type="button"
@@ -180,25 +209,7 @@ function Curtain(props: OpeningProps & { curtain: string; video?: string; mark?:
           <img className="inv-curtain-film" src={curtain} alt="" />
         )}
       </div>
-      {mark ? (
-        <button
-          type="button"
-          className="inv-seal inv-mark-seal"
-          data-open={open || undefined}
-          onClick={onOpen}
-          disabled={open}
-          aria-label={`Open the invitation for ${invitation.couple.hostNames}`}
-        >
-          <span className="inv-seal-pulse" aria-hidden="true" />
-          <span className="inv-seal-face">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="inv-mark" src={mark} alt="" aria-hidden="true" />
-            <span className="inv-seal-cta">{invitation.opening.text?.trim() || "Tap to open"}</span>
-          </span>
-        </button>
-      ) : (
-        <Seal {...props} />
-      )}
+      {mark ? <MarkSeal invitation={invitation} onOpen={onOpen} open={open} mark={mark} /> : <Seal {...props} />}
     </div>
   );
 }

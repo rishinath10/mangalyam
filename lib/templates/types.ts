@@ -115,7 +115,7 @@ export interface TemplateArt {
    * `curtain`. Plays on the tap, then crossfades into the cover.
    */
   curtainVideo?: string;
-  /** The host's own mark (a monogram, a crest) shown on the curtain's seal. */
+  /** The host's own mark (a monogram, a crest), alone on the tap-to-open seal. */
   curtainMark?: string;
   /**
    * Where the scene leaves room for the names: percentages of the scene from
