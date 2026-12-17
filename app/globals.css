@@ -2375,10 +2375,16 @@ header:has(> .inv-frame-stage){place-content:center}
    section in it; no kolam hanging over nothing. */
 .art-kolam-sec:not(:has(> section)) > .art-kolam{display:none}
 .art-kolam-line{stroke-dasharray:1;stroke-dashoffset:1}
-.art-kolam-dots circle{opacity:0;transition:opacity .6s ease}
-.art-kolam-sec[data-drawn] .art-kolam-dots circle{opacity:1}
-/* Drawn steadily and always to the end, every line at once. */
-.art-kolam-sec[data-drawn] .art-kolam-line{stroke-dashoffset:0;transition:stroke-dashoffset 4.5s cubic-bezier(.45,.05,.4,1) .3s}
+/* Drawn the way a hand draws one: the dots placed first, one by one (about
+   1.4s), then each line traced slowly in turn, each starting before the last
+   has quite finished, about ten seconds in all, and always to the end. */
+.art-kolam-dots circle{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2);transition:opacity .35s ease,transform .35s ease;transition-delay:calc(var(--i,0) * 70ms)}
+.art-kolam-sec[data-drawn] .art-kolam-dots circle{opacity:1;transform:none}
+.art-kolam-sec[data-drawn] .art-kolam-line{
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset 3.4s cubic-bezier(.35,.1,.45,.95);
+  transition-delay:calc(1.5s + var(--i,0) * .85s);
+}
 /* The order of the day runs a timeline down its left edge; it steps in when
    the kolam hangs on that side. */
 .art-kolam-sec[data-section="schedule"][data-side="left"] > section{padding-left:4.2rem}
@@ -2474,7 +2480,7 @@ header:has(> .inv-frame-stage){place-content:center}
   /* Petals stay, as a gentle drift: fewer of them, falling at half speed. */
   .art-particles span:nth-child(2n){display:none}
   .art-kolam-line{stroke-dashoffset:0 !important;transition:none !important}
-  .art-kolam-dots circle{opacity:1 !important}
+  .art-kolam-dots circle{opacity:1 !important;transform:none !important;transition:none !important}
   .inv-shell[data-open] .art-particles span{animation-duration:calc(var(--dur) * 2) !important}
 }
 

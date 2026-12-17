@@ -129,7 +129,8 @@ function DiamondKolam({ color }: { color: string }) {
     <svg viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`} aria-hidden="true">
       <g fill={color} className="art-kolam-dots">
         {dots.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={2.5} />
+          // The dots go down first, one after another, as a kolam is begun.
+          <circle key={i} cx={x} cy={y} r={2.5} style={{ "--i": i } as React.CSSProperties} />
         ))}
       </g>
       {paths.map((d, i) => (
@@ -143,6 +144,8 @@ function DiamondKolam({ color }: { color: string }) {
           strokeLinecap="round"
           strokeLinejoin="round"
           className="art-kolam-line"
+          // Then the lines, one at a time, each overlapping the last a little.
+          style={{ "--i": i } as React.CSSProperties}
         />
       ))}
     </svg>
