@@ -181,6 +181,10 @@ model Invitation {
   ceremonyType       CeremonyType?    @map("ceremony_type")
   customCeremonyName String?          @map("custom_ceremony_name")
   templateId         String           @map("template_id")
+  // A design made privately for this host, set when the owner assigns it in
+  // the admin. The host may switch to other designs and back to this one;
+  // no other invitation can choose it.
+  privateTemplateId  String?          @map("private_template_id")
   // A key into the family's curated palette (lib/templates/registry.ts), not
   // a hex string: retuning a swatch later moves every invitation with it.
   accentKey          String?          @map("accent_key")

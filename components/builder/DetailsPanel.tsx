@@ -39,7 +39,15 @@ export function DetailsPanel({
   // A design nobody else can pick (a hidden one, or one made privately for
   // this host) still shows as theirs, so it can be chosen back after a look
   // at the others.
-  const families = offered.some((f) => f.templateId === manifest.templateId) ? offered : [manifest, ...offered];
+  // A design made privately for this host stays offered even after they
+  // switch away from it — otherwise one look at another design loses it.
+  const privateManifest = useManifest(source.privateTemplateId ?? source.templateId);
+  const extras = [privateManifest, manifest].filter(
+    (m, i, all) =>
+      !offered.some((f) => f.templateId === m.templateId) &&
+      all.findIndex((x) => x.templateId === m.templateId) === i,
+  );
+  const families = [...extras, ...offered];
   // What the accent lands on with nothing chosen: the ceremony's own swatch,
   // else the family default (CLAUDE.md Sections 4.4 and 7).
   const inherited = accentFromManifest(manifest, source.ceremonyType, null);

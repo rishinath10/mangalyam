@@ -26,6 +26,8 @@ export interface InvitationSource {
   ceremonyType: CeremonyType | null;
   customCeremonyName: string | null;
   templateId: string;
+  /** A design made privately for this host, always offered in their picker. */
+  privateTemplateId?: string | null;
   accentKey: string | null;
   fontPairing: string | null;
   hostNames: string;

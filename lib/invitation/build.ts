@@ -67,6 +67,7 @@ export function toInvitationSource(
     ceremonyType: row.ceremonyType,
     customCeremonyName: row.customCeremonyName,
     templateId: row.templateId,
+    privateTemplateId: row.privateTemplateId,
     accentKey: row.accentKey,
     fontPairing: row.fontPairing,
     hostNames: row.event.hostNames,

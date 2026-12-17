@@ -1,144 +1,187 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /**
- * A sikku kolam down each edge of a section, drawn as the guest scrolls to it.
+ * A diamond pulli kolam beside each section, drawn line by line as the guest
+ * scrolls to it — the arrangement the host asked for: one kolam per section,
+ * alternating left and right, set half off the edge of the page.
  *
- * A sikku kolam is one unbroken line looped around a grid of dots. This one is
- * a narrow strip three dots wide: a braid down the middle that crosses itself
- * between the centre dots, and at every crossing's widest point a small loop
- * reaching out round a side dot. It is built here from a formula rather than
- * drawn by hand, so the line really is a single closed path, and
- * stroke-dashoffset can draw it from start to end the way a hand would.
+ * The kolam is a real sikku: dots on a square grid inside a diamond, lines
+ * weaving diagonally between them and looping round every dot on the edge,
+ * empty teardrops at the four tips and an open centre. It is generated from
+ * that rule rather than traced by hand, so every line closes on itself and
+ * stroke-dashoffset can draw each one from start to finish.
  *
- * Every number is rounded and nothing is random, so the server and the
- * browser produce the same path.
+ * Built in the browser after mount (the section is only decorated once it is
+ * on screen), so server and client never have to agree on a float.
  */
 
-const A = 5.5; // half-width of the braid
-const R = 3.4; // radius of a side loop
-const H = 20; // height of one eye of the braid
-const PAD = 6; // room for the end loops
-const r1 = (n: number) => Math.round(n * 10) / 10;
-
-function kolamPath(eyes: number, sideLoops: boolean): { d: string; dots: [number, number][]; height: number } {
-  const height = eyes * H + PAD * 2;
-  const cx = A + 2 * R + 1.5; // the strip's centre line
-  const pts: [number, number][] = [];
-  const dots: [number, number][] = [];
-
-  // One strand: down the strip, swinging from side to side and crossing the
-  // centre line between eyes. `sign` picks which side it starts on.
-  const strand = (sign: 1 | -1, down: boolean) => {
-    const steps = 14;
-    for (let e = 0; e < eyes; e++) {
-      const k = down ? e : eyes - 1 - e;
-      const y0 = PAD + k * H;
-      const side = sign * (k % 2 === 0 ? 1 : -1);
-      for (let s = 0; s <= steps; s++) {
-        const t = down ? s / steps : 1 - s / steps;
-        const y = y0 + t * H;
-        pts.push([cx + side * A * Math.sin(Math.PI * t), y]);
-        // At the widest point, loop out round the side dot and come back.
-        if (sideLoops && s === steps / 2) {
-          const ox = cx + side * (A + R);
-          for (let a = 0; a <= 16; a++) {
-            const ang = Math.PI + (a / 16) * Math.PI * 2;
-            pts.push([ox + side * R * Math.cos(ang), y + (down ? 1 : -1) * R * Math.sin(ang)]);
-          }
+function sikku(dotSet: Set<string>, unit: number): string[] {
+  const has = (i: number, j: number) => dotSet.has(`${i},${j}`);
+  const valid = (x: number, y: number) => {
+    if (Number.isInteger(x) && !Number.isInteger(y)) return has(x, y - 0.5) && has(x, y + 0.5);
+    if (!Number.isInteger(x) && Number.isInteger(y)) return has(x - 0.5, y) && has(x + 0.5, y);
+    return false;
+  };
+  const starts: [number, number][] = [];
+  for (const k of dotSet) {
+    const [i, j] = k.split(",").map(Number);
+    if (valid(i + 0.5, j)) starts.push([i + 0.5, j]);
+    if (valid(i, j + 0.5)) starts.push([i, j + 0.5]);
+  }
+  const seen = new Set<string>();
+  const K = (x: number, y: number, vx: number, vy: number) => `${x},${y},${vx},${vy}`;
+  const curves: [number, number][][] = [];
+  for (const [sx, sy] of starts) for (const [dx, dy] of [[.5, .5], [.5, -.5], [-.5, .5], [-.5, -.5]]) {
+    if (seen.has(K(sx, sy, dx, dy))) continue;
+    let x = sx, y = sy, vx = dx, vy = dy;
+    const out: [number, number][] = [];
+    for (let g = 0; g < 4000; g++) {
+      seen.add(K(x, y, vx, vy));
+      out.push([x, y]);
+      let nx = x + vx, ny = y + vy;
+      if (!valid(nx, ny)) {
+        // The dot whose diamond has both P and the missing corner on it.
+        // The dot adjacent to both P and the missing corner.
+        const centre = [Number.isInteger(nx) ? nx : x, Number.isInteger(ny) ? ny : y];
+        const px = x - centre[0], py = y - centre[1]; // radius vector of P
+        // rotation sense from P to the missing corner
+        const qx = nx - centre[0], qy = ny - centre[1];
+        const sense = px * qy - py * qx > 0 ? 1 : -1;
+        const rot = (a: number, b: number): [number, number] => (sense > 0 ? [-b, a] : [b, -a]);
+        let [ax, ay] = [qx, qy];
+        let prev: [number, number] = [qx, qy];
+        let guard = 0;
+        while (!valid(centre[0] + ax, centre[1] + ay) && guard++ < 4) { prev = [ax, ay]; [ax, ay] = rot(ax, ay); }
+        // arc from P round the outside of the dot to the vertex we reach
+        const a0 = Math.atan2(py, px);
+        const turns = guard + 1; // quarter turns travelled
+        for (let s = 1; s < turns * 8; s++) {
+          const a = a0 + sense * (Math.PI / 2) * (s / 8);
+          const bulge = 1 + 0.32 * Math.sin(Math.PI * s / (turns * 8));
+          out.push([centre[0] + 0.5 * bulge * Math.cos(a), centre[1] + 0.5 * bulge * Math.sin(a)]);
         }
+        nx = centre[0] + ax; ny = centre[1] + ay;
+        // leave along the last side of the dot's diamond
+        vx = (ax - prev[0]) > 0 ? .5 : -.5;
+        vy = (ay - prev[1]) > 0 ? .5 : -.5;
+        x = nx; y = ny;
+        // continue straight from the vertex we arrived at
+        if (seen.has(K(x, y, vx, vy))) break;
+        continue;
+      }
+      x = nx; y = ny;
+      if (seen.has(K(x, y, vx, vy))) break;
+    }
+    if (out.length > 2) curves.push(out);
+  }
+  // Bow each straight run between two midpoints away from the dot it wraps,
+  // so every dot sits in a round loop and the crossings pinch, as drawn by hand.
+  const isMid = ([x, y]: [number, number]) => Number.isInteger(x * 2) && Number.isInteger(y * 2) && Number.isInteger(x) !== Number.isInteger(y);
+  const bowed = curves.map((c) => {
+    const o: [number, number][] = [];
+    for (let i = 0; i < c.length; i++) {
+      const a = c[i], b = c[(i + 1) % c.length];
+      o.push(a);
+      if (!isMid(a) || !isMid(b) || Math.abs(Math.hypot(b[0] - a[0], b[1] - a[1]) - Math.SQRT1_2) > 1e-6) continue;
+      const dot = [Number.isInteger(a[0]) ? a[0] : b[0], Number.isInteger(a[1]) ? a[1] : b[1]];
+      const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const ctrl = [m[0] + (m[0] - dot[0]) * 0.38, m[1] + (m[1] - dot[1]) * 0.38];
+      for (let t = 1; t < 8; t++) {
+        const u = t / 8, w = 1 - u;
+        o.push([w * w * a[0] + 2 * w * u * ctrl[0] + u * u * b[0], w * w * a[1] + 2 * w * u * ctrl[1] + u * u * b[1]]);
       }
     }
-  };
-
-  // Turn at an end: the line runs on past the braid into a small round loop
-  // and comes back to where it left, the way a sikku kolam closes.
-  const cap = (y: number, dir: 1 | -1) => {
-    const c = PAD * 0.7;
-    for (let a = 1; a < 20; a++) {
-      const th = (a / 20) * Math.PI * 2;
-      pts.push([cx + dir * c * Math.sin(th), y + dir * (c - c * Math.cos(th))]);
-    }
-  };
-
-  strand(1, true);
-  cap(PAD + eyes * H, 1);
-  strand(-1, false);
-  cap(PAD, -1);
-
-  for (let k = 0; k < eyes; k++) {
-    const y = PAD + k * H + H / 2;
-    dots.push([cx, y]);
-    if (sideLoops) {
-      dots.push([cx - (A + R), y], [cx + (A + R), y]);
-    }
-  }
-
-  const d = "M" + pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join("L") + "Z";
-  return { d, dots: dots.map(([x, y]) => [r1(x), r1(y)]), height };
+    return o;
+  });
+  const r1 = (v: number) => Math.round(v * unit * 10) / 10;
+  return bowed.map((c) => "M" + c.map(([x, y]) => `${r1(x)} ${r1(y)}`).join("L") + "Z");
 }
 
-const WIDTH = r1(2 * (A + 2 * R + 1.5));
-/** Drawn this much larger than its own units: big enough to read as a kolam on a phone. */
-const SCALE = 1.5;
+/** Their diamond: dots with |i|+|j| <= n, the four tips and the centre left empty. */
+function diamondDots(n: number): Set<string> {
+  const s = new Set<string>();
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (Math.abs(i) + Math.abs(j) <= n) s.add(`${i},${j}`);
+  return s;
+}
 
-/**
- * One motif everywhere, the same on both edges: a long strip of seven eyes
- * with a side loop at each, so the page reads as one kolam border rather
- * than a scatter of different ones.
- */
-const MOTIF = { eyes: 7, sideLoops: true } as const;
 
-function KolamStrip({ color }: { color: string }) {
-  const { eyes, sideLoops } = MOTIF;
-  const { d, dots, height } = kolamPath(eyes, sideLoops);
+const SIZE = 3; // dots from the centre to a tip
+const UNIT = 20;
+
+function useKolam() {
+  return useMemo(() => {
+    const set = diamondDots(SIZE);
+    const paths = sikku(set, UNIT);
+    // The tips and the centre are drawn as open loops, without a dot.
+    const dots = [...set]
+      .map((k) => k.split(",").map(Number) as [number, number])
+      .filter(([i, j]) => !(i === 0 && j === 0) && !(Math.abs(i) + Math.abs(j) === SIZE && (i === 0 || j === 0)))
+      .map(([i, j]) => [i * UNIT, j * UNIT] as const);
+    return { paths, dots, half: (SIZE + 1) * UNIT };
+  }, []);
+}
+
+function DiamondKolam({ color }: { color: string }) {
+  const { paths, dots, half } = useKolam();
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${height}`} width={r1(WIDTH * SCALE)} height={r1(height * SCALE)} aria-hidden="true">
+    <svg viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`} aria-hidden="true">
       <g fill={color} className="art-kolam-dots">
         {dots.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={0.9} />
+          <circle key={i} cx={x} cy={y} r={2.5} />
         ))}
       </g>
-      <path
-        d={d}
-        pathLength={1}
-        fill="none"
-        stroke={color}
-        strokeWidth={0.9}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="art-kolam-line"
-      />
+      {paths.map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          pathLength={1}
+          fill="none"
+          stroke={color}
+          strokeWidth={2.3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="art-kolam-line"
+        />
+      ))}
     </svg>
   );
 }
 
 /**
- * Wraps one section. The strips are drawn once, the first time the section
- * comes into view; a section with nothing in it gets none.
+ * Wraps one section. The kolam is drawn once, the first time the section comes
+ * into view, and always to the end; a section with nothing in it gets none
+ * (CSS hides the kolam when the wrapper holds no section).
  */
 export function KolamSection({
   section,
+  side,
   color,
   children,
 }: {
   /** Which section this wraps, so the CSS can make room where it must. */
   section: string;
+  side: "left" | "right";
   color: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [drawn, setDrawn] = useState(false);
+  const [placed, setPlaced] = useState(side);
 
   useEffect(() => {
+    setMounted(true);
     const el = ref.current;
     if (!el) return;
-    // A section that rendered nothing (no gallery photos, say) is a few
-    // pixels tall; a kolam there would hang over the next one.
-    if (el.offsetHeight < 140) return;
-    setShown(true);
+    // Alternate among the sections actually showing, so an empty one (no
+    // gallery photos, say) never puts two kolams on the same side in a row.
+    const shown = [...(el.parentElement?.querySelectorAll<HTMLElement>(":scope > .art-kolam-sec") ?? [])].filter(
+      (s) => s.querySelector(":scope > section"),
+    );
+    const at = shown.indexOf(el);
+    if (at >= 0) setPlaced(at % 2 ? "right" : "left");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -146,23 +189,18 @@ export function KolamSection({
           io.disconnect();
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.15 },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={ref} className="art-kolam-sec" data-section={section} data-drawn={drawn ? "" : undefined}>
-      {shown && (
-        <>
-          <div className="art-kolam" data-side="left">
-            <KolamStrip color={color} />
-          </div>
-          <div className="art-kolam" data-side="right">
-            <KolamStrip color={color} />
-          </div>
-        </>
+    <div ref={ref} className="art-kolam-sec" data-section={section} data-side={placed} data-drawn={drawn ? "" : undefined}>
+      {mounted && (
+        <div className="art-kolam" data-side={placed}>
+          <DiamondKolam color={color} />
+        </div>
       )}
       {children}
     </div>

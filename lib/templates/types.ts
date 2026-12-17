@@ -115,6 +115,12 @@ export interface TemplateArt {
    * `curtain`. Plays on the tap, then crossfades into the cover.
    */
   curtainVideo?: string;
+  /**
+   * The small emblem over each section further down the page, when it should
+   * differ from the cover's crest: a host's monogram or a deity belongs once,
+   * at the top, not repeated over every section.
+   */
+  sectionMark?: string;
   /** The host's own mark (a monogram, a crest), alone on the tap-to-open seal. */
   curtainMark?: string;
   /**
@@ -137,12 +143,16 @@ export interface TemplateArt {
     page?: boolean;
     /** A faint outline, for pale petals that would vanish on a pale page. */
     edge?: string;
+    /** How many drift down the page layer; spread evenly across the screen. */
+    pageCount?: number;
   };
   /**
    * A pulli kolam down both edges of every section, drawn line by line as the
    * guest scrolls to it, in this colour.
    */
   kolam?: { color: string };
+  /** Tighter spacing between sections, for a host who wants less empty page. */
+  compact?: boolean;
 }
 
 /**

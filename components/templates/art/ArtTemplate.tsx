@@ -65,13 +65,14 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   // Sections size their mark for a stroked glyph (h-9 w-9) and colour it with
   // the accent. A painted crest has its own proportions and its own colours,
   // so it keeps the caller's spacing and alignment and drops the rest.
+  const sectionMark = art.sectionMark ?? art.crest;
   const ArtMark = ({ className }: { className?: string }) => {
-    if (!art.crest) return null;
+    if (!sectionMark) return null;
     const kept = (className ?? "")
       .split(/\s+/)
       .filter((c) => c && !/^(h|w|text|opacity)-/.test(c))
       .join(" ");
-    return <Crest src={art.crest} className={`art-mark ${kept}`} />;
+    return <Crest src={sectionMark} className={`art-mark ${kept}`} />;
   };
 
   const shared = {
@@ -242,16 +243,16 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       <Ground art={art} />
 
       {/* Above the ground, or the texture sits on top of the words. */}
-      <div className="art-body relative">
+      <div className="art-body relative" data-compact={art.compact ? "" : undefined}>
         {art.particles?.page && (
           <div className="art-page-petals">
             <Particles particles={art.particles} page />
           </div>
         )}
 
-        {manifest.sections.map((key) =>
+        {manifest.sections.map((key, i) =>
           art.kolam && key !== "cover" ? (
-            <KolamSection key={key} section={key} color={art.kolam.color}>
+            <KolamSection key={key} section={key} side={i % 2 ? "left" : "right"} color={art.kolam.color}>
               {sections[key]}
             </KolamSection>
           ) : (

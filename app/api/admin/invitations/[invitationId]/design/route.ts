@@ -27,7 +27,12 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ invitationId:
     const design = (await allManifests()).find((m) => m.templateId === templateId);
     if (!design) throw badRequest("No such design");
     if (!design.eventTypes.includes(inv.event.eventType)) throw badRequest("That design is not made for this occasion");
-    await db.invitation.update({ where: { id: invitationId }, data: { templateId, accentKey: null } });
+    // A private design is remembered on the invitation, so the host can try
+    // other designs and still come back to it from their own picker.
+    await db.invitation.update({
+      where: { id: invitationId },
+      data: { templateId, accentKey: null, ...(design.built ? {} : { privateTemplateId: templateId }) },
+    });
     await audit({
       actor: admin.email,
       action: "invitation.design",

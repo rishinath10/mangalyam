@@ -131,6 +131,9 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       closing: "/templates/custom-jasmine-lotus/closing.webp",
       // The host asked for Ganesha in their monogram's maroon in place of the lotus.
       crest: "/templates/custom-jasmine-lotus/ganesha.webp",
+      // Ganesha once, on the cover; each section below gets the lotus and
+      // bell from the original artwork instead.
+      sectionMark: "/templates/custom-jasmine-lotus/crest.webp",
       divider: "/templates/custom-jasmine-lotus/divider.webp",
       curtain: "/templates/custom-jasmine-lotus/curtain.webp",
       curtainVideo: "/templates/custom-jasmine-lotus/curtain.mp4",
@@ -146,9 +149,11 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
         kind: "petals",
         colors: ["#FFFFFF", "#FFFDF6", "#F4B6C8", "#FFFFFF", "#FFFCF2", "#FFFFFF", "#EFA3BB"],
         page: true,
+        pageCount: 16,
         edge: "rgba(122,31,61,.28)",
       },
       kolam: { color: "#7A1F3D" },
+      compact: true,
     },
     built: false,
   },
@@ -334,6 +339,8 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       sceneText: { top: 24, bottom: 39 },
       closing: "/templates/thamarai/closing.webp",
       crest: "/templates/custom-thamarai-hk/crest.webp",
+      // The monogram once, on the cover; the sections keep Thamarai's lotus.
+      sectionMark: "/templates/thamarai/crest.webp",
       // Their monogram alone on the tap-to-open seal, as on the Muhurtham.
       curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
       divider: "/templates/thamarai/divider.webp",

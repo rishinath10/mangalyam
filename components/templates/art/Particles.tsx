@@ -41,7 +41,8 @@ export function Particles({
   /** The sparse layer that drifts down the whole page rather than the cover. */
   page?: boolean;
 }) {
-  const { kind, colors, edge } = particles;
+  const { kind, colors, edge, pageCount } = particles;
+  const count = page ? (pageCount ?? PAGE_COUNT) : COUNT;
   if (colors.length === 0) return null;
 
   return (
@@ -53,21 +54,28 @@ export function Particles({
       style={edge ? ({ "--petal-edge": edge } as React.CSSProperties) : undefined}
       aria-hidden="true"
     >
-      {Array.from({ length: page ? PAGE_COUNT : COUNT }, (_, i) => {
+      {Array.from({ length: count }, (_, i) => {
         const size = px(kind === "sparks" ? 3 + scatter(i, 1) * 4 : 9 + scatter(i, 1) * 9);
         return (
           <span
             key={i}
             style={
               {
-                left: `${px(4 + scatter(i + (page ? 40 : 0), 2) * 92)}%`,
+                // The page layer is spread evenly across the screen and through
+                // time, with a little jitter, so petals fall here and there
+                // rather than in clumps; the cover keeps its scatter.
+                left: page
+                  ? `${px(((i + 0.5) / count) * 96 + 2 + (scatter(i + 40, 2) - 0.5) * (80 / count))}%`
+                  : `${px(4 + scatter(i, 2) * 92)}%`,
                 width: size,
                 height: kind === "sparks" ? size : px(size * 1.25),
                 background: colors[i % colors.length],
                 "--drift": `${px((scatter(i, 3) - 0.5) * 90)}px`,
                 "--spin": `${Math.round(200 + scatter(i, 4) * 420)}deg`,
                 "--dur": `${px(5.5 + scatter(i, 5) * 4.5)}s`,
-                "--delay": `${px(0.5 + scatter(i, 6) * 3.4)}s`,
+                "--delay": page
+                  ? `${px(((i * 7) % count) / count * 14 + scatter(i, 6) * 0.9)}s`
+                  : `${px(0.5 + scatter(i, 6) * 3.4)}s`,
               } as React.CSSProperties
             }
           />
