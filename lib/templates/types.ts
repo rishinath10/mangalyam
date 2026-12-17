@@ -118,7 +118,8 @@ export interface TemplateArt {
   /**
    * The small emblem over each section further down the page, when it should
    * differ from the cover's crest: a host's monogram or a deity belongs once,
-   * at the top, not repeated over every section.
+   * at the top, not repeated over every section. "none" leaves the sections
+   * without one.
    */
   sectionMark?: string;
   /** The host's own mark (a monogram, a crest), alone on the tap-to-open seal. */
@@ -150,7 +151,15 @@ export interface TemplateArt {
    * A pulli kolam down both edges of every section, drawn line by line as the
    * guest scrolls to it, in this colour.
    */
-  kolam?: { color: string };
+  kolam?: {
+    color: string;
+    /**
+     * Exactly where each kolam goes, when the host has said: section, which
+     * part of it, which side, nudged up or down. Without this, one beside each
+     * section, alternating sides.
+     */
+    spots?: { section: string; part?: number; side: "left" | "right"; offset?: number; size?: number; hide?: number }[];
+  };
   /** Tighter spacing between sections, for a host who wants less empty page. */
   compact?: boolean;
 }

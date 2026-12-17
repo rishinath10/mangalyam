@@ -131,9 +131,8 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       closing: "/templates/custom-jasmine-lotus/closing.webp",
       // The host asked for Ganesha in their monogram's maroon in place of the lotus.
       crest: "/templates/custom-jasmine-lotus/ganesha.webp",
-      // Ganesha once, on the cover; each section below gets the lotus and
-      // bell from the original artwork instead.
-      sectionMark: "/templates/custom-jasmine-lotus/crest.webp",
+      // Ganesha once, on the cover, and no emblem over the sections below.
+      sectionMark: "none",
       divider: "/templates/custom-jasmine-lotus/divider.webp",
       curtain: "/templates/custom-jasmine-lotus/curtain.webp",
       curtainVideo: "/templates/custom-jasmine-lotus/curtain.mp4",
@@ -152,7 +151,19 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
         pageCount: 16,
         edge: "rgba(122,31,61,.28)",
       },
-      kolam: { color: "#7A1F3D" },
+      // Placed where the host asked: in the empty space above the opening
+      // message, just after it (not beside "Save the date"), then beside the
+      // order of the day, the wishes and the reply form.
+      kolam: {
+        color: "#7A1F3D",
+        spots: [
+          { section: "couple", part: 0, side: "left", offset: -96, size: 140 },
+          { section: "couple", part: 1, side: "right", offset: -58, size: 128, hide: 0.46 },
+          { section: "schedule", side: "left", hide: 0.46 },
+          { section: "greetings", side: "right" },
+          { section: "rsvp", side: "left" },
+        ],
+      },
       compact: true,
     },
     built: false,
@@ -345,6 +356,54 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       curtainMark: "/templates/custom-jasmine-lotus/mark.webp",
       divider: "/templates/thamarai/divider.webp",
       particles: { kind: "petals", colors: ["#F2A7BD", "#F7CAD5", "#E98AA8", "#FBE3E8"] },
+    },
+    built: false,
+  },
+  {
+    // Private: the same host's reception, moved to Neelam at their request.
+    // Exactly Neelam (mandapam-01) except their H&K monogram in white, with no
+    // circle, above the names; the sections keep Neelam's own emblem.
+    templateId: "custom-neelam-hk-01",
+    name: "Neelam H&K (private)",
+    tagline: "Neelam with the host's own monogram",
+    eventTypes: ["wedding"],
+    sections: FULL_SECTIONS,
+    features: { music: true, countdown: true },
+    accents: [
+      { key: "gold", name: "Gold", hex: "#E6C77C" },
+      { key: "champagne", name: "Champagne", hex: "#F1DCAC" },
+      { key: "pearl", name: "Pearl", hex: "#F0E9D8" },
+      { key: "rose-gold", name: "Rose gold", hex: "#EBAE93" },
+      { key: "sky", name: "Sky", hex: "#9CC8EE" },
+      { key: "jade", name: "Jade", hex: "#86D3B5" },
+    ],
+    defaultAccentKey: "gold",
+    ceremonyAccentKeys: { sangeet: "sky", reception: "champagne", engagement: "rose-gold" },
+    fontPairings: ["classic", "fine", "inscribed"],
+    defaultFontPairing: "classic",
+    tokens: {
+      surface: "#0F2455",
+      surfaceAlt: "#17306B",
+      ink: "#F3ECDD",
+      inkMuted: "#AEB9D6",
+      rule: "#2E4686",
+      brand: "#E6C77C",
+      brandDeep: "#F3DFAA",
+      gold: "#D8B560",
+      radius: "3px",
+      motionIntensity: 1,
+      dark: true,
+    },
+    art: {
+      scene: "/templates/neelam/scene.webp",
+      sceneThumb: "/templates/neelam/scene-sm.webp",
+      sceneText: { top: 31, bottom: 31, width: 56 },
+      closing: "/templates/neelam/closing.webp",
+      crest: "/templates/custom-neelam-hk/crest.webp",
+      sectionMark: "/templates/neelam/crest.webp",
+      divider: "/templates/neelam/divider.webp",
+      particles: { kind: "sparks", colors: ["#F3DFAA", "#FFF3CC", "#9CC8EE"] },
+      curtainMark: "/templates/custom-neelam-hk/crest.webp",
     },
     built: false,
   },

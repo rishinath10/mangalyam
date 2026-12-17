@@ -65,7 +65,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   // Sections size their mark for a stroked glyph (h-9 w-9) and colour it with
   // the accent. A painted crest has its own proportions and its own colours,
   // so it keeps the caller's spacing and alignment and drops the rest.
-  const sectionMark = art.sectionMark ?? art.crest;
+  const sectionMark = art.sectionMark === "none" ? undefined : (art.sectionMark ?? art.crest);
   const ArtMark = ({ className }: { className?: string }) => {
     if (!sectionMark) return null;
     const kept = (className ?? "")
@@ -251,8 +251,14 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
         )}
 
         {manifest.sections.map((key, i) =>
-          art.kolam && key !== "cover" ? (
-            <KolamSection key={key} section={key} side={i % 2 ? "left" : "right"} color={art.kolam.color}>
+          art.kolam && key !== "cover" && (!art.kolam.spots || art.kolam.spots.some((p) => p.section === key)) ? (
+            <KolamSection
+              key={key}
+              section={key}
+              side={i % 2 ? "left" : "right"}
+              color={art.kolam.color}
+              spots={art.kolam.spots?.filter((p) => p.section === key)}
+            >
               {sections[key]}
             </KolamSection>
           ) : (

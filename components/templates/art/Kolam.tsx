@@ -152,39 +152,29 @@ function DiamondKolam({ color }: { color: string }) {
   );
 }
 
-/**
- * Wraps one section. The kolam is drawn once, the first time the section comes
- * into view, and always to the end; a section with nothing in it gets none
- * (CSS hides the kolam when the wrapper holds no section).
- */
-export function KolamSection({
-  section,
-  side,
-  color,
-  children,
-}: {
-  /** Which section this wraps, so the CSS can make room where it must. */
+/** Where one kolam sits, when a design places them by hand. */
+export interface KolamSpot {
+  /** The section key it belongs to ("couple", "schedule", …). */
   section: string;
+  /** Which of that section's parts to sit beside (the couple key holds the
+   *  message, the parents and the stars); 0 by default. */
+  part?: number;
   side: "left" | "right";
-  color: string;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [drawn, setDrawn] = useState(false);
-  const [placed, setPlaced] = useState(side);
+  /** Pixels up (negative) or down from the top of that part. */
+  offset?: number;
+  /** Width in pixels; the default scales with the page. */
+  size?: number;
+  /** How much of it sits off the edge of the page, 0–1 (default about a third). */
+  hide?: number;
+}
 
+/** One kolam, drawn the first time it comes into view and always to the end. */
+function KolamPiece({ side, color, style }: { side: "left" | "right"; color: string; style?: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState(false);
   useEffect(() => {
-    setMounted(true);
     const el = ref.current;
     if (!el) return;
-    // Alternate among the sections actually showing, so an empty one (no
-    // gallery photos, say) never puts two kolams on the same side in a row.
-    const shown = [...(el.parentElement?.querySelectorAll<HTMLElement>(":scope > .art-kolam-sec") ?? [])].filter(
-      (s) => s.querySelector(":scope > section"),
-    );
-    const at = shown.indexOf(el);
-    if (at >= 0) setPlaced(at % 2 ? "right" : "left");
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -192,19 +182,89 @@ export function KolamSection({
           io.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.25 },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  return (
+    <div ref={ref} className="art-kolam" data-side={side} data-drawn={drawn ? "" : undefined} style={style}>
+      <DiamondKolam color={color} />
+    </div>
+  );
+}
+
+/**
+ * Wraps one section. With no spots, one kolam beside it, alternating sides
+ * among the sections actually showing. With spots, exactly those: a design
+ * that knows where its empty space is places them there.
+ */
+export function KolamSection({
+  section,
+  side,
+  color,
+  spots,
+  children,
+}: {
+  /** Which section this wraps, so the CSS can make room where it must. */
+  section: string;
+  side: "left" | "right";
+  color: string;
+  spots?: KolamSpot[];
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [placed, setPlaced] = useState(side);
+  const [tops, setTops] = useState<number[]>([]);
+
+  useEffect(() => {
+    setMounted(true);
+    const el = ref.current;
+    if (!el) return;
+    if (!spots) {
+      // Alternate among the sections actually showing, so an empty one (no
+      // gallery photos, say) never puts two kolams on the same side in a row.
+      const shown = [...(el.parentElement?.querySelectorAll<HTMLElement>(":scope > .art-kolam-sec") ?? [])].filter(
+        (s) => s.querySelector(":scope > section"),
+      );
+      const at = shown.indexOf(el);
+      if (at >= 0) setPlaced(at % 2 ? "right" : "left");
+      return;
+    }
+    // Each placed kolam hangs from the top of its part of the section, which
+    // moves as the host types; re-measured whenever the section changes size.
+    const measure = () => {
+      const parts = [...el.querySelectorAll<HTMLElement>(":scope > section")];
+      setTops(spots.map((s) => (parts[s.part ?? 0]?.offsetTop ?? 0) + (s.offset ?? 0)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [spots]);
 
   return (
-    <div ref={ref} className="art-kolam-sec" data-section={section} data-side={placed} data-drawn={drawn ? "" : undefined}>
-      {mounted && (
-        <div className="art-kolam" data-side={placed}>
-          <DiamondKolam color={color} />
-        </div>
-      )}
+    <div ref={ref} className="art-kolam-sec" data-section={section} data-side={spots ? undefined : placed}>
+      {mounted &&
+        (spots ? (
+          spots.map((s, i) => (
+            <KolamPiece
+              key={i}
+              side={s.side}
+              color={color}
+              style={
+                {
+                  top: tops[i] ?? 0,
+                  ...(s.size ? { width: s.size } : {}),
+                  ...(s.hide !== undefined ? { "--kolam-hide": `${Math.round(s.hide * 100)}%` } : {}),
+                } as React.CSSProperties
+              }
+            />
+          ))
+        ) : (
+          <KolamPiece side={placed} color={color} />
+        ))}
       {children}
     </div>
   );
