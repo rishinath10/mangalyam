@@ -130,7 +130,7 @@ function DiamondKolam({ color }: { color: string }) {
       <g fill={color} className="art-kolam-dots">
         {dots.map(([x, y], i) => (
           // The dots go down first, one after another, as a kolam is begun.
-          <circle key={i} cx={x} cy={y} r={2.5} style={{ "--i": i } as React.CSSProperties} />
+          <circle key={i} cx={x} cy={y} r={1.7} style={{ "--i": i } as React.CSSProperties} />
         ))}
       </g>
       {paths.map((d, i) => (
@@ -140,7 +140,7 @@ function DiamondKolam({ color }: { color: string }) {
           pathLength={1}
           fill="none"
           stroke={color}
-          strokeWidth={2.3}
+          strokeWidth={1.3}
           strokeLinecap="round"
           strokeLinejoin="round"
           className="art-kolam-line"
