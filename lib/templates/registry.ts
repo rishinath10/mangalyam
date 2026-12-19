@@ -157,8 +157,10 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       kolam: {
         color: "#7A1F3D",
         spots: [
-          { section: "couple", part: 0, side: "left", offset: -96, size: 140 },
-          { section: "couple", part: 1, side: "right", offset: -58, size: 128, hide: 0.46 },
+          // Either side of the opening message, the same size and the same
+          // distance from its words above and below.
+          { section: "couple", part: 0, side: "left", around: "above", gap: 14, size: 132, hide: 0.42 },
+          { section: "couple", part: 0, side: "right", around: "below", gap: 14, size: 132, hide: 0.42 },
           { section: "schedule", side: "left", hide: 0.46 },
           { section: "greetings", side: "right" },
           { section: "rsvp", side: "left" },

@@ -166,6 +166,9 @@ export interface KolamSpot {
   size?: number;
   /** How much of it sits off the edge of the page, 0–1 (default about a third). */
   hide?: number;
+  /** Sit just above or just below that part's words, `gap` pixels away. */
+  around?: "above" | "below";
+  gap?: number;
 }
 
 /** One kolam, drawn the first time it comes into view and always to the end. */
@@ -234,9 +237,57 @@ export function KolamSection({
     }
     // Each placed kolam hangs from the top of its part of the section, which
     // moves as the host types; re-measured whenever the section changes size.
+    // The words of one part, in pixels from the top of this wrapper — their
+    // settled place in the layout, not where an entrance animation has them
+    // mid-slide (offsets ignore transforms; bounding rects do not).
+    const within = (n: HTMLElement) => {
+      let y = 0;
+      let cur: HTMLElement | null = n;
+      while (cur && cur !== el) {
+        y += cur.offsetTop;
+        cur = cur.offsetParent as HTMLElement | null;
+      }
+      return y;
+    };
+    const wordsOf = (part: HTMLElement) => {
+      const nodes = [...part.querySelectorAll<HTMLElement>("h1,h2,h3,p,blockquote,dl,ol,ul,figure")].filter(
+        (n) => n.offsetHeight > 0,
+      );
+      if (!nodes.length) return { top: part.offsetTop, bottom: part.offsetTop + part.offsetHeight };
+      return {
+        top: Math.min(...nodes.map(within)),
+        bottom: Math.max(...nodes.map((n) => within(n) + n.offsetHeight)),
+      };
+    };
     const measure = () => {
       const parts = [...el.querySelectorAll<HTMLElement>(":scope > section")];
-      setTops(spots.map((s) => (parts[s.part ?? 0]?.offsetTop ?? 0) + (s.offset ?? 0)));
+      const next: number[] = [];
+      for (const s of spots) {
+        const part = parts[s.part ?? 0];
+        if (!part) { next.push(0); continue; }
+        const size = s.size ?? el.querySelector<HTMLElement>(".art-kolam")?.offsetHeight ?? 150;
+        const gap = s.gap ?? 16;
+        const words = wordsOf(part);
+        if (s.around === "above") { next.push(words.top - gap - size); continue; }
+        if (s.around === "below") {
+          // Make room underneath when the next words come too soon, so the
+          // kolam keeps the same distance from the text above and below it.
+          const after = parts[(s.part ?? 0) + 1];
+          if (after) {
+            const already = parseFloat(part.dataset.kolamRoom ?? "0");
+            const space = wordsOf(after).top - already - words.bottom;
+            const want = Math.max(0, Math.ceil(gap * 2 + size - space));
+            if (want !== already) {
+              part.dataset.kolamRoom = String(want);
+              part.style.marginBottom = want ? `${want}px` : "";
+            }
+          }
+          next.push(words.bottom + gap);
+          continue;
+        }
+        next.push(part.offsetTop + (s.offset ?? 0));
+      }
+      setTops(next);
     };
     measure();
     const ro = new ResizeObserver(measure);

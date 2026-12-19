@@ -158,7 +158,16 @@ export interface TemplateArt {
      * part of it, which side, nudged up or down. Without this, one beside each
      * section, alternating sides.
      */
-    spots?: { section: string; part?: number; side: "left" | "right"; offset?: number; size?: number; hide?: number }[];
+    spots?: {
+      section: string;
+      part?: number;
+      side: "left" | "right";
+      offset?: number;
+      size?: number;
+      hide?: number;
+      around?: "above" | "below";
+      gap?: number;
+    }[];
   };
   /** Tighter spacing between sections, for a host who wants less empty page. */
   compact?: boolean;
