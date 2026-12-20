@@ -41,6 +41,7 @@ h1 i{{color:var(--gold2)}}
 .card{{position:absolute;top:644px;left:56px;right:56px;padding:22px 34px 20px;border:2px solid #e3c98f;border-radius:28px;background:rgba(255,252,244,.78);
  box-shadow:0 18px 40px rgba(110,15,34,.10)}}
 .leg{{display:flex;gap:26px;justify-content:center;font:400 22px/1 J;color:#6b4a3c;padding-bottom:16px;border-bottom:1.5px solid #ead7ad;margin-bottom:4px}}
+.leg em{{font:500 19px/1 T;font-style:normal;color:#8a6a52;margin-left:-2px}}
 .leg span{{display:flex;align-items:center;gap:10px}}
 .row{{display:flex;align-items:center;height:69px;border-bottom:1px solid #efe1c3}}
 .row:last-child{{border-bottom:0}}
@@ -66,7 +67,7 @@ h1 i{{color:var(--gold2)}}
 <h1>Muhurtham Dates <i>2027</i></h1>
 <div class="ta">2027 திருமண முகூர்த்த நாட்கள்</div>
 <div class="card">
- <div class="leg"><span><i class="k v"></i>Valarpirai</span><span><i class="k t"></i>Theipirai</span><span><i class="k wk"></i>Weekend</span></div>
+ <div class="leg"><span><i class="k v"></i>Valarpirai <em>வளர்பிறை</em></span><span><i class="k t"></i>Theipirai <em>தேய்பிறை</em></span><span><i class="k wk"></i>Weekend</span></div>
  {"".join(rows)}
 </div>
 <div class="cta">Picked your date? Send the invite <b>mangalyam.my</b></div>
