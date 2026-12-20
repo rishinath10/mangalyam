@@ -161,9 +161,11 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
           // distance from its words above and below.
           { section: "couple", part: 0, side: "left", around: "above", gap: 14, size: 132, hide: 0.42 },
           { section: "couple", part: 0, side: "right", around: "below", gap: 14, size: 132, hide: 0.42 },
-          { section: "schedule", side: "left", hide: 0.46 },
-          { section: "greetings", side: "right" },
-          { section: "rsvp", side: "left" },
+          // Beside the next three headings, lifted into the gap above each
+          // and tucked off the edge, so none touches a card or a field.
+          { section: "schedule", side: "left", offset: -36, size: 130, hide: 0.46 },
+          { section: "greetings", side: "right", offset: -36, size: 130, hide: 0.46 },
+          { section: "rsvp", side: "left", offset: -36, size: 130, hide: 0.46 },
         ],
       },
       compact: true,
