@@ -4,8 +4,11 @@ then the real replies page sorting them. Names are made up."""
 import json, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = os.path.dirname(os.path.dirname(HERE))
-DUR = 23.0
-STEP = 1.75; T0 = 2.25
+STEP = 2.6; T0 = 2.6; TW = 1.8
+DASH = 7.85
+TEND = T0 + 6 * STEP
+END = round(TEND + TW + 0.1 + DASH, 2)
+DUR = round(END + 3.5, 2)
 REPLIES = [
   # name, initials, colour, attending, party, message, reaction
   ("Ravi Uncle", "RU", "#b5651d", True, 9, "Me + wife. Also amma, appa, athai, 3 kids and the driver 😅", "Party of 2… <i>then 9</i> 😳"),
@@ -99,8 +102,8 @@ def script():
             js.append(f'tl.to("#card{i}", {{y:-330, scale:.86, opacity:.28, duration:.45, ease:"power2.inOut"}}, {t+STEP:.2f});')
         if i >= 1:
             js.append(f'tl.to("#card{i-1}", {{opacity:0, y:-520, duration:.4}}, {t+STEP:.2f});')
-    js.append(f'const cnt = {{v:2}}; tl.to(cnt, {{v:9, duration:.7, ease:"power1.in", onUpdate:()=>{{document.getElementById("n0").textContent=Math.round(cnt.v)}}}}, {T0+.75:.2f});')
-    js.append(f'tl.fromTo("#card0 .st", {{scale:1}}, {{scale:1.18, duration:.12, yoyo:true, repeat:3}}, {T0+1.4:.2f});')
+    js.append(f'const cnt = {{v:2}}; tl.to(cnt, {{v:9, duration:1.0, ease:"power1.in", onUpdate:()=>{{document.getElementById("n0").textContent=Math.round(cnt.v)}}}}, {T0+.75:.2f});')
+    js.append(f'tl.fromTo("#card0 .st", {{scale:1}}, {{scale:1.18, duration:.12, yoyo:true, repeat:3}}, {T0+1.75:.2f});')
     js.append(f'tl.fromTo("#card4 .msg", {{scale:.2}}, {{scale:1, duration:.5, ease:"back.out(3)"}}, {T0+4*STEP+.1:.2f});')
     return "\n".join(js)
 
@@ -112,7 +115,7 @@ def html():
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <style>{CSS}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{DUR}" data-width="1080" data-height="1920">
-  <div class="clip" id="chaos" data-start="0" data-duration="{tend+1.3:.2f}" data-track-index="1">
+  <div class="clip" id="chaos" data-start="0" data-duration="{tend+TW+.05:.2f}" data-track-index="1">
     <div class="bg">{sparkles(50, 7)}</div>
     <div class="hook serif" id="hook">RSVP replies<i>every Malaysian Indian wedding gets 😭</i></div>
     <div class="bell" id="bell">🔔 New replies <b>12</b></div>
@@ -120,17 +123,17 @@ def html():
     {cards()}
     <div class="twist serif" id="twist">Chaos?<br/><i>Not with Mangalyam</i> ✨</div>
   </div>
-  <div class="clip" id="dash" data-start="{tend+1.25:.2f}" data-duration="{20.0-(tend+1.25):.2f}" data-track-index="2">
+  <div class="clip" id="dash" data-start="{tend+TW:.2f}" data-duration="{END-(tend+TW):.2f}" data-track-index="2">
     <div class="cream"></div>
     <div class="dh serif">Every reply, <i>sorted</i><br/>in one place</div>
     <div class="frame"></div>
   </div>
-  <video id="v-dash" class="clip" src="assets/dash.mp4" muted playsinline data-start="{tend+1.35:.2f}" data-duration="{20.0-(tend+1.35):.2f}" data-media-start="0" data-track-index="3"
+  <video id="v-dash" class="clip" src="assets/dash.mp4" muted playsinline data-start="{tend+TW+.1:.2f}" data-duration="{END-(tend+TW+.1):.2f}" data-media-start="0" data-track-index="3"
     style="left:-57px;top:302px;width:1194px;height:1554px;clip-path:inset(150px 97px 304px 97px round 40px)"></video>
-  <div class="clip" id="chipw" data-start="{tend+1.9:.2f}" data-duration="{20.0-(tend+1.9):.2f}" data-track-index="5">
+  <div class="clip" id="chipw" data-start="{tend+TW+.8:.2f}" data-duration="{END-(tend+TW+.8):.2f}" data-track-index="5">
     <div class="chip" id="chip">✓ <b>10</b> coming · <b>31</b> people · <b>2</b> can't make it</div>
   </div>
-  <div class="clip" id="end" data-start="20.0" data-duration="3.0" data-track-index="4">
+  <div class="clip" id="end" data-start="{END}" data-duration="{DUR-END:.2f}" data-track-index="4">
     <div class="end-bg">{sparkles(60, 11)}</div>
     <div class="c a" style="top:300px"><svg viewBox="0 0 24 24" width="110" height="110" id="estar" style="filter:drop-shadow(0 0 14px rgba(240,207,99,.9)) drop-shadow(0 0 34px rgba(224,189,74,.6))"><path fill="#F0CF63" d="{STAR}"/></svg></div>
     <div class="c a" style="top:460px"><img src="assets/logo-gold.svg" style="width:680px;display:inline-block" alt="Mangalyam"/></div>
@@ -151,15 +154,15 @@ tl.fromTo("#tc", {{opacity:0, y:-20}}, {{opacity:1, y:0, duration:.35}}, {T0-.1:
 tl.to("#tc", {{opacity:0, duration:.25}}, {tend-.05:.2f});
 tl.to("#card5", {{opacity:0, y:-500, duration:.4, ease:"power2.in"}}, {tend-.05:.2f});
 tl.fromTo("#twist", {{opacity:0, scale:.8}}, {{opacity:1, scale:1, duration:.5, ease:"back.out(2)"}}, {tend+.1:.2f});
-tl.fromTo("#dash", {{opacity:0}}, {{opacity:1, duration:.3}}, {tend+1.25:.2f});
-tl.fromTo("#dash .dh", {{opacity:0, y:30}}, {{opacity:1, y:0, duration:.45}}, {tend+1.3:.2f});
-tl.fromTo("#dash .frame", {{opacity:0, y:80, scale:.96}}, {{opacity:1, y:0, scale:1, duration:.5, ease:"power3.out"}}, {tend+1.3:.2f});
-tl.fromTo("#v-dash", {{opacity:0, y:80, scale:.96}}, {{opacity:1, y:0, scale:1, duration:.5, ease:"power3.out"}}, {tend+1.35:.2f});
-tl.fromTo("#chip", {{opacity:0, y:40, scale:.9}}, {{opacity:1, y:0, scale:1, duration:.45, ease:"back.out(2)"}}, {tend+1.95:.2f});
-tl.fromTo("#end", {{opacity:0}}, {{opacity:1, duration:.35}}, 20.0);
-tl.fromTo("#end .a", {{opacity:0, y:46, filter:"blur(8px)"}}, {{opacity:1, y:0, filter:"blur(0px)", duration:.5, stagger:.12, ease:"power3.out"}}, 20.1);
-tl.fromTo("#estar", {{rotate:0, scale:.6}}, {{rotate:90, scale:1, duration:1.1, ease:"back.out(2)"}}, 20.15);
-tl.fromTo("#end .sp", {{scale:.6}}, {{scale:1.3, duration:1, ease:"sine.inOut", stagger:{{each:.03, repeat:2, yoyo:true}}}}, 20.0);
+tl.fromTo("#dash", {{opacity:0}}, {{opacity:1, duration:.3}}, {tend+TW:.2f});
+tl.fromTo("#dash .dh", {{opacity:0, y:30}}, {{opacity:1, y:0, duration:.45}}, {tend+TW+.05:.2f});
+tl.fromTo("#dash .frame", {{opacity:0, y:80, scale:.96}}, {{opacity:1, y:0, scale:1, duration:.5, ease:"power3.out"}}, {tend+TW+.05:.2f});
+tl.fromTo("#v-dash", {{opacity:0, y:80, scale:.96}}, {{opacity:1, y:0, scale:1, duration:.5, ease:"power3.out"}}, {tend+TW+.1:.2f});
+tl.fromTo("#chip", {{opacity:0, y:40, scale:.9}}, {{opacity:1, y:0, scale:1, duration:.45, ease:"back.out(2)"}}, {tend+TW+.85:.2f});
+tl.fromTo("#end", {{opacity:0}}, {{opacity:1, duration:.35}}, {END});
+tl.fromTo("#end .a", {{opacity:0, y:46, filter:"blur(8px)"}}, {{opacity:1, y:0, filter:"blur(0px)", duration:.5, stagger:.12, ease:"power3.out"}}, {END+.1:.2f});
+tl.fromTo("#estar", {{rotate:0, scale:.6}}, {{rotate:90, scale:1, duration:1.1, ease:"back.out(2)"}}, {END+.15:.2f});
+tl.fromTo("#end .sp", {{scale:.6}}, {{scale:1.3, duration:1, ease:"sine.inOut", stagger:{{each:.03, repeat:4, yoyo:true}}}}, {END});
 window.__timelines["main"] = tl;
 tl.seek(0);
 </script>
@@ -172,7 +175,7 @@ os.makedirs(a)
 for f in os.listdir(os.path.join(HERE, "assets")):
     if f.endswith(".woff2") or f in ("cheer.webp",): shutil.copy(os.path.join(HERE, "assets", f), a)
 shutil.copy(os.path.join(HERE, "ad-assets", "logo-gold.svg"), a)
-shutil.copy(os.path.join(S, "rr", "dash.mp4"), a)
+shutil.copy(os.path.join(S, "rr", "dash-slow.mp4"), os.path.join(a, "dash.mp4"))
 for f in ("hyperframes.json", "package.json"): shutil.copy(os.path.join(HERE, f), d)
 json.dump({"id": "rsvp-replies", "name": "rsvp-replies"}, open(os.path.join(d, "meta.json"), "w"))
 open(os.path.join(d, "index.html"), "w").write(html())
