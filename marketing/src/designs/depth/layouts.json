@@ -1,0 +1,52 @@
+{
+  "chettinad": {
+    "layers": [
+      { "id": "bg", "src": "/templates/chettinad/bg.webp", "z": -6 },
+      { "id": "lampLeftShadow", "src": "/templates/chettinad/shadow.webp", "cx": 335, "bottom": 1815, "h": 60, "w": 280, "z": -0.62 },
+      { "id": "lampRightShadow", "src": "/templates/chettinad/shadow.webp", "cx": 745, "bottom": 1815, "h": 60, "w": 280, "z": -0.62 },
+      { "id": "lampLeft", "src": "/templates/chettinad/lamp.webp", "cx": 335, "bottom": 1795, "h": 700, "z": -0.6 },
+      { "id": "lampRight", "src": "/templates/chettinad/lamp.webp", "cx": 745, "bottom": 1795, "h": 700, "z": -0.6, "flip": true },
+      { "id": "uruliShadow", "src": "/templates/chettinad/shadow.webp", "cx": 540, "bottom": 1905, "h": 80, "w": 520, "z": 0.38 },
+      { "id": "uruli", "src": "/templates/chettinad/uruli.webp", "cx": 540, "bottom": 1880, "h": 270, "z": 0.4 },
+      { "id": "pillarLeft", "src": "/templates/chettinad/pillar.webp", "cx": 28, "bottom": 1960, "h": 1640, "z": 1, "part": 260 },
+      { "id": "pillarRight", "src": "/templates/chettinad/pillar.webp", "cx": 1052, "bottom": 1960, "h": 1640, "z": 1, "part": 260, "flip": true }
+    ],
+    "closing": [
+      { "src": "shadow.webp", "cx": 540, "bottom": 612, "h": 70, "w": 560 },
+      { "src": "lamp.webp", "cx": 250, "bottom": 600, "h": 560 },
+      { "src": "lamp.webp", "cx": 830, "bottom": 600, "h": 560, "flip": true },
+      { "src": "uruli.webp", "cx": 540, "bottom": 590, "h": 260 }
+    ]
+  },
+  "bunga-raya": {
+    "layers": [
+      { "id": "bg", "src": "/templates/bunga-raya/bg.webp", "z": -6 },
+      { "id": "uruliShadow", "src": "/templates/bunga-raya/shadow.webp", "cx": 545, "bottom": 1870, "h": 80, "w": 500, "z": -0.62 },
+      { "id": "uruli", "src": "/templates/bunga-raya/uruli.webp", "cx": 545, "bottom": 1845, "h": 260, "z": -0.6 },
+      { "id": "jasmineLeft", "src": "/templates/bunga-raya/jasmine.webp", "cx": 110, "bottom": 560, "h": 640, "z": 0.3 },
+      { "id": "jasmineRight", "src": "/templates/bunga-raya/jasmine.webp", "cx": 975, "bottom": 500, "h": 580, "z": 0.5, "flip": true },
+      { "id": "hibiscusLeft", "src": "/templates/bunga-raya/hibiscus.webp", "cx": 120, "bottom": 1990, "h": 920, "z": 0.8, "part": 280 },
+      { "id": "hibiscusRight", "src": "/templates/bunga-raya/hibiscus.webp", "cx": 975, "bottom": 2010, "h": 780, "z": 1.2, "part": 300, "flip": true }
+    ],
+    "closing": [
+      { "src": "shadow.webp", "cx": 540, "bottom": 612, "h": 70, "w": 520 },
+      { "src": "uruli.webp", "cx": 540, "bottom": 590, "h": 250 },
+      { "src": "hibiscus.webp", "cx": 120, "bottom": 660, "h": 580 },
+      { "src": "hibiscus.webp", "cx": 970, "bottom": 670, "h": 520, "flip": true }
+    ]
+  },
+  "modern-minimal": {
+    "layers": [
+      { "id": "bg", "src": "/templates/modern-minimal/bg.webp", "z": -6 },
+      { "id": "kolam", "src": "/templates/modern-minimal/kolam.webp", "cx": 540, "bottom": 1690, "h": 700, "z": -1.4 },
+      { "id": "shadow", "src": "/templates/modern-minimal/shadow.webp", "cx": 545, "bottom": 1795, "h": 60, "w": 300, "z": -0.42 },
+      { "id": "lamp", "src": "/templates/modern-minimal/lamp.webp", "cx": 540, "bottom": 1775, "h": 640, "z": -0.4 },
+      { "id": "jasmine", "src": "/templates/modern-minimal/jasmine.webp", "cx": 965, "bottom": 640, "h": 720, "z": 0.8, "part": 200 },
+      { "id": "jasmineLeft", "src": "/templates/modern-minimal/jasmine.webp", "cx": 70, "bottom": 400, "h": 480, "z": 1.1, "part": 200, "flip": true }
+    ],
+    "closing": [
+      { "src": "kolam.webp", "cx": 540, "bottom": 600, "h": 560 },
+      { "src": "lamp.webp", "cx": 540, "bottom": 600, "h": 420 }
+    ]
+  }
+}

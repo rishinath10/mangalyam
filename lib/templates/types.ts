@@ -201,6 +201,10 @@ export interface DepthLayer {
   flip?: boolean;
   /** How far the layer slides out of the way as the camera glides in (frame px). */
   part?: number;
+  /** Hung from the top edge (a garland): stays put while the camera waits. */
+  hang?: boolean;
+  /** Stone or metal: does not sway, however near it is. */
+  still?: boolean;
 }
 
 export interface DepthArt {

@@ -119,6 +119,9 @@ export function DepthScene({ depth, glide }: { depth: DepthArt; glide: boolean }
         placed.push({ mesh, layer, x, y });
       });
 
+      /** Drawn after everything behind it and before anything in front of it. */
+      const orderAt = (z: number) => layers.filter((l) => l.z <= z).length - 0.5;
+
       // A soft round sprite for steam, glow and dust, drawn once.
       const dot = (() => {
         const c = document.createElement("canvas");
@@ -142,7 +145,7 @@ export function DepthScene({ depth, glide }: { depth: DepthArt; glide: boolean }
         for (let i = 0; i < 26; i++) {
           const m = new THREE.SpriteMaterial({ map: dot, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
           const sp = new THREE.Sprite(m);
-          sp.renderOrder = 50;
+          sp.renderOrder = orderAt(z);
           sp.userData = { x0: wx(x) * k(z), y0: wy(y) * k(z), spread: (spread / 1000) * k(z), z };
           scene.add(sp);
           steam.push({ s: sp, seed: i / 26 });
@@ -155,7 +158,7 @@ export function DepthScene({ depth, glide }: { depth: DepthArt; glide: boolean }
         sp.position.set(wx(g.x) * k(g.z), wy(g.y) * k(g.z), g.z + 0.01);
         const r = (g.r / 1000) * k(g.z);
         sp.scale.set(r, r, 1);
-        sp.renderOrder = 60;
+        sp.renderOrder = orderAt(g.z);
         scene.add(sp);
         return { sp, r };
       });
@@ -246,10 +249,15 @@ export function DepthScene({ depth, glide }: { depth: DepthArt; glide: boolean }
         // Near layers stand in across the middle until the glide parts them.
         for (const { mesh, layer, x, y } of placed) {
           const part = glide && layer.part ? (layer.part / 1000) * (1 - p) : 0;
-          mesh.position.x = x + (layer.cx !== undefined && layer.cx < FRAME_W / 2 ? part : -part);
+          // The sky, and anything hung from the top edge, is held still on the
+          // screen while the camera waits further back: otherwise the camera
+          // would see past the sky's edge and where the strings are cut.
+          const hold = layer.cx === undefined || layer.hang ? (CAM + back - layer.z) / (CAM - layer.z) : 1;
+          mesh.scale.setScalar(hold);
+          mesh.position.x = x * hold + (layer.cx !== undefined && layer.cx < FRAME_W / 2 ? part : -part);
           // Leaves and canes sway, a little, from their base.
-          if (layer.z > 0) mesh.rotation.z = Math.sin(t * 0.7 + layer.z) * 0.006;
-          mesh.position.y = y;
+          if (layer.z > 0 && !layer.hang && !layer.still) mesh.rotation.z = Math.sin(t * 0.7 + layer.z) * 0.006;
+          mesh.position.y = (y - anchor) * hold + anchor;
         }
 
         for (const { s, seed } of steam) {
