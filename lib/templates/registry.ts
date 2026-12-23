@@ -816,7 +816,70 @@ const JEWEL_FAMILIES: TemplateManifest[] = [
   },
 ];
 
-export const TEMPLATE_MANIFESTS: TemplateManifest[] = [...PAINTED_FAMILIES, ...JEWEL_FAMILIES];
+/**
+ * The 3D families: a cover built from realistic cut-out layers and drawn live
+ * (art/DepthScene), with the still of the same scene for phones that cannot.
+ * Add-ons: nothing here changes any design above.
+ */
+const DEPTH_FAMILIES: TemplateManifest[] = [
+  {
+    templateId: "pongal-01",
+    name: "Thai Pongal",
+    tagline: "The pot boils over at sunrise",
+    eventTypes: ["community_event", "housewarming", "home_pooja", "custom"],
+    sections: FULL_SECTIONS,
+    features: { music: true, countdown: true },
+    accents: [
+      { key: "turmeric", name: "Turmeric", hex: "#B9780F" },
+      { key: "sugarcane", name: "Sugarcane", hex: "#6B2F4A" },
+      { key: "banana-leaf", name: "Banana leaf", hex: "#3F7A3A" },
+      { key: "kumkum", name: "Kumkum", hex: "#A3202E" },
+      { key: "brass", name: "Brass", hex: "#96741F" },
+    ],
+    defaultAccentKey: "turmeric",
+    ceremonyAccentKeys: {},
+    fontPairings: ["classic", "inscribed", "fine"],
+    defaultFontPairing: "classic",
+    tokens: {
+      surface: "#FAF3E3",
+      surfaceAlt: "#F3E3C2",
+      ink: "#2B1D10",
+      inkMuted: "#7A5F43",
+      rule: "#E0C48F",
+      brand: "#8A4B12",
+      brandDeep: "#5A2E0B",
+      gold: "#C08A24",
+      radius: "3px",
+      motionIntensity: 1,
+    },
+    art: {
+      scene: "/templates/pongal/scene.webp",
+      sceneThumb: "/templates/pongal/scene-sm.webp",
+      sceneText: { top: 12, bottom: 47, width: 64 },
+      closing: "/templates/pongal/closing.webp",
+      crest: "/templates/pongal/crest.webp",
+      divider: "/templates/pongal/divider.webp",
+      particles: { kind: "petals", colors: ["#F2A01F", "#E8641B", "#F6C445"] },
+      depth: {
+        layers: [
+        { id: "bg", src: "/templates/pongal/bg.webp", z: -6 },
+        { id: "caneBack", src: "/templates/pongal/cane.webp", cx: 118, bottom: 1880, h: 1240, z: -1.6, part: 160, flip: true },
+        { id: "floor", src: "/templates/pongal/floor.webp", cx: 540, bottom: 1935, h: 360, w: 1200, z: -0.9 },
+        { id: "shadow", src: "/templates/pongal/shadow.webp", cx: 545, bottom: 1862, h: 90, w: 480, z: -0.62 },
+        { id: "pot", src: "/templates/pongal/pot.webp", cx: 540, bottom: 1840, h: 600, z: -0.6 },
+        { id: "turmeric", src: "/templates/pongal/turmeric.webp", cx: 150, bottom: 1990, h: 840, z: 0.7, part: 260 },
+        { id: "caneFront", src: "/templates/pongal/cane.webp", cx: 985, bottom: 2010, h: 1560, z: 1.3, part: 300 },
+        ],
+        steam: { x: 540, y: 1258, spread: 60, z: -0.6 },
+        glows: [{ x: 540, y: 1752, r: 190, z: -0.58, color: "#FF8A2A" }],
+        motes: { color: "#FFD98A", count: 36 },
+      },
+    },
+    built: true,
+  },
+];
+
+export const TEMPLATE_MANIFESTS: TemplateManifest[] = [...PAINTED_FAMILIES, ...JEWEL_FAMILIES, ...DEPTH_FAMILIES];
 
 export const DEFAULT_TEMPLATE_ID = "malligai-01";
 export const WEDDING_TEMPLATE_ID = "kalyana-mandapam-01";

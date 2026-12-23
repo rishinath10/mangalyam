@@ -17,7 +17,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
  * on screen), so server and client never have to agree on a float.
  */
 
-function sikku(dotSet: Set<string>, unit: number): string[] {
+export function sikku(dotSet: Set<string>, unit: number): string[] {
   const has = (i: number, j: number) => dotSet.has(`${i},${j}`);
   const valid = (x: number, y: number) => {
     if (Number.isInteger(x) && !Number.isInteger(y)) return has(x, y - 0.5) && has(x, y + 0.5);
@@ -100,7 +100,7 @@ function sikku(dotSet: Set<string>, unit: number): string[] {
 }
 
 /** Their diamond: dots with |i|+|j| <= n, the four tips and the centre left empty. */
-function diamondDots(n: number): Set<string> {
+export function diamondDots(n: number): Set<string> {
   const s = new Set<string>();
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (Math.abs(i) + Math.abs(j) <= n) s.add(`${i},${j}`);
   return s;

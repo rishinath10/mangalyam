@@ -6,6 +6,7 @@ import { MusicPicker } from "@/components/builder/MusicPicker";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationSource } from "@/lib/invitation/compose";
 import type { OpeningStyle } from "@prisma/client";
+import { getManifest } from "@/lib/templates/registry";
 
 type Settings = InvitationSource["settings"];
 
@@ -15,6 +16,16 @@ const OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
   { value: "envelope", name: "Envelope", hint: "A flap folds back, the card slides away." },
   { value: "veil", name: "Veil", hint: "A soft blur lifts. The quietest of the three." },
 ];
+
+/** Only the 3D designs offer these: the glide needs a scene to move through. */
+const DEPTH_OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
+  { value: "glide", name: "Glide in", hint: "The camera moves into the scene as the plants part." },
+  { value: "kolam", name: "Kolam", hint: "A pulli kolam draws itself, then opens." },
+];
+
+function openingsFor(templateId?: string) {
+  return templateId && getManifest(templateId).art?.depth ? [...DEPTH_OPENINGS, ...OPENINGS] : OPENINGS;
+}
 
 function Toggle({
   label,
@@ -42,9 +53,12 @@ export function SettingsPanel({
   settings,
   hostNames,
   invitationId,
+  templateId,
   onChange,
 }: {
   settings: Settings;
+  /** The design: a 3D design offers two more openings. */
+  templateId?: string;
   /** Lets the music picker upload a song file to this invitation. */
   invitationId?: string;
   /** "Ashwin & Kalyani" or "The Kumar Family" — decides one star field or two. */
@@ -58,7 +72,7 @@ export function SettingsPanel({
       <fieldset className="opening-pick">
         <legend>How the invitation opens</legend>
         <div>
-          {OPENINGS.map((option) => (
+          {openingsFor(templateId).map((option) => (
             <label key={option.value} data-on={settings.openingStyle === option.value || undefined}>
               <input
                 type="radio"

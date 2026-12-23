@@ -303,6 +303,7 @@ export function InvitationBuilder({
                 settings={source.settings}
                 hostNames={source.hostNames}
                 invitationId={source.invitationId}
+                templateId={source.templateId}
                 onChange={(next) =>
                   patch({ settings: { ...source.settings, ...next } })
                 }

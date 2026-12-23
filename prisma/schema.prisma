@@ -72,6 +72,10 @@ enum OpeningStyle {
   doors
   envelope
   veil
+  /// Only for designs with a 3D scene: the camera glides into it.
+  glide
+  /// A pulli kolam draws itself, then the invitation appears.
+  kolam
 }
 
 enum DesignSystem {

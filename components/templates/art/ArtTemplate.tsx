@@ -18,6 +18,7 @@ import { ArtFrame } from "./ArtFrame";
 import { EventCard } from "./EventCard";
 import { KolamSection } from "./Kolam";
 import { Particles } from "./Particles";
+import { DepthScene } from "./DepthScene";
 import { Crest } from "./Crest";
 import { Divider } from "./Divider";
 import { Ground } from "./Ground";
@@ -158,6 +159,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       // A filmed curtain ends on exactly this painting: the cover must not
       // move (no settle) and its lines rise only once the film has stopped.
       data-filmed={art.curtainVideo ? "" : undefined}
+      data-depth={art.depth ? "" : undefined}
       style={
         {
           ...(art.sceneText
@@ -173,6 +175,10 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={art.scene} alt="" aria-hidden="true" className="art-scene-img" />
+
+      {/* Drawn live over the still once it is ready; the still stays for any
+          phone that cannot draw it. */}
+      {art.depth && <DepthScene depth={art.depth} glide={invitation.opening.style === "glide"} />}
 
       {art.particles && <Particles particles={art.particles} />}
 
@@ -243,7 +249,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       <Ground art={art} />
 
       {/* Above the ground, or the texture sits on top of the words. */}
-      <div className="art-body relative" data-compact={art.compact ? "" : undefined}>
+      <div className="art-body relative" data-compact={art.compact ? "" : undefined} data-depth={art.depth ? "" : undefined}>
         {art.particles?.page && (
           <div className="art-page-petals">
             <Particles particles={art.particles} page />

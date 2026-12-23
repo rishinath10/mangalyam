@@ -2,6 +2,7 @@
 
 import { MusicPicker } from "@/components/builder/MusicPicker";
 import type { OpeningStyle } from "@prisma/client";
+import { getManifest } from "@/lib/templates/registry";
 import { Input } from "@/components/ui/Field";
 import type { InvitationDraft } from "@/lib/draft";
 
@@ -12,6 +13,16 @@ const OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
   { value: "envelope", name: "Envelope", hint: "A flap folds back, the card slides away." },
   { value: "veil", name: "Veil", hint: "A soft blur lifts. The quietest of the three." },
 ];
+
+/** Only the 3D designs offer these: the glide needs a scene to move through. */
+const DEPTH_OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
+  { value: "glide", name: "Glide in", hint: "The camera moves into the scene as the plants part." },
+  { value: "kolam", name: "Kolam", hint: "A pulli kolam draws itself, then opens." },
+];
+
+function openingsFor(templateId?: string) {
+  return templateId && getManifest(templateId).art?.depth ? [...DEPTH_OPENINGS, ...OPENINGS] : OPENINGS;
+}
 
 function Toggle({
   label,
@@ -51,7 +62,7 @@ export function StepReplies({
       <fieldset className="opening-pick">
         <legend>How it opens</legend>
         <div>
-          {OPENINGS.map((option) => (
+          {openingsFor(draft.templateId).map((option) => (
             <label key={option.value} data-on={settings.openingStyle === option.value || undefined}>
               <input
                 type="radio"

@@ -171,6 +171,46 @@ export interface TemplateArt {
   };
   /** Tighter spacing between sections, for a host who wants less empty page. */
   compact?: boolean;
+  /**
+   * A cover built from cut-out layers at different depths and drawn live in
+   * 3D: the camera drifts, the phone's tilt moves the layers against each
+   * other, steam rises and a fire glows. `scene` stays the still of exactly
+   * what the camera sees at rest, shown first and kept for any phone that
+   * cannot (or should not) draw the 3D.
+   */
+  depth?: DepthArt;
+}
+
+/**
+ * One cut-out in a depth cover, placed in the 1080×1920 frame of the still.
+ * The 3D scene scales each layer so that, from the resting camera, it lands
+ * exactly where the still has it — depth changes only how it moves.
+ */
+export interface DepthLayer {
+  id: string;
+  src: string;
+  /** Centre across and bottom edge, in pixels of the 1080×1920 frame. */
+  cx?: number;
+  bottom?: number;
+  /** Height in frame pixels; width follows the image unless given. */
+  h?: number;
+  w?: number;
+  /** Distance from the frame plane: negative is further away, positive nearer. */
+  z: number;
+  /** Mirror the image left to right. */
+  flip?: boolean;
+  /** How far the layer slides out of the way as the camera glides in (frame px). */
+  part?: number;
+}
+
+export interface DepthArt {
+  layers: DepthLayer[];
+  /** Steam over a pot, in frame pixels: where it starts and how wide it spreads. */
+  steam?: { x: number; y: number; spread: number; z: number };
+  /** A fire's glow (a cooking fire, a lamp), flickering. */
+  glows?: { x: number; y: number; r: number; z: number; color: string }[];
+  /** Specks of dust or pollen hanging in the light. */
+  motes?: { color: string; count: number };
 }
 
 /**

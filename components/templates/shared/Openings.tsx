@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { coverImgStyle } from "@/lib/cover";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationJson } from "@/lib/invitation/types";
+import { diamondDots, sikku } from "@/components/templates/art/Kolam";
 
 /**
  * The three cover openings.
@@ -214,7 +215,65 @@ function Curtain(props: OpeningProps & { curtain: string; video?: string; mark?:
   );
 }
 
-const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil } as const;
+/**
+ * The camera glides into a 3D cover. The cover itself is the live scene
+ * underneath (art/DepthScene, which sees the tap on the shell and moves the
+ * camera); this is only the seal over it and a soft vignette, both gone in a
+ * moment. On a design without a 3D cover it falls back to the veil.
+ */
+function Glide(props: OpeningProps) {
+  const art = props.invitation.art ?? props.invitation.design?.art;
+  if (!art?.depth) return <Veil {...props} />;
+  return (
+    <div className="inv-cover inv-glide" data-open={props.open || undefined}>
+      <div className="inv-glide-vignette" aria-hidden="true" />
+      <Seal {...props} />
+    </div>
+  );
+}
+
+/**
+ * A pulli kolam draws itself on the design's own ground, dots first and then
+ * line by line, with the seal in the middle; on the tap it opens out and
+ * fades, and the invitation is underneath.
+ */
+const KOLAM_SIZE = 5;
+const KOLAM_UNIT = 20;
+function KolamOpening(props: OpeningProps) {
+  // Built after mount, as the section kolams are: server and client never
+  // have to agree on a float.
+  const [figure, setFigure] = useState<{ paths: string[]; dots: [number, number][] } | null>(null);
+  useEffect(() => {
+    const set = diamondDots(KOLAM_SIZE);
+    const dots = [...set]
+      .map((k) => k.split(",").map(Number) as [number, number])
+      .filter(([i, j]) => !(i === 0 && j === 0) && !(Math.abs(i) + Math.abs(j) === KOLAM_SIZE && (i === 0 || j === 0)))
+      .map(([i, j]) => [i * KOLAM_UNIT, j * KOLAM_UNIT] as [number, number]);
+    setFigure({ paths: sikku(set, KOLAM_UNIT), dots });
+  }, []);
+  const half = (KOLAM_SIZE + 1) * KOLAM_UNIT;
+  // A gentle order for the lines: from the middle outwards.
+  const order = useMemo(() => (figure ? figure.paths.map((_, i) => i) : []), [figure]);
+  return (
+    <div className="inv-cover inv-kolam" data-open={props.open || undefined}>
+      {figure && (
+        <svg className="inv-kolam-art" viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`} aria-hidden="true">
+          <g className="inv-kolam-dots">
+            {figure.dots.map(([x, y], i) => (
+              <circle key={i} cx={x} cy={y} r={1.6} style={{ "--i": i } as React.CSSProperties} />
+            ))}
+          </g>
+          {order.map((i) => (
+            <path key={i} d={figure.paths[i]} pathLength={1} className="inv-kolam-line" style={{ "--i": i } as React.CSSProperties} />
+          ))}
+        </svg>
+      )}
+      <Seal {...props} />
+    </div>
+  );
+}
+
+const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil, glide: Glide, kolam: KolamOpening } as const;
 
 /**
  * An unknown style falls back to the doors rather than rendering nothing: a

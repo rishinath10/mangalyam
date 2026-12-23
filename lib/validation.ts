@@ -63,7 +63,7 @@ export const invitationUpdateSchema = z.object({
   coverPhotoUrl: httpUrl.nullish(),
 });
 
-export const OPENING_STYLES = ["doors", "envelope", "veil"] as const;
+export const OPENING_STYLES = ["doors", "envelope", "veil", "glide", "kolam"] as const;
 
 /**
  * A phone number is only ever rendered inside `tel:` and displayed as typed,

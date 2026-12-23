@@ -1,0 +1,9 @@
+{ "layers": [
+  { "id": "bg", "src": "/templates/pongal/bg.webp", "z": -6 },
+  { "id": "caneBack", "src": "/templates/pongal/cane.webp", "cx": 118, "bottom": 1880, "h": 1240, "z": -1.6, "flip": true, "part": 160 },
+  { "id": "floor", "src": "/templates/pongal/floor.webp", "cx": 540, "bottom": 1935, "h": 360, "w": 1200, "z": -0.9 },
+  { "id": "shadow", "src": "/templates/pongal/shadow.webp", "cx": 545, "bottom": 1862, "h": 90, "w": 480, "z": -0.62 },
+  { "id": "pot", "src": "/templates/pongal/pot.webp", "cx": 540, "bottom": 1840, "h": 600, "z": -0.6 },
+  { "id": "turmeric", "src": "/templates/pongal/turmeric.webp", "cx": 150, "bottom": 1990, "h": 840, "z": 0.7, "part": 260 },
+  { "id": "caneFront", "src": "/templates/pongal/cane.webp", "cx": 985, "bottom": 2010, "h": 1560, "z": 1.3, "part": 300 }
+] }
