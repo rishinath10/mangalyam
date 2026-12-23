@@ -24,6 +24,11 @@ function kolamSvg(size, width) {
   <g fill="none" stroke="url(#g)" stroke-width="${width}" stroke-linecap="round">${k.paths.map((d) => `<path d="${d}"/>`).join("")}</g>
   <g fill="#b58a30">${k.dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3"/>`).join("")}</g></svg>`);
 }
+/** A piece of an image, by fractions of its size. */
+const part = async (f, x, y, w, h) => {
+  const m = await sharp(f).metadata();
+  return sharp(f).extract({ left: Math.round(x * m.width), top: Math.round(y * m.height), width: Math.round(w * m.width), height: Math.round(h * m.height) });
+};
 const webp = (i, h, f, q = 85) => sharp(i).resize({ height: h }).webp({ quality: q, alphaQuality: 90 }).toFile(f);
 const shadow = (f) => sharp(svg(`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="90"><defs><filter id="b"><feGaussianBlur stdDeviation="14"/></filter></defs><ellipse cx="250" cy="45" rx="215" ry="24" fill="#2a1508" opacity=".5" filter="url(#b)"/></svg>`)).webp({ quality: 85 }).toFile(f);
 
@@ -48,9 +53,9 @@ async function plaster(f) {
 
 // One hibiscus on its own: the petals and stamen by colour, the leaves dropped.
 async function bloom(f) {
-  const { data, info } = await sharp(A + "/hibiscus-cut.png").extract({ left: 470, top: 0, width: 640, height: 520 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await (await part(A + "/hibiscus-cut.png", 0.332, 0, 0.452, 0.279)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const n = info.width * info.height, on = new Uint8Array(n), seen = new Uint8Array(n);
-  for (let i = 0; i < n; i++) on[i] = data[i * 4 + 3] > 120 && data[i * 4] > data[i * 4 + 1] + 28 ? 1 : 0;
+  for (let i = 0; i < n; i++) on[i] = data[i * 4 + 3] > 120 && (data[i * 4] > data[i * 4 + 1] + 45 || (data[i * 4] > 165 && data[i * 4] > data[i * 4 + 1] + 12 && data[i * 4] > data[i * 4 + 2] + 60)) ? 1 : 0;
   let best = [];
   for (let i = 0; i < n; i++) {
     if (!on[i] || seen[i]) continue;
@@ -99,11 +104,14 @@ async function finish(d) {
     webp(A + "/jasmine-cut.png", 1000, out("bunga-raya", "jasmine.webp")),
     webp(A + "/uruli-cut.png", 520, out("bunga-raya", "uruli.webp")),
     bloom(out("bunga-raya", "crest.webp")),
-    plaster(out("modern-minimal", "bg.webp")),
+    // The painted wall when there is one, else the plain plaster to paint from.
+    fs.existsSync(A + "/minimal-bg.png")
+      ? sharp(A + "/minimal-bg.png").webp({ quality: 84 }).toFile(out("modern-minimal", "bg.webp"))
+      : plaster(out("modern-minimal", "bg.webp")),
     sharp(kolamSvg(1200, 0.9)).webp({ quality: 88, alphaQuality: 90 }).toFile(out("modern-minimal", "kolam.webp")),
     sharp(kolamSvg(320, 1.5)).webp({ quality: 90 }).toFile(out("modern-minimal", "crest.webp")),
     webp(A + "/lamp-cut.png", 1100, out("modern-minimal", "lamp.webp")),
-    sharp(A + "/jasmine-cut.png").extract({ left: 780, top: 0, width: 520, height: 1870 }).resize({ height: 1000 }).webp({ quality: 85, alphaQuality: 90 }).toFile(out("modern-minimal", "jasmine.webp")),
+    (await part(A + "/jasmine-cut.png", 0.45, 0, 0.3, 1)).resize({ height: 1000 }).webp({ quality: 85, alphaQuality: 90 }).toFile(out("modern-minimal", "jasmine.webp")),
     sharp(svg(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="40"><g stroke="#b58a30" stroke-width="2" fill="none"><path d="M20 20H285M355 20H620"/><path d="M320 6L334 20L320 34L306 20Z"/></g><circle cx="320" cy="20" r="3" fill="#b58a30"/></svg>`)).webp({ quality: 90 }).toFile(out("modern-minimal", "divider.webp")),
   ]);
   fs.copyFileSync("public/templates/kalyana-mandapam/divider.webp", out("chettinad", "divider.webp"));

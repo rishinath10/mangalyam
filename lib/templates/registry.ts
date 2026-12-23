@@ -817,7 +817,7 @@ const JEWEL_FAMILIES: TemplateManifest[] = [
 ];
 
 /**
- * The 3D families: a cover built from realistic cut-out layers and drawn live
+ * The 3D families: a cover built from painted cut-out layers and drawn live
  * (art/DepthScene), with the still of the same scene for phones that cannot.
  * Add-ons: nothing here changes any design above.
  */
