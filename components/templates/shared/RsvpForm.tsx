@@ -142,7 +142,10 @@ export function RsvpForm({
       <label className="rsvp-field">
         {/* Said before they write it, not after: a note meant to be private
             and a note meant for the page are not the same note. */}
-        <span>A message for the couple — shown on this page</span>
+        <span>
+          A message for {invitation.eventType === "wedding" ? "the couple" : "the family"} — shown on
+          this page
+        </span>
         <textarea
           rows={4}
           maxLength={500}
