@@ -15,6 +15,10 @@ import { withFigures } from "@/lib/typography";
 import { AddInvitationForm } from "@/components/dashboard/AddInvitationForm";
 import { PurchasePanel } from "@/components/dashboard/PurchasePanel";
 import { CopyLink } from "@/components/share/CopyLink";
+import { EventTabs } from "@/components/planner/EventTabs";
+import { PlannerHome } from "@/components/planner/PlannerHome";
+import { loadGuests, plannerUnlocked } from "@/lib/planner/access";
+import { daysUntil, guestSummary } from "@/lib/planner/guests";
 
 type Params = {
   params: Promise<{ eventId: string }>;
@@ -43,6 +47,17 @@ export default async function EventPage({ params, searchParams }: Params) {
     include: { _count: { select: { rsvps: true } } },
   });
 
+  // The countdown is to the next ceremony, or the last once all have passed.
+  const dated = invitations
+    .filter((i) => i.date)
+    .map((i) => ({
+      label: occasionLabel(i.ceremonyType, i.customCeremonyName, event.eventType),
+      date: i.date!.toISOString().slice(0, 10),
+    }));
+  const next = dated.find((d) => daysUntil(d.date) >= 0) ?? dated.at(-1) ?? null;
+  const planner = await plannerUnlocked(event);
+  const list = planner ? await loadGuests(event.id) : null;
+
   const canAdd = usage.remaining > 0;
   const freeUntil = freeUntilLabel();
 
@@ -63,6 +78,13 @@ export default async function EventPage({ params, searchParams }: Params) {
           </p>
         </div>
       </div>
+
+      {list && (
+        <>
+          <EventTabs eventId={event.id} current="home" />
+          <PlannerHome eventId={event.id} next={next} summary={guestSummary(list.guests, list.replies)} />
+        </>
+      )}
 
       {query.paid && !event.entitlement && (
         <p className="notice notice-good" style={{ marginBottom: "1.5rem" }}>

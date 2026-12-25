@@ -3540,3 +3540,75 @@ body:has(.dash-shell){background:var(--cream)}
 .check{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;white-space:nowrap;flex:none;font-size:var(--t-sm);padding:.45rem .8rem;border:1px solid var(--edge);border-radius:999px}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.nav--light .nav-mark{animation:none}}
+
+/* ---------- planning: the event's home and its guest list ---------- */
+.plan-tabs{margin-bottom:1.6rem}
+.chip[aria-current="page"]{background:var(--gold);border-color:transparent;color:#2C1B04;font-weight:500}
+.plan-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--gap);margin-bottom:2.4rem}
+.plan-days{display:flex;flex-direction:column;justify-content:center}
+.plan-days b{font-family:var(--serif);font-weight:400;font-size:3rem;line-height:1;color:var(--head)}
+.plan-days b .num{font-size:1em}
+.plan-days > span{color:var(--ink-2);font-size:var(--t-sm);margin-top:.5rem}
+.plan-guests,.plan-start{display:grid;gap:.7rem;align-content:center}
+.plan-start b{font-size:var(--t-md);font-weight:500;color:var(--head)}
+.plan-start > span{color:var(--ink-2);font-size:var(--t-sm)}
+.plan-start .plan-go{color:var(--accent);font-weight:500}
+.plan-line{color:var(--ink-2)}
+.plan-line b{font-family:var(--serif);font-weight:400;font-size:var(--t-xl);color:var(--head)}
+.plan-bar{display:flex;height:8px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--ink-3) 22%,transparent)}
+.plan-bar .yes{background:#3E8F69}.plan-bar .no{background:#C98383}
+.plan-facts{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:var(--t-sm);color:var(--ink-2)}
+.plan-ask{font-size:var(--t-sm);color:#8A5A0C;font-weight:500}
+
+.gl{display:grid;gap:1.1rem;grid-template-columns:minmax(0,1fr);max-width:760px}
+.gl .t{padding:1.1rem 1.2rem}
+.gl-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0}
+.gl-sum > div{border:1px solid var(--edge);background:var(--glass);border-radius:16px;padding:.8rem .9rem;display:grid;gap:.15rem}
+.gl-sum dt{font-size:var(--t-xs);color:var(--ink-3)}
+.gl-sum dd{margin:0;font-family:var(--figure);font-size:var(--t-xl);line-height:1.1;color:var(--head);font-variant-numeric:lining-nums tabular-nums}
+.gl-sum small{font-size:var(--t-xs);color:var(--ink-3)}
+.gl-ask{border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.gl-ask h2{font-size:var(--t-md)}
+.gl-ask .muted{font-size:var(--t-sm);margin-top:.3rem}
+.gl-ask ul,.gl-new ul{list-style:none;margin:.9rem 0 0;padding:0;display:grid;gap:1rem}
+.gl-ask li p,.gl-new li p{margin-bottom:.55rem}
+.gl-ask li b,.gl-new b{font-weight:500}
+.gl-yes{border-color:var(--gold);color:var(--ink-1);font-weight:500}
+.gl-new{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem}
+.gl-new > p{flex:1 1 15rem;display:grid;gap:.2rem}
+.gl-new > p span{font-size:var(--t-sm);color:var(--ink-3)}
+.gl-new details{flex-basis:100%;font-size:var(--t-sm)}
+.gl-new summary{cursor:pointer;color:var(--ink-2)}
+.gl-pick select{font:inherit;font-size:var(--t-sm);color:var(--ink-2);padding:.55rem .9rem;border-radius:100px;background:var(--glass);border:1px solid var(--edge);max-width:15rem}
+.gl-bar{display:flex;flex-wrap:wrap;gap:.6rem}
+.gl-form{display:grid;gap:.9rem;grid-template-columns:minmax(0,1fr)}
+.gl-msg summary{cursor:pointer;font-weight:500;color:var(--ink-1)}
+.gl-msg[open] summary{margin-bottom:1rem}
+.gl-preview{font-size:var(--t-sm);color:var(--ink-2);border-left:2px solid var(--gold);padding-left:.9rem}
+.gl-preview ul{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.25rem}
+.gl-preview b{font-weight:500;color:var(--ink-1)}
+.gl-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem}
+.gl-list{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr)}
+.gl-list > li{display:flex;align-items:center;justify-content:space-between;gap:.9rem}
+.gl-list > li > form{flex:1;min-width:0}
+.gl-who{flex:1;min-width:0;text-align:left;display:grid;gap:.2rem;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.gl-who b{font-weight:500;color:var(--ink-1);overflow-wrap:anywhere}
+.gl-who span{font-size:var(--t-sm);color:var(--ink-3);overflow-wrap:anywhere}
+.gl-who .gl-more{color:#9A4A12;font-weight:500}
+.gl-do{flex:none;display:flex;align-items:center;gap:.6rem}
+.rsvp-pill.wait{color:var(--ink-2);background:transparent;border:1px solid var(--edge)}
+.gl-tick{display:flex;align-items:center;gap:.6rem;font-size:var(--t-sm);color:var(--ink-1)}
+.gl-foot{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-top:.6rem}
+.gl-sure{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-size:var(--t-sm);color:var(--ink-1)}
+.gl-private{font-size:var(--t-sm)}
+@media(max-width:640px){
+  .plan-home{grid-template-columns:minmax(0,1fr)}
+  .plan-days{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:.8rem}
+  .plan-days > span{margin:0}
+  .gl-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}
+  .gl-filter .chip{white-space:nowrap;flex:none}
+  .gl-find{grid-template-columns:minmax(0,1fr)}
+  .gl-pick select{width:8.6rem}
+  .gl-do{flex-direction:column;align-items:flex-end}
+  .gl .form-grid.two{grid-template-columns:1.6fr 1fr}
+}

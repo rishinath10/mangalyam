@@ -3,21 +3,10 @@ import { requireInvitation } from "@/lib/auth/ownership";
 import { ApiError } from "@/lib/api";
 import { NextResponse } from "next/server";
 import { occasionLabel } from "@/lib/ceremonies";
+import { csvCell } from "@/lib/csv";
 import { slugify } from "@/lib/slug";
 
 type Params = { params: Promise<{ invitationId: string }> };
-
-/**
- * Spreadsheets treat a leading =, +, - or @ as a formula, so a guest could
- * put one in their name or message and have it execute when the caterer
- * opens the file. Prefixing an apostrophe keeps the value as text.
- */
-function csvCell(value: string | number | boolean | null): string {
-  if (value === null) return "";
-  let s = String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
-}
 
 export async function GET(_req: Request, { params }: Params) {
   try {

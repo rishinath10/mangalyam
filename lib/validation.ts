@@ -1,3 +1,4 @@
+import { MAX_GUESTS_PER_ADD, MAX_PARTY } from "@/lib/planner/guests";
 import { z } from "zod";
 import { CEREMONY_TYPES } from "@/lib/ceremonies";
 import { EVENT_TYPES } from "@/lib/events";
@@ -245,3 +246,31 @@ export const rsvpCreateSchema = z.object({
   mealPreference: z.string().trim().max(40).nullish(),
   message: z.string().trim().max(500).nullish(),
 });
+
+/* ---------- the host's guest list ---------- */
+
+const guestFields = {
+  name: z.string().trim().min(1).max(120),
+  phone: z.string().trim().max(30).nullish().transform((v) => v || null),
+  side: z.enum(["one", "two"]).nullish().transform((v) => v ?? null),
+  party: z.number().int().min(1).max(MAX_PARTY),
+  note: z.string().trim().max(200).nullish().transform((v) => v || null),
+};
+
+export const guestsAddSchema = z.object({
+  guests: z.array(z.object(guestFields)).min(1).max(MAX_GUESTS_PER_ADD),
+});
+
+export const guestEditSchema = z.union([
+  z.object({ sent: z.boolean() }).strict(),
+  z.object(guestFields).strict(),
+]);
+
+/** Who a reply is from: someone on the list, a new line on it, or nobody. */
+export const replyMatchSchema = z.union([
+  z.object({ guestId: z.string().uuid().nullable() }).strict(),
+  z.object({ add: z.literal(true) }).strict(),
+]);
+
+/** Everyone behind these replies goes on the list at once. */
+export const repliesAddSchema = z.object({ rsvpIds: z.array(z.string().uuid()).min(1).max(MAX_GUESTS_PER_ADD) });
