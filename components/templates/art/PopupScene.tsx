@@ -230,6 +230,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       frontInside.rotation.y = Math.PI;
       frontInside.position.set(W / 2, H / 2, -0.012);
       front.add(frontArt, frontInside);
+      for (const side of [frontArt, frontInside]) side.material.transparent = true; // It fades once open.
 
       // The paper pieces, furthest back drawn first.
       const pieces = popup.pieces
@@ -419,6 +420,11 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
 
         // The front swings wide; the floor folds down a moment after.
         front.rotation.y = -part(p, 0, 0.44) * 2.35;
+        // Fully open, its work is done: it fades and leaves only the card.
+        const gone = part(p, 0.44, 0.72);
+        front.visible = gone < 1;
+        frontArt.castShadow = gone < 0.5;
+        for (const side of [frontArt, frontInside]) side.material.opacity = 1 - gone;
         const fold = part(p, 0.16, 0.74);
         const settle = Math.sin(clamp((p - 0.6) / 0.4) * Math.PI * 2) * (1 - p) * 0.09;
         const a = (Math.PI / 2) * (1 - fold) + settle; // 90° is folded up flat.
