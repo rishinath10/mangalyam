@@ -2384,6 +2384,29 @@ header:has(> .inv-frame-stage){place-content:center}
 }
 
 
+/* ---------- a pop-up card for a cover ----------
+   While the live card is drawn (data-live) the words are pinned to its page
+   by PopupScene, so the box's own place and centring step aside. */
+.art-popup{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;
+  background:radial-gradient(90% 60% at 50% 42%,#FFF6E0,#F7E3B8 62%,#EDCB8C)}
+.art-popup[data-ready]{opacity:1}
+.art-scene[data-popup]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.art-scene[data-popup] .art-scene-img{transform:none !important;animation:none !important}
+.art-scene[data-popup] .art-scene-crest{display:none !important}
+.art-scene[data-popup]{--reveal-delay:1.7s}
+.art-scene[data-popup] .art-scene-label{color:var(--ds-ink);opacity:1}
+.art-scene[data-live] .art-scene-text{left:0;top:0;right:auto;transform-origin:0 0;will-change:transform}
+.art-popup-hint{
+  position:absolute;z-index:3;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);
+  padding:.5rem 1.1rem;border-radius:99px;background:rgba(43,29,16,.72);color:#FFF6E0;font-size:.8rem;white-space:nowrap;
+  opacity:0;transition:opacity .5s ease,transform .5s ease;pointer-events:none;
+}
+.art-popup-hint[data-on]{opacity:1;transform:translate(-50%,0)}
+.inv-popup{transition:opacity .7s ease}
+.inv-popup[data-open]{opacity:0}
+.inv-popup-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.inv-shell[data-live3d] .inv-popup-still{visibility:hidden}
+
 /* ---------- petals and sparks ---------- */
 .art-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .art-particles span{position:absolute;top:-6%;opacity:0;will-change:transform,opacity}

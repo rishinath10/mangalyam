@@ -129,6 +129,9 @@ export function DetailsPanel({
                 onClick={() =>
                   onChange({
                     templateId: family.templateId,
+                    // The preview draws from the resolved design, so it has to
+                    // travel with the choice or the old artwork stays up.
+                    design: family,
                     accentKey: null,
                     fontPairing: null,
                   })

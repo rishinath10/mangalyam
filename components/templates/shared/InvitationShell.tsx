@@ -10,6 +10,10 @@ import { youtubeId } from "@/lib/music";
 
 /** How long the longest opening animation runs before the cover is removed. */
 const COVER_LIFETIME_MS = 1750;
+/** A pop-up card takes this long to stand up; the page waits for it. */
+const POPUP_LIFETIME_MS = 3600;
+/** And there is a card to turn in the hand before the page drifts on. */
+const POPUP_AUTOSCROLL_DELAY_MS = 4500;
 /** The longest a filmed curtain may hold the cover, should it never finish. */
 const FILMED_COVER_CAP_MS = 9000;
 /**
@@ -106,12 +110,14 @@ export function InvitationShell({
   // opening animates somewhere below the fold.
   // A curtain with a film says itself when it has finished (film, crossfade,
   // or the guest's skip); the cap is only there should it never say.
-  const filmed = Boolean((invitation.art ?? invitation.design?.art)?.curtainVideo);
+  const coverArt = invitation.art ?? invitation.design?.art;
+  const filmed = Boolean(coverArt?.curtainVideo);
+  const popup = Boolean(coverArt?.popup);
   useEffect(() => {
     if (!opened) return;
-    const timer = setTimeout(() => setCoverGone(true), filmed ? FILMED_COVER_CAP_MS : COVER_LIFETIME_MS);
+    const timer = setTimeout(() => setCoverGone(true), filmed ? FILMED_COVER_CAP_MS : popup ? POPUP_LIFETIME_MS : COVER_LIFETIME_MS);
     return () => clearTimeout(timer);
-  }, [opened, filmed]);
+  }, [opened, filmed, popup]);
 
   // The drift. Any deliberate input hands control straight back to the guest.
   useEffect(() => {
@@ -169,13 +175,13 @@ export function InvitationShell({
         window.addEventListener(type, stop, { passive: true, once: true });
       }
       frame = requestAnimationFrame(step);
-    }, AUTOSCROLL_DELAY_MS);
+    }, popup ? POPUP_AUTOSCROLL_DELAY_MS : AUTOSCROLL_DELAY_MS);
 
     return () => {
       clearTimeout(begin);
       stop();
     };
-  }, [coverGone, live, invitation.opening.autoScroll]);
+  }, [coverGone, live, popup, invitation.opening.autoScroll]);
 
   function toggleMusic() {
     const m = music();

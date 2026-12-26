@@ -179,6 +179,40 @@ export interface TemplateArt {
    * cannot (or should not) draw the 3D.
    */
   depth?: DepthArt;
+  /**
+   * A cover that is a pop-up card, drawn live in 3D (art/PopupScene): closed
+   * until the tap, then its paper pieces stand up. It brings its own opening.
+   * `scene` is the still of the card open.
+   */
+  popup?: PopupArt;
+}
+
+/** The parts of a pop-up card. Sizes are in card units: it is 2.3 wide, 3.45 tall. */
+export interface PopupArt {
+  /** The still of the card closed, shown until the 3D is ready. */
+  closed: string;
+  /** Printed on the page behind, on the floor, and on the front. */
+  sky: string;
+  floor: string;
+  coverArt: string;
+  /** The front's colour when the invitation has no accent of its own. */
+  cover: string;
+  pieces: PopupPiece[];
+  steam?: { x: number; y: number; z: number };
+  fire?: { x: number; y: number; z: number; r: number };
+  petals: string[];
+}
+
+export interface PopupPiece {
+  src: string;
+  /** Across from the middle, and forward from the page behind. */
+  x: number;
+  z: number;
+  h: number;
+  flip?: boolean;
+  /** Hung from the page behind at this height, instead of standing on the floor. */
+  hang?: boolean;
+  y?: number;
 }
 
 /**

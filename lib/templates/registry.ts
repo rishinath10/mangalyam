@@ -1045,7 +1045,73 @@ const DEPTH_FAMILIES: TemplateManifest[] = [
   },
 ];
 
-export const TEMPLATE_MANIFESTS: TemplateManifest[] = [...PAINTED_FAMILIES, ...JEWEL_FAMILIES, ...DEPTH_FAMILIES];
+/**
+ * Pop-up cards: the cover is a paper card drawn live in 3D (art/PopupScene)
+ * that opens and stands up on the tap. Add-ons, like the depth families.
+ */
+const POPUP_FAMILIES: TemplateManifest[] = [
+  {
+    templateId: "popup-pongal-01",
+    name: "Pongal Pop-up",
+    tagline: "A paper card that stands up in your hand",
+    eventTypes: ["community_event", "housewarming", "home_pooja", "custom"],
+    sections: FULL_SECTIONS,
+    features: { music: true, countdown: true },
+    accents: [
+      { key: "turmeric", name: "Turmeric", hex: "#B9780F" },
+      { key: "sugarcane", name: "Sugarcane", hex: "#6B2F4A" },
+      { key: "banana-leaf", name: "Banana leaf", hex: "#3F7A3A" },
+      { key: "kumkum", name: "Kumkum", hex: "#A3202E" },
+      { key: "brass", name: "Brass", hex: "#96741F" },
+    ],
+    defaultAccentKey: "kumkum",
+    ceremonyAccentKeys: {},
+    fontPairings: ["classic", "inscribed", "fine"],
+    defaultFontPairing: "classic",
+    tokens: {
+      surface: "#FAF3E3",
+      surfaceAlt: "#F3E3C2",
+      ink: "#2B1D10",
+      inkMuted: "#7A5F43",
+      rule: "#E0C48F",
+      brand: "#8A4B12",
+      brandDeep: "#5A2E0B",
+      gold: "#C08A24",
+      radius: "3px",
+      motionIntensity: 1,
+    },
+    art: {
+      scene: "/templates/popup-pongal/scene.webp",
+      sceneThumb: "/templates/popup-pongal/scene-sm.webp",
+      sceneText: { top: 15, bottom: 50, width: 52 },
+      closing: "/templates/pongal/closing.webp",
+      crest: "/templates/pongal/crest.webp",
+      divider: "/templates/pongal/divider.webp",
+      particles: { kind: "petals", colors: ["#F2A01F", "#E8641B", "#F6C445"] },
+      popup: {
+        closed: "/templates/popup-pongal/closed.webp",
+        sky: "/templates/popup-pongal/sky.webp",
+        floor: "/templates/popup-pongal/kolam.webp",
+        coverArt: "/templates/popup-pongal/cover-kolam.webp",
+        cover: "#A3202E",
+        pieces: [
+          { src: "/templates/popup-pongal/garland.webp", x: 0, y: 3.4, h: 0.32, z: 0.07, hang: true },
+          { src: "/templates/popup-pongal/cane.webp", x: -0.9, z: 0.28, h: 2.1, flip: true },
+          { src: "/templates/popup-pongal/cane.webp", x: 0.92, z: 0.34, h: 2.2 },
+          { src: "/templates/popup-pongal/turmeric.webp", x: 0.68, z: 0.72, h: 1.12 },
+          { src: "/templates/popup-pongal/turmeric.webp", x: -0.74, z: 0.8, h: 0.92, flip: true },
+          { src: "/templates/popup-pongal/pot.webp", x: -0.02, z: 1.02, h: 1.2 },
+        ],
+        steam: { x: -0.02, y: 1.18, z: 1.04 },
+        fire: { x: -0.03, y: 0.2, z: 1.03, r: 0.6 },
+        petals: ["#F2A01F", "#E8641B", "#F6C445", "#D8324A"],
+      },
+    },
+    built: true,
+  },
+];
+
+export const TEMPLATE_MANIFESTS: TemplateManifest[] = [...PAINTED_FAMILIES, ...JEWEL_FAMILIES, ...DEPTH_FAMILIES, ...POPUP_FAMILIES];
 
 export const DEFAULT_TEMPLATE_ID = "malligai-01";
 export const WEDDING_TEMPLATE_ID = "kalyana-mandapam-01";

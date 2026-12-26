@@ -19,6 +19,7 @@ import { EventCard } from "./EventCard";
 import { KolamSection } from "./Kolam";
 import { Particles } from "./Particles";
 import { DepthScene } from "./DepthScene";
+import { PopupScene } from "./PopupScene";
 import { Crest } from "./Crest";
 import { Divider } from "./Divider";
 import { Ground } from "./Ground";
@@ -160,6 +161,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       // move (no settle) and its lines rise only once the film has stopped.
       data-filmed={art.curtainVideo ? "" : undefined}
       data-depth={art.depth ? "" : undefined}
+      data-popup={art.popup ? "" : undefined}
       style={
         {
           ...(art.sceneText
@@ -179,6 +181,8 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       {/* Drawn live over the still once it is ready; the still stays for any
           phone that cannot draw it. */}
       {art.depth && <DepthScene depth={art.depth} glide={invitation.opening.style === "glide"} />}
+
+      {art.popup && <PopupScene popup={art.popup} accent={invitation.accentColor} />}
 
       {art.particles && <Particles particles={art.particles} />}
 

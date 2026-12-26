@@ -23,6 +23,8 @@ const DEPTH_OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
   { value: "kolam", name: "Kolam", hint: "A pulli kolam draws itself, then opens." },
 ];
 
+const isPopup = (templateId?: string) => Boolean(templateId && getManifest(templateId).art?.popup);
+
 function openingsFor(templateId?: string) {
   return templateId && getManifest(templateId).art?.depth ? [...DEPTH_OPENINGS, ...OPENINGS] : OPENINGS;
 }
@@ -69,24 +71,27 @@ export function SettingsPanel({
 
   return (
     <div style={{ display: "grid", gap: "1rem" }}>
-      <fieldset className="opening-pick">
-        <legend>How the invitation opens</legend>
-        <div>
-          {openingsFor(templateId).map((option) => (
-            <label key={option.value} data-on={settings.openingStyle === option.value || undefined}>
-              <input
-                type="radio"
-                name="openingStyle"
-                value={option.value}
-                checked={settings.openingStyle === option.value}
-                onChange={() => onChange({ openingStyle: option.value })}
-              />
-              <b>{option.name}</b>
-              <span>{option.hint}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {/* A pop-up card opens as itself, so there is nothing to choose. */}
+      {!isPopup(templateId) && (
+        <fieldset className="opening-pick">
+          <legend>How the invitation opens</legend>
+          <div>
+            {openingsFor(templateId).map((option) => (
+              <label key={option.value} data-on={settings.openingStyle === option.value || undefined}>
+                <input
+                  type="radio"
+                  name="openingStyle"
+                  value={option.value}
+                  checked={settings.openingStyle === option.value}
+                  onChange={() => onChange({ openingStyle: option.value })}
+                />
+                <b>{option.name}</b>
+                <span>{option.hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <Input
         id="openingText"

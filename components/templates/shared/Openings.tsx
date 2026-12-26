@@ -273,6 +273,21 @@ function KolamOpening(props: OpeningProps) {
   );
 }
 
+/**
+ * The pop-up card, closed. The card itself is the live scene underneath
+ * (art/PopupScene); this is the seal on its front, over a still of the closed
+ * card until that scene is drawn. Where it never is, the still fades on the tap.
+ */
+function PopupCard(props: OpeningProps & { closed: string }) {
+  return (
+    <div className="inv-cover inv-popup" data-open={props.open || undefined}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="inv-popup-still" src={props.closed} alt="" aria-hidden="true" />
+      <Seal {...props} />
+    </div>
+  );
+}
+
 const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil, glide: Glide, kolam: KolamOpening } as const;
 
 /**
@@ -283,6 +298,7 @@ const OPENINGS = { doors: Doors, envelope: Envelope, veil: Veil, glide: Glide, k
 export function Opening(props: OpeningProps) {
   const art = props.invitation.art ?? props.invitation.design?.art;
   if (art?.curtain) return <Curtain {...props} curtain={art.curtain} video={art.curtainVideo} mark={art.curtainMark} />;
+  if (art?.popup) return <PopupCard {...props} closed={art.popup.closed} />;
   const Component = OPENINGS[props.invitation.opening.style] ?? Doors;
   return <Component {...props} />;
 }

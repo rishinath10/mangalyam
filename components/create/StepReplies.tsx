@@ -20,6 +20,8 @@ const DEPTH_OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
   { value: "kolam", name: "Kolam", hint: "A pulli kolam draws itself, then opens." },
 ];
 
+const isPopup = (templateId?: string) => Boolean(templateId && getManifest(templateId).art?.popup);
+
 function openingsFor(templateId?: string) {
   return templateId && getManifest(templateId).art?.depth ? [...DEPTH_OPENINGS, ...OPENINGS] : OPENINGS;
 }
@@ -59,27 +61,30 @@ export function StepReplies({
 
   return (
     <div className="wz-fields">
-      <fieldset className="opening-pick">
-        <legend>How it opens</legend>
-        <div>
-          {openingsFor(draft.templateId).map((option) => (
-            <label key={option.value} data-on={settings.openingStyle === option.value || undefined}>
-              <input
-                type="radio"
-                name="openingStyle"
-                value={option.value}
-                checked={settings.openingStyle === option.value}
-                onChange={() => set({ openingStyle: option.value })}
-              />
-              <b>{option.name}</b>
-              <span>{option.hint}</span>
-            </label>
-          ))}
-        </div>
-        <p className="dim wz-hint">
-          Tap the seal in the preview to watch it. It replays every time.
-        </p>
-      </fieldset>
+      {/* A pop-up card opens as itself, so there is nothing to choose. */}
+      {!isPopup(draft.templateId) && (
+        <fieldset className="opening-pick">
+          <legend>How it opens</legend>
+          <div>
+            {openingsFor(draft.templateId).map((option) => (
+              <label key={option.value} data-on={settings.openingStyle === option.value || undefined}>
+                <input
+                  type="radio"
+                  name="openingStyle"
+                  value={option.value}
+                  checked={settings.openingStyle === option.value}
+                  onChange={() => set({ openingStyle: option.value })}
+                />
+                <b>{option.name}</b>
+                <span>{option.hint}</span>
+              </label>
+            ))}
+          </div>
+          <p className="dim wz-hint">
+            Tap the seal in the preview to watch it. It replays every time.
+          </p>
+        </fieldset>
+      )}
 
       <Input
         id="openingText"
