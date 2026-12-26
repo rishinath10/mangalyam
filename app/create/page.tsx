@@ -9,12 +9,16 @@ import { CreateWizard } from "@/components/create/CreateWizard";
 import { allManifestsOrCoded } from "@/lib/templates/design-store";
 import { DesignsProvider } from "@/components/templates/DesignsProvider";
 
-export const metadata = {
-  title: "Create your invitation",
-  description:
-    "Build your e-invitation for any event — wedding, naming ceremony, housewarming, temple consecration — and see it working before you sign up. Pay only when you are ready to send it.",
-  alternates: { canonical: "/create" },
-};
+export function generateMetadata() {
+  const free = freeUntilLabel();
+  return {
+    title: "Create your invitation",
+    description: `Build your e-invitation for a wedding, naming ceremony, housewarming or any event, as a flat or 3D pop-up card, and see it working before you sign up. ${
+      free ? `Free to publish until ${free}.` : "Pay only when you are ready to send it."
+    }`,
+    alternates: { canonical: "/create" },
+  };
+}
 
 /**
  * The create flow is deliberately outside /dashboard: it is reachable without

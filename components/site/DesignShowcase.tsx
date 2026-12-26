@@ -1,11 +1,13 @@
 "use client";
 
 import { Mascot } from "@/components/mascot/Mascot";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { EventType } from "@prisma/client";
 import { DesignCard } from "@/components/site/DesignCard";
+import { KindTabs } from "@/components/templates/KindTabs";
+import { kindOf, type DesignKind } from "@/lib/templates/kinds";
 import { composeInvitationJson, type InvitationSource } from "@/lib/invitation/compose";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import type { TemplateManifest } from "@/lib/templates/types";
@@ -126,10 +128,31 @@ export function DesignShowcase({
   sampleDate: string;
 }) {
   const [chosen, setChosen] = useState(designs[0]?.templateId ?? "");
+  const [kind, setKind] = useState<DesignKind>(designs[0] ? kindOf(designs[0]) : "flat");
+  const shown = designs.filter((d) => kindOf(d) === kind);
   // The shelf hides its scrollbar, so a mouse needs these to move along it.
   const shelf = useRef<HTMLDivElement>(null);
   const slide = (dir: number) =>
     shelf.current?.scrollBy({ left: dir * shelf.current.clientWidth * 0.8, behavior: "smooth" });
+  const pickKind = useCallback(
+    (next: DesignKind) => {
+      setKind(next);
+      const first = designs.find((d) => kindOf(d) === next);
+      if (first) setChosen(first.templateId);
+      shelf.current?.scrollTo({ left: 0 });
+    },
+    [designs],
+  );
+  // "See the 3D cards", from anywhere on the site, opens on them.
+  useEffect(() => {
+    const TO = "#designs-3d";
+    if (location.hash === TO) pickKind("popup");
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.(`a[href$="${TO}"]`)) pickKind("popup");
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [pickKind]);
   const [near, setNear] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -161,8 +184,9 @@ export function DesignShowcase({
   if (!design || !invitation) return null;
 
   return (
-    <div className="show" ref={ref}>
-      <div className="show-rail">
+    <div className="show" ref={ref} id="designs-3d">
+      <KindTabs designs={designs} kind={kind} onKind={pickKind} />
+      <div className="show-rail" data-few={shown.length <= 6 || undefined}>
       <button type="button" className="show-arrow" data-dir="prev" onClick={() => slide(-1)} aria-label="Previous designs">
         ‹
       </button>
@@ -170,7 +194,7 @@ export function DesignShowcase({
         ›
       </button>
       <div className="show-shelf" ref={shelf} role="radiogroup" aria-label="Designs">
-        {designs.map((d) => {
+        {shown.map((d) => {
           const wedding = d.eventTypes.includes("wedding");
           const occasion = d.eventTypes.find((t) => t !== "custom") ?? "custom";
           return (
@@ -212,7 +236,7 @@ export function DesignShowcase({
         <div className="show-about">
           <p className="kick">A real invitation, not a picture of one</p>
           <h3>{design.name}</h3>
-          <p className="muted">{design.tagline}. Tap the seal and scroll, exactly as your guests will.</p>
+          <p className="muted">{design.tagline}. Tap the seal and {kind === "popup" ? "watch it stand up, then drag to look around" : "scroll, exactly as your guests will"}.</p>
           <ul className="show-swatches" aria-label={`${design.name} accent colours`}>
             {design.accents.map((a) => (
               <li key={a.key} title={a.name}>

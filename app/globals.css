@@ -520,6 +520,25 @@ section[id],header[id]{scroll-margin-top:112px}
 .dsn--big .dsn-cn{font-size:2rem}
 .dsn-rule{width:104px;height:12px;margin-top:1rem;opacity:.8}
 .dsn-bar{display:block;width:44px;height:2px;margin-top:1rem}
+/* ---------- flat or 3D ---------- */
+.kind{margin-bottom:.9rem}
+.kind-tabs{display:inline-flex;flex-wrap:wrap;gap:.3rem;padding:.3rem;border-radius:99px;border:1px solid var(--edge);background:var(--glass)}
+.kind-tabs button{
+  min-height:42px;padding:.4rem 1.1rem;border:0;border-radius:99px;background:none;color:var(--ink-2);
+  font:inherit;font-size:var(--t-sm);cursor:pointer;white-space:nowrap;transition:background .25s,color .25s;
+}
+.kind-tabs button small{opacity:.65;margin-left:.2rem;font-variant-numeric:tabular-nums lining-nums}
+.kind-tabs button:hover{color:var(--ink-1)}
+.kind-tabs button[aria-pressed="true"]{background:var(--gold);color:#2C1B04;font-weight:500}
+.kind-note{margin-top:.55rem;font-size:var(--t-xs);color:var(--ink-3)}
+/* A few cards that all fit need no arrows, and sit in the middle. */
+@media(min-width:1060px){
+  .show-rail[data-few] .show-shelf{justify-content:center}
+}
+.show .kind{text-align:center;margin-bottom:-.4rem}
+.show .kind-note{font-size:var(--t-sm)}
+@media(max-width:420px){.kind-tabs button{padding:.4rem .8rem}}
+
 /* ---------- the design showcase ----------
    A row of every design, and a phone running the chosen one. */
 .show{display:grid;gap:clamp(1.6rem,3vw,2.4rem)}
@@ -2857,6 +2876,7 @@ a.cer-tile::after{content:"Start →";font-size:.72rem;letter-spacing:.08em;colo
 .show-arrow[data-dir="prev"]{left:-14px}
 .show-arrow[data-dir="next"]{right:-14px}
 @media (hover:hover) and (pointer:fine){.show-arrow{display:inline-flex}}
+@media (min-width:1060px){.show-rail[data-few] .show-arrow{display:none}}
 
 /* The home page demo phone must never trap a thumb. Its scroll hands off to
    the page at either end, and on a phone it is short enough to leave page

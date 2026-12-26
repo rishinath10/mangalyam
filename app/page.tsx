@@ -23,7 +23,7 @@ import { DesignShowcase } from "@/components/site/DesignShowcase";
 import { Arrow, Tick } from "@/components/site/Icons";
 import { priceSen, priceLabel } from "@/lib/pricing";
 import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
-import { OPENING_STYLES } from "@/lib/validation";
+import { kindOf, openingCount } from "@/lib/templates/kinds";
 import { Particles } from "@/components/site/Particles";
 import { Reveal } from "@/components/site/Reveal";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -37,20 +37,31 @@ import { featuredVendors } from "@/lib/vendor-store";
  * beside the price rather than as a bigger box next to it.
  */
 const INCLUDED = [
-  "Every design, every accent and lettering pairing",
+  "Every design, flat or 3D, in every colour and lettering",
   "Unlimited RSVPs and a live headcount",
   "Gallery, timeline, countdown and background music",
   "WhatsApp sharing, and edits after you publish",
+  "Guest list, and a checklist for weddings",
 ];
 
-const FAQ = [
+/** What the answers about paying depend on, so they change on the day the offer ends. */
+type Offer = { price: string | null; freeUntil: string | null; paidFrom: string | null };
+
+const faqFor = ({ price, freeUntil, paidFrom }: Offer) => [
   {
     q: "Do I have to pay before I see my invitation?",
-    a: "No. Choose a design, fill in your details and open the real invitation on your phone first. You only pay when you publish it for your guests.",
+    a: "No. Choose a design, fill in your details and open the real invitation on your phone first. " +
+      (freeUntil
+        ? `Publishing is free until ${freeUntil}, and an invitation published by then stays free.${price && paidFrom ? ` From ${paidFrom} it is ${price} for one invitation.` : ""}`
+        : "You only pay when you publish it for your guests."),
   },
   {
     q: "Is everything really included in one price?",
-    a: "Yes. Every design, music, gallery, schedule, countdown, gift details and unlimited RSVPs are in the one price. There is no premium tier and nothing to add on.",
+    a: "Yes. Every design, flat or 3D, with music, gallery, schedule, countdown, gift details and unlimited RSVPs. There is no premium tier and nothing to add on.",
+  },
+  {
+    q: "What is a 3D pop-up card?",
+    a: "An invitation that opens like a paper pop-up card. The guest taps the seal, the front swings open and the scene stands up: a mandapam, a rose arch, a cradle. They can drag to look around it. It opens from the same WhatsApp link, with no app. A phone that cannot show 3D gets a picture of the open card instead.",
   },
   {
     q: "Can you design and build it for us?",
@@ -93,21 +104,21 @@ const FAQ = [
  * families by wedding ceremonies — arithmetic the pivot invalidated and
  * nobody would have noticed. It now counts what a customer actually chooses
  * between: for each design, its own palette times the lettering shortlist,
- * times the openings. Add a design or retune a palette and the headline
+ * times the ways that design can open. Add a design or retune a palette and the headline
  * follows on its own.
  */
 function distinctLooks(designs: TemplateManifest[]): number {
-  return (
-    designs.reduce((n, d) => n + d.accents.length * d.fontPairings.length, 0) *
-    OPENING_STYLES.length
-  );
+  return designs.reduce((n, d) => n + d.accents.length * d.fontPairings.length * openingCount(d), 0);
 }
 
-/** "Two", "Three" — a gallery heading counts in words, not figures. */
-const COUNT_WORDS = [
+/** "Two", "Twenty-two" — a gallery heading counts in words, not figures. */
+const ONES = [
   "No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
+  "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen",
 ];
-const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+const countWord = (n: number) =>
+  ONES[n] ?? (n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10].toLowerCase()}` : "") : String(n));
 
 /**
  * Custom quotes arrive over WhatsApp, which is where this audience actually
@@ -117,6 +128,13 @@ const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
  */
 const ORG_HREF = whatsappLink("Hi Mangalyam, we're an organisation / NGO and would like invitations or a registration page for our event.");
 const CUSTOM_HREF = whatsappLink("Hi Mangalyam, I'd like you to design and build our invitation for us.");
+
+/** Three steps from the real wedding checklist, for the same picture. */
+const STEPS_SHOWN = [
+  { t: "Book the hall or temple", done: true },
+  { t: "Order the thali to the family’s own design", done: true },
+  { t: "Order the garlands (maalai) and jasmine", done: false },
+];
 
 /** The sample guest list shown in the My Wedding section. Made-up people. */
 const GUESTS = [
@@ -135,7 +153,7 @@ function priceSenOrNull(): number | null {
 }
 
 /** What Google reads about us: who we are, what we sell, and the FAQ. */
-function structuredData(sen: number | null) {
+function structuredData(sen: number | null, faq: ReturnType<typeof faqFor>) {
   const url = `https://${COMPANY.site}`;
   return {
     "@context": "https://schema.org",
@@ -161,7 +179,7 @@ function structuredData(sen: number | null) {
       },
       {
         "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
       },
     ],
   };
@@ -173,6 +191,7 @@ export default async function HomePage() {
   const freeUntil = freeUntilLabel();
   const paidFrom = paidFromLabel();
   const signedIn = Boolean(session?.user);
+  const FAQ = faqFor({ price, freeUntil, paidFrom });
 
   // Everything a customer can actually choose, designs added from the admin
   // side included — a gallery that advertises only what is written in code
@@ -194,6 +213,8 @@ export default async function HomePage() {
     .filter((d): d is NonNullable<typeof d> => Boolean(d));
   if (heroCards.length < 3) heroCards.splice(0, heroCards.length, ...painted.slice(0, 3));
   const [sideA, heroMain, sideB] = heroCards;
+  const popups = painted.filter((d) => kindOf(d) === "popup");
+  const passing = [...popups, ...painted.filter((d) => kindOf(d) === "flat")];
   const showcase = [...designs].sort(
     (x, y) => Number(Boolean(y.art?.scene)) - Number(Boolean(x.art?.scene)),
   );
@@ -209,7 +230,7 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         // Escaped so a "<" in any text can never close the script tag early.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(priceSenOrNull())).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(priceSenOrNull(), FAQ)).replace(/</g, "\\u003c") }}
       />
       <SiteBanner />
       <SiteNav signedIn={signedIn} />
@@ -232,20 +253,22 @@ export default async function HomePage() {
               </h1>
               <p className="hero-lede">
                 Weddings, naming ceremonies, housewarmings, temple consecrations and
-                open houses. One link, sent on WhatsApp, that opens like a card and
-                counts its own replies.
+                open houses. Choose a flat card or a 3D one that pops up as it opens.
+                One link on WhatsApp, and the replies count themselves.
               </p>
-              <p className="hero-promise">Design it free. Pay only when you&rsquo;re happy.</p>
+              <p className="hero-promise">
+                {freeUntil ? "Design it free. Publish it free, too." : <>Design it free. Pay only when you&rsquo;re happy.</>}
+              </p>
               <div className="hero-cta">
                 <Link className="btn btn-gold" href="/create">
                   Create your invitation <Arrow />
                 </Link>
-                <Link className="hero-more" href="#designs">
-                  See it open
+                <Link className="hero-more" href={popups.length ? "#designs-3d" : "#designs"}>
+                  {popups.length ? "See the 3D cards" : "See it open"}
                 </Link>
               </div>
               <ul className="hero-trust" aria-label="Why families choose Mangalyam">
-                <li>Try before you pay</li>
+                <li>{freeUntil ? "No payment needed" : "Try before you pay"}</li>
                 <li>{price && !freeUntil ? `${price}, everything included` : "Everything included"}</li>
                 <li>No subscription</li>
                 <li>Live in minutes</li>
@@ -262,17 +285,17 @@ export default async function HomePage() {
         </header>
 
         {/* ---------- every design, passing by ---------- */}
-        {painted.length > 3 && <DesignMarquee designs={painted} />}
+        {painted.length > 3 && <DesignMarquee designs={passing} />}
 
         {/* ---------- designs ---------- */}
         <section className="sec tone-cream lp" id="designs">
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Choose your card</p>
-              <h2 data-split>{countWord(designs.length)} designs, painted not decorated</h2>
+              <h2 data-split>{countWord(designs.length)} designs{popups.length > 0 && ", flat and 3D"}</h2>
               <p>
-                Pick one and open it. Every design recolours to the day, from
-                kumkum for a muhurtham to mango-leaf green for a housewarming.
+                Pick one and open it, just as your guests will. Every design recolours to
+                the day, from kumkum for a muhurtham to mango-leaf green for a housewarming.
               </p>
             </div>
             {/* Painted families lead; anything without a painting follows. */}
@@ -329,6 +352,25 @@ export default async function HomePage() {
                 <h3>Painted, not templated</h3>
                 <p>Hand-painted designs in kumkum, temple gold and Kanchipuram silk. Every one recolours to your day.</p>
               </div>
+              {popups.length > 2 && (
+                <div className="lp-b lp-b--row lp-pop rv">
+                  <div className="lp-pop-say">
+                    <p className="kick">New</p>
+                    <h3>3D cards that stand up</h3>
+                    <p>
+                      Tap the seal and the scene rises from the page, like a paper pop-up card.
+                      Your guests can drag to look around it. Included in the same price.
+                    </p>
+                    <Link className="btn btn-line" href="#designs-3d">See the 3D cards <Arrow /></Link>
+                  </div>
+                  <div className="lp-pop-pics" aria-hidden="true">
+                    {popups.slice(0, 5).map((d) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={d.templateId} src={d.art?.sceneThumb ?? d.art?.scene} alt="" loading="lazy" decoding="async" width={360} height={640} />
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="lp-b lp-b--row rv">
                 <h3>And the rest of it</h3>
                 <ul>
@@ -376,15 +418,17 @@ export default async function HomePage() {
             <div className="lp-panel tone-dark lp-plan rv">
               <div>
                 <p className="kick">Free with your invitation</p>
-                <h2 data-split>Your guest list, sorted</h2>
+                <h2 data-split>Your guest list and checklist, sorted</h2>
                 <p>
                   Publish your invitation and a guest list comes with it. Add both
                   sides of the family, send each person the link on WhatsApp, and see
-                  who has not replied yet.
+                  who has not replied yet. For a wedding there is a checklist too, from
+                  booking the hall to the day itself.
                 </p>
                 <ul className="lp-ticks">
                   <li><Tick /><span>Replies are matched to your list for you</span></li>
                   <li><Tick /><span>Bride&rsquo;s side and groom&rsquo;s side, counted apart</span></li>
+                  <li><Tick /><span>Wedding steps in Tamil custom, dated from your muhurtham</span></li>
                   <li><Tick /><span>Only you can see it</span></li>
                 </ul>
                 <Link className="btn btn-gold" href="/create">Start with an invitation <Arrow /></Link>
@@ -400,6 +444,13 @@ export default async function HomePage() {
                     <i>{g.n[0]}</i>
                     <span><b>{g.n}</b><small>{g.side} · {g.c} people</small></span>
                     <em data-yes={g.s === "Coming" ? "" : undefined}>{g.s}</em>
+                  </div>
+                ))}
+                <p className="lp-todo-head">Wedding checklist</p>
+                {STEPS_SHOWN.map((s) => (
+                  <div key={s.t} className="lp-todo" data-done={s.done || undefined}>
+                    <i><Tick /></i>
+                    <span>{s.t}</span>
                   </div>
                 ))}
               </div>
@@ -461,8 +512,8 @@ export default async function HomePage() {
                   <h2 data-split>Free until {withFigures(freeUntil)}.</h2>
                   <p>
                     Publish your invitation before then and it is yours — it stays
-                    live after the offer ends, with everything included. No card
-                    asked for, no subscription.
+                    live after the offer ends, with everything included. No bank card
+                    needed, no subscription.
                   </p>
                 </>
               ) : (

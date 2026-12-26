@@ -42,6 +42,7 @@ export function SiteFooter() {
           <h4>{COMPANY.brand}</h4>
           <ul>
             <li><Link href="/#designs">All designs</Link></li>
+            <li><Link href="/#designs-3d">3D pop-up cards</Link></li>
             <li><Link href="/#how">How it works</Link></li>
             <li><Link href="/#pricing">Pricing</Link></li>
             <li><Link href="/vendors">Vendors</Link></li>

@@ -6,7 +6,7 @@ import type { TemplateManifest } from "@/lib/templates/types";
 
 const STEPS = [
   { h: "Tell us who is celebrating", p: "Names, date and place. Your invitation builds itself beside you as you answer." },
-  { h: "Pick a painting, make it yours", p: "Change the colours, the lettering, the music and the words. Add your photo if you like." },
+  { h: "Pick a card, make it yours", p: "Flat or 3D. Change the colours, the lettering, the music and the words. Add your photo if you like." },
   { h: "Send one link on WhatsApp", p: "It arrives with a preview card. Nobody has to download anything." },
   { h: "Watch the replies come in", p: "Guests answer in one tap. The head count adds itself up." },
 ];

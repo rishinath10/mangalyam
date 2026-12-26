@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { KindTabs } from "@/components/templates/KindTabs";
+import { kindOf } from "@/lib/templates/kinds";
 import { FONT_PAIRINGS, isFontPairingKey } from "@/lib/templates/fonts";
 import { accentFromManifest } from "@/lib/templates/registry";
 import { useFamilies, useManifest } from "@/components/templates/DesignsProvider";
@@ -20,6 +23,9 @@ export function StepDesign({
 }) {
   const families = useFamilies(draft.eventType);
   const manifest = useManifest(draft.templateId);
+  // Opens on the kind they already have, and only then is it theirs to flip.
+  const [picked, setKind] = useState(kindOf(manifest));
+  const kind = families.some((f) => kindOf(f) === picked) ? picked : "flat";
   const inherited = accentFromManifest(manifest, draft.ceremonyType, null);
   const pairing =
     draft.fontPairing && isFontPairingKey(draft.fontPairing)
@@ -30,9 +36,10 @@ export function StepDesign({
     <div className="wz-fields">
       {families.length > 1 ? (
         <div>
-          <span className="field-label">Design family</span>
+          <span className="field-label">Design</span>
+          <KindTabs designs={families} kind={kind} onKind={setKind} />
           <div className="fam-grid">
-            {families.map((family) => (
+            {families.filter((f) => kindOf(f) === kind).map((family) => (
               <button
                 key={family.templateId}
                 type="button"
@@ -74,8 +81,8 @@ export function StepDesign({
         </div>
       ) : (
         <p className="dim wz-note">
-          <b>{manifest.name}</b> — {manifest.tagline}. It is the family this
-          occasion is set in.
+          <b>{manifest.name}</b> — {manifest.tagline}. It is the design made
+          for this occasion.
         </p>
       )}
 

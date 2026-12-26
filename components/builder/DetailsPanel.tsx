@@ -14,6 +14,8 @@ import { splitHostNames } from "@/lib/format";
 import { FONT_PAIRINGS, isFontPairingKey } from "@/lib/templates/fonts";
 import { accentFromManifest } from "@/lib/templates/registry";
 import { useFamilies, useManifest } from "@/components/templates/DesignsProvider";
+import { KindTabs } from "@/components/templates/KindTabs";
+import { kindOf } from "@/lib/templates/kinds";
 import type { InvitationSource } from "@/lib/invitation/compose";
 
 type Patch = Partial<InvitationSource>;
@@ -48,6 +50,9 @@ export function DetailsPanel({
       all.findIndex((x) => x.templateId === m.templateId) === i,
   );
   const families = [...extras, ...offered];
+  // Opens on the kind of card they already have.
+  const [picked, setKind] = useState(kindOf(manifest));
+  const kind = families.some((f) => kindOf(f) === picked) ? picked : "flat";
   // What the accent lands on with nothing chosen: the ceremony's own swatch,
   // else the family default (CLAUDE.md Sections 4.4 and 7).
   const inherited = accentFromManifest(manifest, source.ceremonyType, null);
@@ -116,8 +121,9 @@ export function DetailsPanel({
       {families.length > 1 && (
         <div>
           <span className="field-label">Design</span>
+          <KindTabs designs={families} kind={kind} onKind={setKind} />
           <div className="chiprow">
-            {families.map((family) => (
+            {families.filter((f) => kindOf(f) === kind).map((family) => (
               <button
                 key={family.templateId}
                 type="button"

@@ -85,7 +85,7 @@ const karla = localFont({
 });
 
 const DESCRIPTION =
-  "Digital wedding and event invitations for Malaysian Indian families — Muhurtham, Nalangu, Valaikappu, naming ceremonies, housewarmings and more. Design it free, share on WhatsApp, track RSVPs. One price, everything included.";
+  "Digital wedding and event invitations for Malaysian Indian families: Muhurtham, Nalangu, Valaikappu, naming ceremonies and more. Flat or 3D pop-up cards, shared on WhatsApp, with RSVPs counted for you.";
 const TITLE = `Indian Wedding & Event E-Invitations in Malaysia | ${COMPANY.brand}`;
 
 export const metadata: Metadata = {

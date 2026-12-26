@@ -43,7 +43,7 @@ export const STEPS: WizardStep[] = [
     id: "design",
     name: "Design",
     heading: "Choose the look",
-    blurb: "A family, a colour and a set of letterforms. The preview follows along.",
+    blurb: "Flat or 3D, then your colour and lettering. The preview follows along.",
     blocker: () => null,
   },
   {

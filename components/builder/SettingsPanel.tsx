@@ -7,6 +7,7 @@ import { splitHostNames } from "@/lib/format";
 import type { InvitationSource } from "@/lib/invitation/compose";
 import type { OpeningStyle } from "@prisma/client";
 import { getManifest } from "@/lib/templates/registry";
+import { kindOf } from "@/lib/templates/kinds";
 
 type Settings = InvitationSource["settings"];
 
@@ -17,13 +18,13 @@ const OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
   { value: "veil", name: "Veil", hint: "A soft blur lifts. The quietest of the three." },
 ];
 
-/** Only the 3D designs offer these: the glide needs a scene to move through. */
+/** Only the designs with depth offer these: the glide needs a scene to move through. */
 const DEPTH_OPENINGS: { value: OpeningStyle; name: string; hint: string }[] = [
   { value: "glide", name: "Glide in", hint: "The camera moves into the scene as the plants part." },
   { value: "kolam", name: "Kolam", hint: "A pulli kolam draws itself, then opens." },
 ];
 
-const isPopup = (templateId?: string) => Boolean(templateId && getManifest(templateId).art?.popup);
+const isPopup = (templateId?: string) => Boolean(templateId && kindOf(getManifest(templateId)) === "popup");
 
 function openingsFor(templateId?: string) {
   return templateId && getManifest(templateId).art?.depth ? [...DEPTH_OPENINGS, ...OPENINGS] : OPENINGS;
