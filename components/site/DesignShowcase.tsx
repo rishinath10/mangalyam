@@ -10,6 +10,16 @@ import { composeInvitationJson, type InvitationSource } from "@/lib/invitation/c
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import type { TemplateManifest } from "@/lib/templates/types";
 
+function EmptyPhone() {
+  return (
+    <div className="phone">
+      <div className="phone-screen">
+        <div className="phone-scroll" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * The real renderer, and everything it drags in, only once the section is
  * near the screen. The landing page is read by far more people than ever
@@ -18,7 +28,9 @@ import type { TemplateManifest } from "@/lib/templates/types";
  */
 const PreviewPane = dynamic(
   () => import("@/components/builder/PreviewPane").then((m) => m.PreviewPane),
-  { ssr: false },
+  // The same empty phone while it downloads: with nothing here the page shrank
+  // by a whole phone and grew back, mid-scroll.
+  { ssr: false, loading: EmptyPhone },
 );
 
 const SAMPLE_COUPLE = "Ashwin & Kalyani";
@@ -194,11 +206,7 @@ export function DesignShowcase({
             // Keyed by design: a new choice is a new invitation, sealed again.
             <PreviewPane key={design.templateId} invitation={invitation} slug={invitation.slug} />
           ) : (
-            <div className="phone">
-              <div className="phone-screen">
-                <div className="phone-scroll" />
-              </div>
-            </div>
+            <EmptyPhone />
           )}
         </div>
         <div className="show-about">

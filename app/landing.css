@@ -14,6 +14,11 @@
 .lp.tone-cream + #how.lp{padding-top:0}
 #how + .lp.tone-cream{padding-top:var(--sec)}
 
+/* Nothing worth blurring lies behind these, and blurring it cost frames. */
+.lp .t,.lp .btn-line,.hero .t{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Set by the page motion on anything scrolled out of sight. */
+[data-asleep] *{animation-play-state:paused !important}
+
 /* ---------- hero ---------- */
 .hero h1{font-size:clamp(2.8rem,5.7vw,5.2rem);line-height:.98;letter-spacing:-.02em}
 .lp-stage{position:relative;display:grid;place-items:center;height:clamp(440px,50vw,640px)}
@@ -131,7 +136,7 @@
 .lp-pops i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1E6B4A;color:#fff;font-style:normal;font-size:.72rem}
 @keyframes lp-pops{0%{opacity:0;transform:translateY(22px) scale(.95)}8%,86%{opacity:1;transform:none}95%,100%{opacity:0;transform:none}}
 .lp-count{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;width:100%;text-align:center;font-size:.68rem;color:var(--ink-3)}
-.lp-count b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1;color:#5b1224;margin-bottom:.35rem}
+.lp-count b{font-variant-numeric:lining-nums tabular-nums;display:block;font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1;color:#5b1224;margin-bottom:.35rem}
 .lp-music{gap:1.2rem}
 .lp-disc{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#FAF5EA 0 6%,#C9A227 7% 26%,transparent 27%),repeating-radial-gradient(circle,#2a0711 0 2px,#4a0d1c 3px 5px);animation:hero-drift 9s linear infinite}
 .lp-bars{display:flex;align-items:flex-end;gap:4px;height:52px}

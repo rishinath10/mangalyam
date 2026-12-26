@@ -104,6 +104,14 @@ export function Motion() {
     );
     counters.forEach((c) => cio.observe(c));
 
+    // Moving pieces rest while they are off screen.
+    const sleepers = document.querySelectorAll<HTMLElement>(".lp-stage, .lp-line, .lp-story-phone, .lp-bento");
+    const sio = new IntersectionObserver(
+      (entries) => entries.forEach((e) => (e.target as HTMLElement).toggleAttribute("data-asleep", !e.isIntersecting)),
+      { rootMargin: "80px" },
+    );
+    sleepers.forEach((el) => sio.observe(el));
+
     // 4. The hero plays once the page is ready.
     const hero = document.querySelector(".hero");
     const heroRaf = requestAnimationFrame(() => hero?.classList.add("hero-go"));
@@ -157,6 +165,7 @@ export function Motion() {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(heroRaf);
       cio.disconnect();
+      sio.disconnect();
       document.removeEventListener("click", onClick, true);
       lenis?.destroy();
       root.classList.remove("motion-on");

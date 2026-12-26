@@ -109,36 +109,19 @@ html{color-scheme:light;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
    closing block). Here the dark sections go transparent and this single layer
    shows through all of them, so the light runs unbroken between them.
 
-   position:fixed keeps each layer viewport-sized rather than scaling with a
-   ~7000px page: rotating a layer that tall is the expensive way to get the
-   same picture. It also means the glow sits still while the page scrolls over
-   it, which is what stops any edge appearing in the first place.
+   position:fixed keeps the layer viewport-sized rather than scaling with a
+   ~7000px page, and means the glow sits still while the page scrolls over it.
 
-   Two counter-rotating layers rather than one: a single rotation reads as a
-   turntable, while two at different periods never repeat the same
-   arrangement. Only `rotate` is animated, so this stays on the compositor,
-   and there is deliberately no filter:blur() — a radial-gradient that fades
-   to transparent is already soft, and blurring a layer this size is the one
-   thing here that would cost frames on a phone. */
-.page-shell::before,
-.page-shell::after{
-  content:"";position:fixed;z-index:-1;pointer-events:none;
-  left:50%;top:50%;width:170vmax;aspect-ratio:1;margin:-85vmax 0 0 -85vmax;
-  will-change:transform;
-}
-/* Wide, shallow blobs: a circular falloff at this size just tints the whole
-   viewport flatly instead of reading as light. */
+   It does not move. It was two counter-rotating layers 170vmax wide, and the
+   browser redrew that whole area on every frame: on a computer it halved the
+   frame rate of the entire page while scrolling. */
 .page-shell::before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;
   background:
-    radial-gradient(26% 18% at 32% 30%, rgba(178,30,86,.28), transparent 60%),
-    radial-gradient(22% 16% at 74% 62%, rgba(201,162,39,.18), transparent 60%);
-  animation:hero-drift 44s linear infinite;
-}
-.page-shell::after{
-  background:
-    radial-gradient(24% 17% at 68% 26%, rgba(13,100,128,.21), transparent 60%),
-    radial-gradient(20% 15% at 26% 70%, rgba(201,162,39,.13), transparent 60%);
-  animation:hero-drift 67s linear infinite reverse;
+    radial-gradient(44vmax 31vmax at calc(50% - 31vmax) calc(50% - 34vmax), rgba(178,30,86,.28), transparent 60%),
+    radial-gradient(37vmax 27vmax at calc(50% + 41vmax) calc(50% + 20vmax), rgba(201,162,39,.18), transparent 60%),
+    radial-gradient(41vmax 29vmax at calc(50% + 31vmax) calc(50% - 41vmax), rgba(13,100,128,.21), transparent 60%),
+    radial-gradient(34vmax 26vmax at calc(50% - 41vmax) calc(50% + 34vmax), rgba(201,162,39,.13), transparent 60%);
 }
 @keyframes hero-drift{to{transform:rotate(360deg)}}
 
@@ -146,9 +129,6 @@ html{color-scheme:light;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
    opaque background and simply cover it. */
 .page-shell > .tone-dark{background-color:transparent;background-image:none}
 
-@media(prefers-reduced-motion:reduce){
-  .page-shell::before,.page-shell::after{animation:none}
-}
 section[id],header[id]{scroll-margin-top:112px}
 
 .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap)}
@@ -293,16 +273,18 @@ section[id],header[id]{scroll-margin-top:112px}
   -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
   border:1px solid rgba(235,215,155,.32);
   box-shadow:inset 0 1px 0 rgba(255,240,210,.12),0 0 0 1px rgba(0,0,0,.15),0 10px 30px -16px rgba(0,0,0,.6);
-  transition:background .3s ease,box-shadow .3s ease,border-color .3s ease,width .3s ease;
+  transition:background .3s ease,box-shadow .3s ease,border-color .3s ease;
 }
 .nav[data-scrolled]{
-  width:min(1040px,calc(100% - 24px));
-  background:linear-gradient(180deg,rgba(46,9,20,.88),rgba(26,5,12,.86));
+  /* Nearly solid and unblurred once the page is moving under it: blurring what
+     passes behind is redone on every frame. Its size never changes, because
+     that would lay the header out again in the middle of a scroll. */
+  background:linear-gradient(180deg,rgba(46,9,20,.96),rgba(26,5,12,.95));
+  -webkit-backdrop-filter:none;backdrop-filter:none;
   border-color:rgba(235,215,155,.42);
   box-shadow:inset 0 1px 0 rgba(255,240,210,.14),0 18px 40px -18px rgba(0,0,0,.75);
 }
-.nav-in{height:60px;padding:0 .55rem 0 1.25rem;display:flex;align-items:center;gap:1.4rem;transition:height .3s ease}
-.nav[data-scrolled] .nav-in{height:52px}
+.nav-in{height:60px;padding:0 .55rem 0 1.25rem;display:flex;align-items:center;gap:1.4rem}
 .nav-brand{flex:none;color:#FAF5EA;display:flex;align-items:center;gap:.55rem;min-height:44px;text-decoration:none}
 /* The star: a warm halo that breathes, and every few seconds a twinkle — a
    quarter turn (the four points land where they started) with a flash. */
@@ -320,8 +302,7 @@ section[id],header[id]{scroll-margin-top:112px}
   90%{transform:rotate(45deg) scale(1.35);fill:#FFF3C4}
   96%{transform:rotate(90deg) scale(.95)}
 }
-.nav-logo{display:block;height:24px;width:auto;transition:height .3s ease}
-.nav[data-scrolled] .nav-logo{height:21px}
+.nav-logo{display:block;height:24px;width:auto}
 .foot-logo{display:block;height:30px;width:auto}
 @media (prefers-reduced-motion:reduce){.nav-mark{animation:none}}
 .nav-brand .tg{display:block;font-size:.42rem;letter-spacing:.3em;text-transform:uppercase;color:#B4944A;margin-top:.3rem}
@@ -375,9 +356,7 @@ section[id],header[id]{scroll-margin-top:112px}
   .nav-burger{display:flex}
   .nav-cta{margin-left:auto;padding:.5rem .95rem}
   .nav-in{gap:.5rem;height:56px;padding:0 .35rem 0 1rem}
-  .nav[data-scrolled] .nav-in{height:52px}
-  .nav-logo{height:21px}
-  .nav[data-scrolled] .nav-logo{height:19px}
+    .nav-logo{height:21px}
 }
 @media (max-width:360px){.nav-cta span{display:none}}
 @media (prefers-reduced-motion: reduce){.nav,.nav-in,.nav-occ-menu,.nav-sheet,.sheet-links a{transition:none !important}}
@@ -3622,8 +3601,7 @@ body:has(.dash-shell){background:var(--cream)}
     position:fixed;z-index:91;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:min(430px,calc(100% - 20px));height:64px;padding:0 6px;border-radius:26px;
     display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
-    background:linear-gradient(180deg,rgba(58,12,26,.9),rgba(26,5,12,.92));
-    -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+    background:linear-gradient(180deg,rgba(58,12,26,.97),rgba(26,5,12,.97));
     border:1px solid rgba(235,215,155,.38);
     box-shadow:inset 0 1px 0 rgba(255,240,210,.14),0 16px 34px -14px rgba(0,0,0,.65);
   }
@@ -3637,7 +3615,7 @@ body:has(.dash-shell){background:var(--cream)}
   .mbar-new{color:#F6ECD9;justify-content:flex-end;padding-bottom:7px}
   .mbar-new span{display:grid;place-items:center;width:48px;height:48px;margin-top:-30px;border-radius:50%;color:#2A0711;background:linear-gradient(180deg,#EED06A,#C29A22);box-shadow:0 0 0 4px #2e0914,0 10px 20px -8px rgba(201,162,39,.9)}
   .mbar :focus-visible,.mbar > :focus-visible{outline:2px solid #EBD79B;outline-offset:-3px;border-radius:16px}
-  .mbar--light{background:linear-gradient(180deg,rgba(255,252,244,.94),rgba(250,243,228,.95));border-color:rgba(138,107,20,.35);box-shadow:0 16px 34px -16px rgba(96,62,18,.5)}
+  .mbar--light{background:linear-gradient(180deg,rgba(255,252,244,.98),rgba(250,243,228,.98));border-color:rgba(138,107,20,.35);box-shadow:0 16px 34px -16px rgba(96,62,18,.5)}
   .mbar--light > *{color:#6B5346}
   .mbar--light > [aria-current]{color:#7d1a33}
   .mbar--light .mbar-new{color:#33201B}
@@ -3645,8 +3623,6 @@ body:has(.dash-shell){background:var(--cream)}
   /* The bar carries the menu and Create, so the header is just the name, and
      it scrolls away with the page rather than covering it. */
   .nav--bar{position:absolute}
-  .nav--bar[data-scrolled] .nav-in{height:56px}
-  .nav--bar[data-scrolled] .nav-logo{height:21px}
   .nav--bar ~ .nav-sheet{z-index:90}
   body:has(.nav--bar) :is(section,header)[id]{scroll-margin-top:20px}
   .nav--bar .nav-burger,.nav--bar .nav-cta:not(.nav-cta--in){display:none}

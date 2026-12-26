@@ -57,6 +57,9 @@ export function Particles() {
     });
 
     const size = () => {
+      // A phone's address bar sliding away is not a new screen: redrawing for
+      // it scattered every star again in the middle of a scroll.
+      if (innerWidth === w && Math.abs(innerHeight - h) < 160) return;
       w = innerWidth; h = innerHeight;
       cv.width = w * dpr; cv.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -176,7 +179,20 @@ export function Particles() {
 
     const start = () => { if (raf === null) raf = requestAnimationFrame(frame); };
     const stop = () => { if (raf !== null) { cancelAnimationFrame(raf); raf = null; } };
-    const onVis = () => (document.hidden ? stop() : start());
+    // Only while there is sky to see: the cream sections cover it completely.
+    const inView = new Set<Element>();
+    const skies = document.querySelectorAll(".page-shell > .tone-dark");
+    let covered = false;
+    const onVis = () => (document.hidden || covered ? stop() : start());
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) inView.add(e.target);
+        else inView.delete(e.target);
+      }
+      covered = inView.size === 0;
+      onVis();
+    });
+    skies.forEach((el) => io.observe(el));
 
     size();
     addEventListener("resize", size);
@@ -185,6 +201,7 @@ export function Particles() {
 
     return () => {
       stop();
+      io.disconnect();
       removeEventListener("resize", size);
       document.removeEventListener("visibilitychange", onVis);
     };
