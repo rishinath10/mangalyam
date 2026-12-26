@@ -3643,3 +3643,45 @@ body:has(.dash-shell){background:var(--cream)}
 @media(max-width:900px){.nav--bar ~ .nav-sheet .sheet-acct{display:flex;margin-bottom:1rem}.nav--bar ~ .nav-sheet .sheet-in{padding-top:calc(36px + env(safe-area-inset-top))}.nav--bar ~ .nav-sheet .sheet-foot .sheet-signin,.nav--bar ~ .nav-sheet .sheet-foot > .btn{display:none}}
 .sheet-acct .btn,.sheet-acct .sheet-signin{flex:1;justify-content:center;font-size:.95rem;border-radius:99px;min-height:48px;padding:.6rem 1rem;background:none}
 .sheet-acct .btn-gold{background:var(--gold)}
+
+/* ---------- the wedding checklist ---------- */
+.plan-check{grid-column:1/-1}
+.ck-top{display:grid;gap:.7rem}
+.ck-top .muted{font-size:var(--t-sm)}
+.ck-h{font-size:var(--t-lg)}
+.ck-all{margin-top:1rem}
+.ck-list{list-style:none;margin:.5rem 0 0;padding:0}
+.ck-row{display:flex;align-items:flex-start;gap:.3rem;border-top:1px solid var(--edge)}
+.ck-row:first-child{border-top:0}
+.ck-box{flex:none;display:grid;place-items:center;width:44px;height:48px;margin-left:-10px;cursor:pointer}
+.ck-box input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border-radius:50%;border:1.5px solid var(--accent);background:var(--field);cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.ck-box input::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s}
+.ck-box input:checked{background:#2F7D5A;border-color:#2F7D5A}
+.ck-box input:checked::after{transform:rotate(45deg) scale(1)}
+.ck-box input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ck-what{flex:1;min-width:0;display:grid;gap:.2rem;text-align:left;padding:.75rem 0;min-height:48px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+.ck-what b{font-weight:500;color:var(--ink-1);line-height:1.45}
+.ck-what b i{display:inline-block;margin-left:.5rem;font-style:normal;font-weight:400;font-size:var(--t-xs);color:var(--ink-3)}
+.ck-what > span{font-size:var(--t-sm);color:var(--ink-2);line-height:1.5}
+.ck-note{border-left:2px solid var(--gold);padding-left:.6rem}
+.ck-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem}
+.ck-who{padding:.05rem .6rem;border-radius:99px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--ink-1)}
+.ck-row[data-done] .ck-what b{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+.ck-form{flex:1;min-width:0;display:grid;gap:.9rem;padding:.8rem 0 1.1rem}
+.ck-form > b{font-weight:500}
+.ck-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.ck-acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.ck-remove{margin-left:auto;min-height:44px;padding:0 .4rem;background:none;border:0;font:inherit;font-size:var(--t-sm);color:#8E2B2B;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ck-stage{padding-block:0}
+.ck-stage > summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:60px;cursor:pointer;list-style:none}
+.ck-stage > summary::-webkit-details-marker{display:none}
+.ck-stage > summary b{font-family:var(--serif);font-weight:500;font-size:var(--t-md);color:var(--head)}
+.ck-stage > summary span{font-size:var(--t-sm);color:var(--ink-2)}
+.ck-stage[open]{padding-bottom:.6rem}
+.ck-hid{align-items:center;justify-content:space-between;padding:.6rem 0;color:var(--ink-2)}
+@media(max-width:480px){.ck-two{grid-template-columns:minmax(0,1fr)}}
+.ck-early{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+.ck-early > div{flex:1 1 18rem}
+.ck-early .muted{margin-top:.4rem;font-size:var(--t-sm)}
+.ck-more{margin:.4rem 0 .3rem}
+.ck-stage > summary b{font-variant-numeric:lining-nums}

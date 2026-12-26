@@ -214,8 +214,10 @@ export const guestKey = (g: { name: string; phone: string | null }) => `${plain(
 
 /* ---------- the date ---------- */
 
+export const todayInMalaysia = (now: Date = new Date()): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(now);
+
 /** Whole days from today in Malaysia to a YYYY-MM-DD; negative once past. */
 export function daysUntil(date: string, now: Date = new Date()): number {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(now);
-  return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+  return Math.round((Date.parse(date) - Date.parse(todayInMalaysia(now))) / 86_400_000);
 }

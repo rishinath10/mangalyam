@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { withFigures } from "@/lib/typography";
+import { formatShortDate } from "@/lib/format";
+import type { checklistSummary } from "@/lib/planner/checklist";
 import { daysUntil, type guestSummary } from "@/lib/planner/guests";
 
 /** The top of an event's own page: how long is left, and where the guests stand. */
@@ -7,10 +9,13 @@ export function PlannerHome({
   eventId,
   next,
   summary,
+  checklist,
 }: {
   eventId: string;
   next: { label: string; date: string } | null;
   summary: ReturnType<typeof guestSummary>;
+  /** Null for anything but a wedding. */
+  checklist: ReturnType<typeof checklistSummary> | null;
 }) {
   const days = next ? daysUntil(next.date) : null;
   const guests = `/dashboard/events/${eventId}/guests`;
@@ -60,6 +65,28 @@ export function PlannerHome({
           {summary.unsure > 0 && (
             <span className="plan-ask">
               {withFigures(String(summary.unsure))} repl{summary.unsure === 1 ? "y needs" : "ies need"} matching to your list
+            </span>
+          )}
+        </Link>
+      )}
+
+      {checklist && (
+        <Link href={`/dashboard/events/${eventId}/checklist`} className="t t--lift plan-guests plan-check">
+          <span className="plan-line">
+            <b>
+              {withFigures(String(checklist.done))} of {withFigures(String(checklist.total))}
+            </b>{" "}
+            on your checklist done
+          </span>
+          <span className="plan-bar" aria-hidden="true">
+            <i className="yes" style={{ width: `${(100 * checklist.done) / checklist.total}%` }} />
+          </span>
+          {checklist.next[0] && (
+            <span className="plan-facts">
+              <span>
+                Next: {checklist.next[0].title}
+                {checklist.next[0].due && <>, by {withFigures(formatShortDate(checklist.next[0].due))}</>}
+              </span>
             </span>
           )}
         </Link>

@@ -1,4 +1,5 @@
 import { MAX_GUESTS_PER_ADD, MAX_PARTY } from "@/lib/planner/guests";
+import { isStandardKey } from "@/lib/planner/checklist";
 import { z } from "zod";
 import { CEREMONY_TYPES } from "@/lib/ceremonies";
 import { EVENT_TYPES } from "@/lib/events";
@@ -274,3 +275,37 @@ export const replyMatchSchema = z.union([
 
 /** Everyone behind these replies goes on the list at once. */
 export const repliesAddSchema = z.object({ rsvpIds: z.array(z.string().uuid()).min(1).max(MAX_GUESTS_PER_ADD) });
+
+/* ---------- the wedding checklist ---------- */
+
+const taskText = (max: number) => z.string().trim().max(max).nullable().transform((v) => v || null);
+const taskDue = z
+  .string()
+  .regex(/^20\d\d-\d\d-\d\d$/, "Please choose a date")
+  .refine((v) => {
+    const d = new Date(v);
+    return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(v);
+  }, "Please choose a real date")
+  .nullable();
+
+export const taskAddSchema = z.object({
+  title: z.string().trim().min(1, "Please say what needs doing").max(160),
+  due: taskDue,
+  who: taskText(60),
+});
+
+export const taskEditSchema = z
+  .object({
+    done: z.boolean(),
+    hidden: z.boolean(),
+    title: z.string().trim().min(1, "Please say what needs doing").max(160),
+    due: taskDue,
+    who: taskText(60),
+    note: taskText(500),
+  })
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "Nothing to change");
+
+/** Several standard items ticked off at once: the steps from before they joined. */
+export const tasksDoneSchema = z.object({ done: z.array(z.string().refine(isStandardKey, "Unknown item")).min(1).max(100) }).strict();

@@ -1,12 +1,22 @@
 import Link from "next/link";
 
 /** Moves between one event's pages. Only what exists is listed. */
-export function EventTabs({ eventId, current }: { eventId: string; current: "home" | "guests" }) {
+export function EventTabs({
+  eventId,
+  current,
+  wedding,
+}: {
+  eventId: string;
+  current: "home" | "guests" | "checklist";
+  /** The checklist is written for weddings, so only a wedding shows it. */
+  wedding: boolean;
+}) {
   const base = `/dashboard/events/${eventId}`;
   const tabs = [
     { id: "home", label: "Overview", href: base },
     { id: "guests", label: "Guests", href: `${base}/guests` },
-  ] as const;
+    ...(wedding ? [{ id: "checklist", label: "Checklist", href: `${base}/checklist` }] : []),
+  ];
   return (
     <nav className="chiprow plan-tabs" aria-label="This event">
       {tabs.map((t) => (

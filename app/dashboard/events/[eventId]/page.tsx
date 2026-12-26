@@ -17,7 +17,8 @@ import { PurchasePanel } from "@/components/dashboard/PurchasePanel";
 import { CopyLink } from "@/components/share/CopyLink";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { PlannerHome } from "@/components/planner/PlannerHome";
-import { loadGuests, plannerUnlocked } from "@/lib/planner/access";
+import { loadChecklist, loadGuests, plannerUnlocked } from "@/lib/planner/access";
+import { checklistSummary } from "@/lib/planner/checklist";
 import { daysUntil, guestSummary } from "@/lib/planner/guests";
 
 type Params = {
@@ -56,7 +57,11 @@ export default async function EventPage({ params, searchParams }: Params) {
     }));
   const next = dated.find((d) => daysUntil(d.date) >= 0) ?? dated.at(-1) ?? null;
   const planner = await plannerUnlocked(event);
-  const list = planner ? await loadGuests(event.id) : null;
+  const wedding = event.eventType === "wedding";
+  const [list, checklist] = await Promise.all([
+    planner ? loadGuests(event.id) : null,
+    planner && wedding ? loadChecklist(event.id) : null,
+  ]);
 
   const canAdd = usage.remaining > 0;
   const freeUntil = freeUntilLabel();
@@ -81,8 +86,8 @@ export default async function EventPage({ params, searchParams }: Params) {
 
       {list && (
         <>
-          <EventTabs eventId={event.id} current="home" />
-          <PlannerHome eventId={event.id} next={next} summary={guestSummary(list.guests, list.replies)} />
+          <EventTabs eventId={event.id} current="home" wedding={wedding} />
+          <PlannerHome eventId={event.id} next={next} summary={guestSummary(list.guests, list.replies)} checklist={checklist && checklistSummary(checklist.tasks)} />
         </>
       )}
 

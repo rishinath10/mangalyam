@@ -41,7 +41,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ eventId
       <div className="page-head" style={{ marginTop: "1rem", marginBottom: "1.2rem" }}>
         <h1>Guests</h1>
       </div>
-      <EventTabs eventId={event.id} current="guests" />
+      <EventTabs eventId={event.id} current="guests" wedding={event.eventType === "wedding"} />
       {unlocked ? (
         <GuestList
           eventId={event.id}

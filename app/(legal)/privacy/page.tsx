@@ -88,6 +88,11 @@ export default function PrivacyPage() {
           be removed, ask them, or write to us.
         </p>
         <p>
+          A wedding also has a private checklist. What the host writes there,
+          including the names of people helping, is kept the same way: only
+          that host sees it, and it goes when the event is deleted.
+        </p>
+        <p>
           We do not ask a guest for an email address, we do not track them
           across the web, and we do not build a profile of them. Opening an
           invitation does not create an account or a record.
