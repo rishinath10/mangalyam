@@ -14,7 +14,11 @@ import type { TemplateManifest } from "@/lib/templates/types";
 import { EventIcon } from "@/components/site/EventIcon";
 import { TodayPanchangam } from "@/components/site/TodayPanchangam";
 import { BirthStarFinder } from "@/components/site/BirthStarFinder";
-import { DesignCard } from "@/components/site/DesignCard";
+import "./landing.css";
+import { DesignMarquee, HeroPhone } from "@/components/site/landing/HeroPhone";
+import { LiveCountdown } from "@/components/site/landing/LiveCountdown";
+import { PhoneFold } from "@/components/site/landing/PhoneFold";
+import { ScrollStory } from "@/components/site/landing/ScrollStory";
 import { DesignShowcase } from "@/components/site/DesignShowcase";
 import { Arrow, Tick } from "@/components/site/Icons";
 import { priceSen, priceLabel } from "@/lib/pricing";
@@ -26,24 +30,6 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { VendorCard } from "@/components/site/VendorCard";
 import { featuredVendors } from "@/lib/vendor-store";
-
-const STEPS = [
-  {
-    n: "01",
-    h: "Tell us who is celebrating",
-    p: "The names, the occasion, where and when. The invitation assembles itself beside you as you answer, so you always see what you are making.",
-  },
-  {
-    n: "02",
-    h: "Pick a design, make it yours",
-    p: "Add your photograph, choose an accent colour and a lettering pairing, write the words in your own voice. The layout stays as it was drawn.",
-  },
-  {
-    n: "03",
-    h: "Send it, and let guests reply",
-    p: "One link, straight into WhatsApp. Guests RSVP themselves and your headcount updates as they answer.",
-  },
-];
 
 /**
  * One price, one invitation. There are no public tiers — anything beyond a
@@ -132,24 +118,12 @@ const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 const ORG_HREF = whatsappLink("Hi Mangalyam, we're an organisation / NGO and would like invitations or a registration page for our event.");
 const CUSTOM_HREF = whatsappLink("Hi Mangalyam, I'd like you to design and build our invitation for us.");
 
-/** What sets us apart, said plainly. */
-const WHY = [
-  {
-    k: "See it before you pay",
-    t: "Build your whole invitation, open it on your phone, show your family. You only pay when you are ready to publish.",
-  },
-  {
-    k: "Everything included",
-    t: "Music, gallery, schedule, countdown, gift details, unlimited RSVPs. One price, no premium tier holding the good parts back.",
-  },
-  {
-    k: "Made for our ceremonies",
-    t: "Muhurtham, Nalangu, Valaikappu, naming ceremonies, sixtieth birthdays, Griha Pravesham — designs and wording that know the difference.",
-  },
-  {
-    k: "Painted, not templated",
-    t: "A small set of hand-painted designs in kumkum, temple gold and Kanchipuram silk, instead of hundreds of look-alikes.",
-  },
+/** The sample guest list shown in the My Wedding section. Made-up people. */
+const GUESTS = [
+  { n: "Ravi Uncle", side: "Bride’s side", s: "Coming", c: 4 },
+  { n: "Meena Aunty", side: "Bride’s side", s: "Coming", c: 3 },
+  { n: "Mr. Subramaniam", side: "Groom’s side", s: "No reply yet", c: 2 },
+  { n: "Suresh & family", side: "Groom’s side", s: "Coming", c: 5 },
 ];
 
 function priceSenOrNull(): number | null {
@@ -213,13 +187,16 @@ export default async function HomePage() {
   // Hidden entirely until at least one vendor is featured: an empty strip
   // on the home page reads as a business nobody works with.
   const vendors = await featuredVendors(8);
-  // Three covers for the hero: a dark one between two light ones reads as a
-  // range rather than as three of the same thing.
+  // The hero's phone opens the middle one; the other two stand behind it.
   const painted = designs.filter((d) => d.art?.scene);
   const pick = (id: string) => painted.find((d) => d.templateId === id);
   const heroCards = [pick("thamarai-01"), pick("kalyana-mandapam-01"), pick("mayil-01")]
     .filter((d): d is NonNullable<typeof d> => Boolean(d));
   if (heroCards.length < 3) heroCards.splice(0, heroCards.length, ...painted.slice(0, 3));
+  const [sideA, heroMain, sideB] = heroCards;
+  const showcase = [...designs].sort(
+    (x, y) => Number(Boolean(y.art?.scene)) - Number(Boolean(x.art?.scene)),
+  );
 
   // The sample invitation in the showcase is always a couple of months away,
   // so its countdown is running. Decided here so server and browser agree.
@@ -273,31 +250,9 @@ export default async function HomePage() {
                 <li>No subscription</li>
                 <li>Live in minutes</li>
               </ul>
-              <Mascot
-                pose="namaste"
-                swap="wave"
-                height={190}
-                className="hero-guide"
-              />
             </div>
 
-            {/* Three of the real covers, fanned like cards in a hand. Decorative
-                here — the section below is where they can be opened. */}
-            <div className="hero-fan" aria-hidden="true">
-              {heroCards.map((design, i) => (
-                <span key={design.templateId} className="hero-card" data-pos={i}>
-                  <DesignCard
-                    design={design}
-                    coupleLine={design.eventTypes.includes("wedding") ? "Ashwin & Kalyani" : "The Kumar Family"}
-                    ceremonyLabel={
-                      design.eventTypes.includes("wedding")
-                        ? "Muhurtham"
-                        : EVENT_TYPE_LABELS[design.eventTypes.find((t) => t !== "custom") ?? "custom"]
-                    }
-                  />
-                </span>
-              ))}
-            </div>
+            {heroMain && <HeroPhone main={heroMain} sides={[sideA, sideB].filter((d): d is TemplateManifest => Boolean(d))} />}
           </div>
 
           {/* The thing a family checks before fixing a date. */}
@@ -306,115 +261,155 @@ export default async function HomePage() {
           </div>
         </header>
 
+        {/* ---------- every design, passing by ---------- */}
+        {painted.length > 3 && <DesignMarquee designs={painted} />}
+
         {/* ---------- designs ---------- */}
-        <section className="sec tone-dark" id="designs">
+        <section className="sec tone-cream lp" id="designs">
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Choose your card</p>
               <h2 data-split>{countWord(designs.length)} designs, painted not decorated</h2>
               <p>
-                Pick one and open it. Every design recolours to the day — a muhurtham
-                in kumkum, a housewarming in mango-leaf green, a sixtieth in plum —{" "}
-                {withFigures(String(distinctLooks(designs)))} distinct looks between
-                them, before you add a photograph.
+                Pick one and open it. Every design recolours to the day, from
+                kumkum for a muhurtham to mango-leaf green for a housewarming.
               </p>
             </div>
             {/* Painted families lead; anything without a painting follows. */}
             <DesignShowcase
-              designs={[...designs].sort(
-                (x, y) => Number(Boolean(y.art?.scene)) - Number(Boolean(x.art?.scene)),
-              )}
+              designs={showcase}
               sampleDate={sampleDate}
             />
           </div>
         </section>
 
-        {/* ---------- why ---------- */}
-        <section className="sec tone-cream" id="why">
+        {/* ---------- how: the phone that stays while you scroll ---------- */}
+        <section className="tone-cream lp" id="how">
+          <ScrollStory designs={heroCards} />
+        </section>
+
+        {/* ---------- what is in it ---------- */}
+        <section className="sec tone-cream lp" id="why">
           <div className="wrap">
-            <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
-              <p className="kick">Why Mangalyam</p>
+            <div className="head mid rv">
+              <p className="kick">Everything included</p>
               <h2 data-split>Made for the way our families celebrate</h2>
             </div>
-            <div className="why-grid">
-              {WHY.map((w, i) => (
-                <div key={w.k} className="t t--lift rv why-card">
-                  <span className="why-n num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{w.k}</h3>
-                  <p>{w.t}</p>
+            <div className="lp-bento">
+              <div className="lp-b lp-b--wide lp-b--dark tone-dark rv">
+                <div className="lp-b-pic lp-pops" aria-hidden="true">
+                  {["Ravi Uncle is coming · 4", "Meena Aunty is coming · 3", "Suresh & family are coming · 5"].map((r, i) => (
+                    <span key={r} style={{ "--i": i } as React.CSSProperties}><i>✓</i>{r}</span>
+                  ))}
                 </div>
-              ))}
+                <h3>Replies that count themselves</h3>
+                <p>Guests answer in one tap, with no app and no account. You see the head count as it grows.</p>
+              </div>
+              <div className="lp-b rv">
+                <div className="lp-b-pic"><LiveCountdown to={sampleDate} /></div>
+                <h3>A countdown to the muhurtham</h3>
+                <p>With a button that saves the date to their calendar.</p>
+              </div>
+              <div className="lp-b rv">
+                <div className="lp-b-pic lp-music" aria-hidden="true">
+                  <span className="lp-disc" />
+                  <span className="lp-bars">{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}</span>
+                </div>
+                <h3>Music as it opens</h3>
+                <p>It starts when the guest taps the seal.</p>
+              </div>
+              <div className="lp-b lp-b--wide rv">
+                <div className="lp-b-pic lp-looks" aria-hidden="true">
+                  {["#8E1B2E", "#C9A227", "#1E6B4A", "#0D6480", "#6B2A5B"].map((c, i) => (
+                    <i key={c} style={{ background: c, "--i": i } as React.CSSProperties} />
+                  ))}
+                  <b>{withFigures(String(distinctLooks(designs)))}</b>
+                  <small>looks to choose from</small>
+                </div>
+                <h3>Painted, not templated</h3>
+                <p>Hand-painted designs in kumkum, temple gold and Kanchipuram silk. Every one recolours to your day.</p>
+              </div>
+              <div className="lp-b lp-b--row rv">
+                <h3>And the rest of it</h3>
+                <ul>
+                  {["Photo gallery", "Schedule for the day", "Map and directions", "Gift details", "Wishes from guests", "Edit after you send", "Unlimited replies"].map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
 
         {/* ---------- ceremonies ---------- */}
-        <section className="sec tone-cream" id="ceremonies">
+        <section className="sec tone-cream lp" id="ceremonies">
           <div className="wrap">
-            <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
+            <div className="head rv">
               <p className="kick">Every event, not only weddings</p>
               <h2 data-split>From weddings to temple ceremonies</h2>
-              <p>
-                A naming ceremony is not a wedding and a Deepavali open house is
-                neither, so none of them share an invitation. Each occasion gets its
-                own words, its own colour, its own link and its own headcount.
-              </p>
             </div>
-            <div className="bento cer-grid">
-              {EVENT_TYPES.map((type, i) => (
-                <Link
-                  key={type}
-                  href={`/create?occasion=${type}`}
-                  className="t t--lift rv c4 cer-tile"
-                  data-delay={i * 40}
-                >
-                  <EventIcon eventType={type} className="cer-ic" />
-                  <div>
-                    <b>{withFigures(EVENT_TYPE_LABELS[type])}</b>
-                    <span>{EVENT_TYPE_BLURBS[type]}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            {/* The wedding case is the reason the product exists, and it is the
-                one occasion that is really several. Said here rather than by
-                making the whole page about weddings again. */}
-            <p className="rv" style={{ textAlign: "center", marginTop: "1.6rem", color: "var(--ink-2)", fontSize: "var(--t-sm)" }}>
-              A wedding is a season, not a day — {CEREMONY_LABELS.mehendi},{" "}
-              {CEREMONY_LABELS.muhurtham}, {CEREMONY_LABELS.nalangu} and{" "}
-              {CEREMONY_LABELS.reception}. Each can have its own invitation and its own
-              guest list.{" "}
-              <Link href="#pricing" className="inline-link">
-                Ask us for a quote
+          </div>
+          <div className="lp-row" tabIndex={0} role="group" aria-label="Occasions">
+            {EVENT_TYPES.map((type) => (
+              <Link key={type} href={`/create?occasion=${type}`} className="lp-occ">
+                <EventIcon eventType={type} className="cer-ic" />
+                <b>{withFigures(EVENT_TYPE_LABELS[type])}</b>
+                <span>{EVENT_TYPE_BLURBS[type]}</span>
+                <i aria-hidden="true">Start <Arrow /></i>
               </Link>
-              .
+            ))}
+          </div>
+          <div className="wrap">
+            {/* The one occasion that is really several. */}
+            <p className="lp-note">
+              A wedding is a season, not a day: {CEREMONY_LABELS.mehendi},{" "}
+              {CEREMONY_LABELS.muhurtham}, {CEREMONY_LABELS.nalangu} and{" "}
+              {CEREMONY_LABELS.reception} can each have their own invitation.{" "}
+              <Link href="#pricing" className="inline-link">Ask us for a quote</Link>.
             </p>
           </div>
         </section>
 
-        {/* ---------- how ---------- */}
-        <section className="sec tone-dark" id="how">
+        {/* ---------- my wedding ---------- */}
+        <section className="sec tone-cream lp" id="planner">
           <div className="wrap">
-            <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
-              <p className="kick">How it works</p>
-              <h2 data-split>Answer six questions. Send the link.</h2>
-            </div>
-            <div className="bento">
-              {STEPS.map((s, i) => (
-                <div key={s.n} className="t t--lift rv c4 step" data-delay={i * 90}>
-                  <span className="no">{withFigures(s.n)}</span>
-                  <h3>{s.h}</h3>
-                  <p>{s.p}</p>
+            <div className="lp-panel tone-dark lp-plan rv">
+              <div>
+                <p className="kick">Free with your invitation</p>
+                <h2 data-split>Your guest list, sorted</h2>
+                <p>
+                  Publish your invitation and a guest list comes with it. Add both
+                  sides of the family, send each person the link on WhatsApp, and see
+                  who has not replied yet.
+                </p>
+                <ul className="lp-ticks">
+                  <li><Tick /><span>Replies are matched to your list for you</span></li>
+                  <li><Tick /><span>Bride&rsquo;s side and groom&rsquo;s side, counted apart</span></li>
+                  <li><Tick /><span>Only you can see it</span></li>
+                </ul>
+                <Link className="btn btn-gold" href="/create">Start with an invitation <Arrow /></Link>
+              </div>
+              <div className="lp-list tone-cream" aria-hidden="true">
+                <div className="lp-list-top">
+                  <span><b className="num">14</b>Invited</span>
+                  <span><b className="num">12</b>Coming</span>
+                  <span><b className="num">2</b>No reply yet</span>
                 </div>
-              ))}
+                {GUESTS.map((g) => (
+                  <div key={g.n} className="lp-g">
+                    <i>{g.n[0]}</i>
+                    <span><b>{g.n}</b><small>{g.side} · {g.c} people</small></span>
+                    <em data-yes={g.s === "Coming" ? "" : undefined}>{g.s}</em>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ---------- story ---------- */}
         {/* ---------- featured vendors ---------- */}
         {vendors.length > 0 && (
-          <section className="sec tone-cream" id="vendors">
+          <section className="sec tone-cream lp" id="vendors">
             <div className="wrap">
               <div className="head mid rv" style={{ marginBottom: "clamp(1.6rem,3vw,2.4rem)" }}>
                 <p className="kick">Featured vendors</p>
@@ -438,73 +433,9 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section className="sec tone-cream" id="story">
-          <div className="wrap bento">
-            <div className="t t--img t--lift rv c5 r2" style={{ minHeight: 400, position: "relative" }}>
-              <Image
-                src="/img/story-mandapam.webp"
-                alt="A South Indian wedding mandapam at dusk, hung with jasmine and rose garlands and lit by brass lamps"
-                fill
-                sizes="(max-width: 1000px) 100vw, 40vw"
-                style={{ objectFit: "cover" }}
-              />
-            </div>
-            <div className="t t--lit t--center rv c7" data-delay="100">
-              <p className="kick">
-                Our story<span className="dash" />
-              </p>
-              <h2 data-split style={{ fontSize: "var(--t-2xl)", marginTop: ".9rem" }}>
-                Rooted in Culture,
-                <br />
-                Designed for Today
-              </h2>
-              <p className="muted" style={{ marginTop: "1.1rem", maxWidth: "46ch" }}>
-                Most invitation tools were built for one date and one venue. Ours was
-                not. It was built around the pooja that starts before dawn, the open
-                house that runs all afternoon, and the aunty who needs the address in a
-                font she can actually read.
-              </p>
-            </div>
-            <div className="t t--2 rv c4 pillars" data-delay="160">
-              <div>
-                <span className="n">{withFigures("01")}</span>
-                <div>
-                  <b>Made for Malaysian Indian families</b>
-                  <span>Griha Pravesham and Sashtiapthapoorthi are presets, not afterthoughts.</span>
-                </div>
-              </div>
-              <div>
-                <span className="n">{withFigures("02")}</span>
-                <div>
-                  <b>Built for the phone in their hand</b>
-                  <span>Compressed, fast, readable on venue wifi.</span>
-                </div>
-              </div>
-              <div>
-                <span className="n">{withFigures("03")}</span>
-                <div>
-                  <b>Yours after you publish</b>
-                  <span>Change a venue at midnight. The link never changes.</span>
-                </div>
-              </div>
-            </div>
-            <div className="t t--2 rv c3 quote-tile" data-delay="220">
-              <q>Where every occasion has a voice of its own</q>
-              <span className="rule" />
-              <p className="steps">
-                Invite
-                <br />
-                Celebrate
-                <br />
-                Remember
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* ---------- birth star ---------- */}
-        <section className="sec tone-dark" id="stars">
-          <div className="wrap">
+        <section className="sec tone-cream lp" id="stars">
+          <div className="wrap lp-panel tone-dark">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Before the invitations</p>
               <h2 data-split>Every celebration is timed by the stars</h2>
@@ -514,12 +445,14 @@ export default async function HomePage() {
                 the constellation it belongs to.
               </p>
             </div>
-            <BirthStarFinder />
+            <PhoneFold label="Find my star">
+              <BirthStarFinder />
+            </PhoneFold>
           </div>
         </section>
 
         {/* ---------- pricing ---------- */}
-        <section className="sec tone-cream" id="pricing">
+        <section className="sec tone-cream lp" id="pricing">
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               {freeUntil ? (
@@ -618,29 +551,63 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ---------- faq ---------- */}
-        <section className="sec tone-dark" id="faq">
-          <div className="wrap bento">
-            <div className="t t--center rv c5">
-              <p className="kick">Questions</p>
-              <h2 data-split style={{ fontSize: "var(--t-2xl)", marginTop: ".9rem" }}>Before you start</h2>
-              <p className="muted" style={{ marginTop: ".9rem" }}>
-                Anything else, ask us — a person answers.
+        {/* ---------- story ---------- */}
+        <section className="sec tone-cream lp" id="story">
+          <div className="wrap lp-story">
+            <div className="lp-story-img rv">
+              <Image
+                src="/img/story-mandapam.webp"
+                alt="A South Indian wedding mandapam at dusk, hung with jasmine and rose garlands and lit by brass lamps"
+                fill
+                sizes="(max-width: 860px) 100vw, 50vw"
+                style={{ objectFit: "cover" }}
+              />
+            </div>
+            <div className="rv">
+              <p className="kick">Our story</p>
+              <h2 data-split>Rooted in Culture, Designed for Today</h2>
+              <p>
+                Most invitation tools were built for one date and one venue. Ours was
+                built around the pooja that starts before dawn, the open house that
+                runs all afternoon, and the aunty who needs the address in a font she
+                can actually read.
               </p>
             </div>
-            <div className="t t--2 rv c7 faq" data-delay="100">
-              {FAQ.map((f, i) => (
-                <details key={f.q} open={i === 0}>
+          </div>
+        </section>
+
+        {/* ---------- faq ---------- */}
+        <section className="sec tone-cream lp" id="faq">
+          <div className="wrap lp-faq">
+            <div className="rv">
+              <p className="kick">Questions</p>
+              <h2 data-split>Before you start</h2>
+              <p className="muted" style={{ marginTop: ".9rem" }}>
+                Anything else, <a className="inline-link" href={whatsappLink("Hi Mangalyam, I have a question.")} target="_blank" rel="noopener noreferrer">ask us on WhatsApp</a>. A person answers.
+              </p>
+            </div>
+            <div className="faq rv">
+              {FAQ.slice(0, 5).map((f) => (
+                <details key={f.q}>
                   <summary>{f.q}</summary>
                   <p>{f.a}</p>
                 </details>
               ))}
+              <details className="lp-more">
+                <summary>{FAQ.length - 5} more questions</summary>
+                {FAQ.slice(5).map((f) => (
+                  <details key={f.q}>
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
+              </details>
             </div>
           </div>
         </section>
 
         {/* ---------- closer ---------- */}
-        <section className="sec tone-dark" style={{ paddingBottom: 0 }}>
+        <section className="sec tone-dark lp">
           <div className="wrap">
             <div className="t t--flush t--img rv c12 closer">
               <Image
@@ -674,7 +641,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <SiteFooter designs={designs} />
+        <SiteFooter />
       </div>
     </>
   );

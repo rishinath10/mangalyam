@@ -1,16 +1,9 @@
 import Link from "next/link";
-import { BUILT_TEMPLATES } from "@/lib/templates/registry";
-import type { TemplateManifest } from "@/lib/templates/types";
 import { COMPANY } from "@/lib/company";
 import { Logo } from "@/components/site/Logo";
 import { withFigures } from "@/lib/typography";
 
-// Read from the resolved design list rather than repeating the names here:
-// this list had gone stale once already, advertising six designs that no
-// longer existed, and it now has to include designs added from /admin/designs
-// as well as the ones written in code.
-// Occasions, not wedding ceremonies: this column sat next to a designs list
-// that covers all seven event types while naming only a wedding's rituals.
+// Occasions, not wedding ceremonies: the product covers seven kinds of event.
 const OCCASIONS = [
   "Weddings",
   "Housewarmings",
@@ -20,18 +13,10 @@ const OCCASIONS = [
   "Home Poojas",
 ];
 
-export function SiteFooter({ designs }: { designs?: TemplateManifest[] }) {
-  /**
-   * Falls back to the code registry when the caller has not resolved the full
-   * list. That is not laziness: this footer sits on the policy pages, which
-   * are prerendered at build time, and there is no DATABASE_URL during the
-   * Docker build. A footer that insisted on reading the database would take
-   * the whole deploy down to list one extra design name.
-   */
-  const families = designs?.filter((d) => d.built) ?? BUILT_TEMPLATES;
+export function SiteFooter() {
   return (
     <footer className="tone-dark border-t border-[var(--edge)]">
-      <div className="foot">
+      <div className="foot foot--short">
         <div className="about">
           <Link href="/#top" className="nav-brand">
             <Logo tone="gold" height={30} className="foot-logo" />
@@ -44,16 +29,7 @@ export function SiteFooter({ designs }: { designs?: TemplateManifest[] }) {
           </p>
         </div>
 
-        <div>
-          <h4>Designs</h4>
-          <ul>
-            {families.map((d) => (
-              <li key={d.templateId}><Link href="/#designs">{d.name}</Link></li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
+        <div className="foot-occ">
           <h4>Occasions</h4>
           <ul>
             {OCCASIONS.map((c) => (
@@ -65,6 +41,7 @@ export function SiteFooter({ designs }: { designs?: TemplateManifest[] }) {
         <div>
           <h4>{COMPANY.brand}</h4>
           <ul>
+            <li><Link href="/#designs">All designs</Link></li>
             <li><Link href="/#how">How it works</Link></li>
             <li><Link href="/#pricing">Pricing</Link></li>
             <li><Link href="/vendors">Vendors</Link></li>

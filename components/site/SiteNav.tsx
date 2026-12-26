@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { COMPANY, whatsappLink } from "@/lib/company";
 import { Mascot } from "@/components/mascot/Mascot";
 import { Logo } from "@/components/site/Logo";
+import { MobileBar, type BarTab } from "@/components/site/MobileBar";
 
 /** The sections the header can highlight as you scroll past them. */
 const LINKS = [
@@ -59,6 +61,17 @@ export function SiteNav({
   const [menu, setMenu] = useState(false);
   const [occ, setOcc] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  const path = usePathname();
+  // The wizard and the editor keep their own buttons along the bottom.
+  const bar = !path.startsWith("/create") && !path.startsWith("/dashboard/invitations");
+  const tab: BarTab =
+    path === "/"
+      ? active === "designs" || active === "pricing"
+        ? active
+        : "home"
+      : /^\/(dashboard|login|register|signup|forgot|reset)/.test(path)
+        ? "account"
+        : null;
   const navRef = useRef<HTMLElement>(null);
   const occRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +81,11 @@ export function SiteNav({
     const onScroll = () => {
       setScrolled(scrollY > 12);
       const bh = banner?.offsetHeight ?? 0;
-      navRef.current?.style.setProperty("--nav-top", `${Math.max(10, bh + 14 - scrollY)}px`);
+      const nav = navRef.current;
+      if (!nav) return;
+      // On phones the header belongs to the page and scrolls away with it.
+      const still = getComputedStyle(nav).position === "absolute";
+      nav.style.setProperty("--nav-top", `${still ? bh + 14 : Math.max(10, bh + 14 - scrollY)}px`);
     };
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
@@ -85,7 +102,10 @@ export function SiteNav({
     if (!els.length) return;
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(e.target.id);
+          else setActive((a) => (a === e.target.id ? null : a));
+        }
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
@@ -133,7 +153,7 @@ export function SiteNav({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header ref={navRef} className={light ? "nav nav--light" : "nav"} data-scrolled={scrolled ? "" : undefined}>
+      <header ref={navRef} className={`nav${light ? " nav--light" : ""}${bar ? " nav--bar" : ""}`} data-scrolled={scrolled ? "" : undefined}>
         <div className="nav-in">
           <Link href="/#top" className="nav-brand" aria-label={`${COMPANY.brand} — home`}>
             <Mark />
@@ -168,7 +188,7 @@ export function SiteNav({
             )}
           </nav>
 
-          <Link className="nav-cta" href={cta.href}>
+          <Link className={cta.href === "/dashboard" ? "nav-cta nav-cta--in" : "nav-cta"} href={cta.href}>
             {cta.label} <span aria-hidden="true">→</span>
           </Link>
 
@@ -188,6 +208,19 @@ export function SiteNav({
 
       <div id="nav-sheet" className={light ? "nav-sheet nav-sheet--light" : "nav-sheet"} data-open={menu ? "" : undefined} inert={!menu}>
         <div className="sheet-in">
+          <div className="sheet-row sheet-acct">
+            {signedIn ? (
+              <>
+                <Link className="btn btn-gold" href="/dashboard" onClick={close}>Your dashboard</Link>
+                <button type="button" className="sheet-signin" onClick={leave}>Sign out</button>
+              </>
+            ) : (
+              <>
+                <Link className="btn btn-gold" href="/login" onClick={close}>Sign in</Link>
+                <Link className="sheet-signin" href="/signup" onClick={close}>Create account</Link>
+              </>
+            )}
+          </div>
           <nav className="sheet-links" aria-label="Site">
             {[{ href: "/#designs", label: "Designs" }, ...LINKS.slice(1), { href: "/#stars", label: "Your birth star" }].map((l, i) => (
               <Link key={l.href} href={l.href} onClick={close} style={{ transitionDelay: `${0.06 + i * 0.05}s` }}>
@@ -227,6 +260,8 @@ export function SiteNav({
         </div>
         <Mascot pose="peek" height={120} enter="none" className="sheet-aiyer" />
       </div>
+
+      {bar && <MobileBar current={tab} light={light} open={menu} onAccount={() => setMenu((m) => !m)} onGo={close} />}
     </>
   );
 }
