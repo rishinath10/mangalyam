@@ -25,8 +25,10 @@ import type { PopupArt } from "@/lib/templates/types";
 const W = 2.3;
 const H = 3.45;
 const D = 1.75;
-/** Where the words are printed on the page behind. */
-const ZONE = { x: 0.67, y0: 1.66, y1: 3.1 };
+/** Where the words are printed on the page behind, unless the card says otherwise. */
+const WORDS = { x: 0.67, y0: 1.66, y1: 3.1 };
+/** The card stock: the page's edge, its printed line, and its unprinted sides. */
+const STOCK = { page: "#FFF8E8", line: "#C9982E", back: "#EAD9B4", inside: "#FBF1DA" };
 const OPEN_MS = 2900;
 
 function canRun(): boolean {
@@ -77,6 +79,8 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
     const header = canvas?.parentElement;
     if (!canvas || !header || !canRun()) return;
     const popup = JSON.parse(key) as PopupArt;
+    const ZONE = popup.words ?? WORDS;
+    const stock = { ...STOCK, ...popup.stock };
     const words = header.querySelector<HTMLElement>(".art-scene-text");
     const shell = canvas.closest<HTMLElement>(".inv-shell");
     let disposed = false;
@@ -131,10 +135,10 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       /** A printed page: cream paper with a gold line round the picture. */
       const printed = (img: CanvasImageSource, w: number, h: number) =>
         canvasArt(w, h, (g) => {
-          g.fillStyle = "#FFF8E8";
+          g.fillStyle = stock.page;
           g.fillRect(0, 0, w, h);
           g.drawImage(img, 26, 26, w - 52, h - 52);
-          g.strokeStyle = "#C9982E";
+          g.strokeStyle = stock.line;
           g.lineWidth = 4;
           g.strokeRect(34, 34, w - 68, h - 68);
         });
@@ -144,7 +148,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       back.position.y = H / 2;
       back.receiveShadow = true;
       card.add(back);
-      const outside = sheet(W, H, paper("#EAD9B4"));
+      const outside = sheet(W, H, paper(stock.back));
       outside.position.set(0, H / 2, -0.03);
       outside.castShadow = true;
       card.add(outside);
@@ -157,10 +161,15 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         map: canvasArt(900, 685, (g) => {
           g.fillStyle = "#F6D9A0";
           g.fillRect(0, 0, 900, 685);
-          g.drawImage(floorArt.image as CanvasImageSource, 60, -20, 780, 725);
-          g.fillStyle = "#FFF8E8";
+          const img = floorArt.image as CanvasImageSource & { width: number; height: number };
+          if (popup.floorFull) {
+            // The painting covers the whole floor, a little squashed to fit.
+            const over = Math.max(0, (img.height - img.width * 0.88) / 2);
+            g.drawImage(img, 0, over, img.width, img.height - over * 2, 0, 0, 900, 685);
+          } else g.drawImage(img, 60, -20, 780, 725);
+          g.fillStyle = stock.page;
           for (const [x, y, w, h] of [[0, 0, 26, 685], [874, 0, 26, 685], [0, 659, 900, 26]]) g.fillRect(x, y, w, h);
-          g.strokeStyle = "#C9982E";
+          g.strokeStyle = stock.line;
           g.lineWidth = 4;
           g.strokeRect(34, -10, 832, 661);
         }),
@@ -168,7 +177,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       floorTop.rotation.x = -Math.PI / 2;
       floorTop.position.z = D / 2;
       floorTop.receiveShadow = true;
-      const floorUnder = sheet(W, D, paper("#F3E4C4"));
+      const floorUnder = sheet(W, D, paper(popup.stock?.back ?? "#F3E4C4"));
       floorUnder.rotation.x = Math.PI / 2;
       floorUnder.position.set(0, -0.012, D / 2);
       floor.add(floorTop, floorUnder);
@@ -181,8 +190,10 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       const frontArt = sheet(W, H, new THREE.MeshLambertMaterial({
         map: canvasArt(900, 1350, (g) => {
           // Cloth-bound: the accent, deepened, lighter where the light falls.
-          const dark = accent.clone().lerp(new THREE.Color(0x24060a), 0.62).getHexString();
-          const lit = accent.clone().lerp(new THREE.Color(0x24060a), 0.24).getHexString();
+          // A pale card is ivory paper with only a breath of the accent.
+          const [ink, deep, light] = popup.palePaper ? [popup.palePaper, 0.8, 0.94] : popup.coverInk ? [popup.coverInk, 0.98, 0.95] : ["#24060a", 0.62, 0.24];
+          const dark = accent.clone().lerp(new THREE.Color(ink), deep).getHexString();
+          const lit = accent.clone().lerp(new THREE.Color(ink), light).getHexString();
           const r = g.createRadialGradient(450, 560, 80, 450, 675, 900);
           r.addColorStop(0, `#${lit}`);
           r.addColorStop(1, `#${dark}`);
@@ -192,16 +203,19 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
           g.beginPath();
           g.rect(58, 58, 784, 1234);
           g.clip();
-          g.globalAlpha = 0.6;
-          g.drawImage(coverArt.image as CanvasImageSource, -165, 60, 1230, 1230);
+          if (popup.coverFull) g.drawImage(coverArt.image as CanvasImageSource, 0, 0, 900, 1350);
+          else {
+            g.globalAlpha = 0.6;
+            g.drawImage(coverArt.image as CanvasImageSource, -165, 60, 1230, 1230);
+          }
           g.restore();
-          g.strokeStyle = "#E9C46A";
+          g.strokeStyle = popup.palePaper ? "#C9A24E" : "#E9C46A";
           g.lineWidth = 6;
           g.strokeRect(42, 42, 816, 1266);
           g.lineWidth = 2;
           g.strokeRect(58, 58, 784, 1234);
           // A gold star in each corner, the site's own.
-          g.fillStyle = "#E9C46A";
+          g.fillStyle = popup.palePaper ? "#C9A24E" : "#E9C46A";
           for (const [x, y] of [[110, 110], [790, 110], [110, 1240], [790, 1240]]) {
             g.beginPath();
             g.moveTo(x, y - 30);
@@ -212,7 +226,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       }));
       frontArt.position.set(W / 2, H / 2, 0);
       frontArt.castShadow = true;
-      const frontInside = sheet(W, H, paper("#FBF1DA"));
+      const frontInside = sheet(W, H, paper(stock.inside));
       frontInside.rotation.y = Math.PI;
       frontInside.position.set(W / 2, H / 2, -0.012);
       front.add(frontArt, frontInside);
@@ -222,7 +236,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         .map((p, i) => {
           const tex = pieceArt[i];
           const img = tex.image as { width: number; height: number };
-          const geo = new THREE.PlaneGeometry((p.h * img.width) / img.height, p.h);
+          const geo = new THREE.PlaneGeometry(p.w ?? (p.h * img.width) / img.height, p.h);
           geo.translate(0, p.hang ? -p.h / 2 : p.h / 2, 0);
           if (p.flip) geo.scale(-1, 1, 1);
           const mesh = new THREE.Mesh(
@@ -238,7 +252,14 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
       pieces.forEach(({ mesh }, i) => (mesh.renderOrder = 2 + i * 2));
 
       // What the card stands on.
-      const table = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ color: 0x6b3a14, opacity: 0.22 }));
+      const table = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ color: popup.shadow ?? "#6b3a14", opacity: popup.shadow ? 0.3 : 0.22 }));
+      // The shadow melts away behind the card, rather than ending in a hard edge.
+      table.material.onBeforeCompile = (s) => {
+        s.vertexShader = s.vertexShader.replace("void main() {", "varying float vBehind;\nvoid main() {\n  vBehind = -(modelMatrix * vec4(position, 1.0)).z;");
+        s.fragmentShader = s.fragmentShader
+          .replace("void main() {", "varying float vBehind;\nvoid main() {")
+          .replace("opacity * ( 1.0 - getShadowMask() )", "opacity * ( 1.0 - getShadowMask() ) * ( 1.0 - smoothstep( 0.0, 2.2, vBehind ) )");
+      };
       table.rotation.x = -Math.PI / 2;
       table.position.y = -0.02;
       table.receiveShadow = true;
@@ -270,6 +291,19 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         fire.renderOrder = 59;
         card.add(fire);
       }
+
+      // Fireflies, drifting in front of the page.
+      const motes = popup.motes
+        ? Array.from({ length: popup.motes.count }, (_, i) => {
+            const s = new THREE.Sprite(
+              new THREE.SpriteMaterial({ map: dot, color: popup.motes!.color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }),
+            );
+            s.renderOrder = 58;
+            s.userData = { x: ((i * 0.618) % 1) * 2 - 1, y: (i * 0.377) % 1, z: (i * 0.731) % 1, seed: i * 2.4 };
+            card.add(s);
+            return s;
+          })
+        : [];
 
       // Petals thrown up as it opens.
       const PETALS = 34;
@@ -310,11 +344,19 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         if (words) {
           const px = h / 2 / half / dist;
           const bw = ZONE.x * 2 * px, bh = (ZONE.y1 - ZONE.y0) * px;
-          // Long names: a bigger box, pinned to the same place, prints smaller.
           words.style.width = `${bw}px`;
           words.style.height = "auto";
           words.style.bottom = "auto";
-          const k = Math.max(1, words.scrollHeight / bh);
+          // Long names print smaller, so the date and venue keep their size. If
+          // that is not enough, a bigger box pinned to the same place shrinks it all.
+          const names = words.querySelector("h1");
+          if (names) {
+            names.style.removeProperty("font-size");
+            const full = parseFloat(getComputedStyle(names).fontSize);
+            for (let f = 0.95; f > 0.42 && (names.offsetWidth > bw || words.scrollHeight > bh); f -= 0.05) names.style.fontSize = `${full * f}px`;
+          }
+          const date = words.querySelector<HTMLElement>(".art-scene-date");
+          const k = Math.max(1, words.scrollHeight / bh, (names?.offsetWidth ?? 0) / bw, (date?.offsetWidth ?? 0) / bw);
           box = { w: bw * k, h: bh * k };
           words.style.width = `${box.w}px`;
           words.style.height = `${box.h}px`;
@@ -418,6 +460,13 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
           fire.material.opacity = 0.75 * f * part(p, 0.7, 1);
         }
 
+        for (const s of motes) {
+          const q = s.userData as { x: number; y: number; z: number; seed: number };
+          s.position.set(q.x * 0.98 + Math.sin(t * 0.34 + q.seed) * 0.12, 0.3 + q.y * 1.15 + Math.sin(t * 0.5 + q.seed * 1.7) * 0.1, 0.25 + q.z * 1.1);
+          s.scale.setScalar(0.07 + 0.03 * Math.sin(q.seed));
+          s.material.opacity = (0.45 + 0.45 * Math.sin(t * 1.3 + q.seed)) * part(p, 0.78, 1);
+        }
+
         const flying = openedAt > 0 ? (now - openedAt) / 1000 - 1.05 : -1;
         petals.visible = flying > 0 && flying < 5;
         if (petals.visible) {
@@ -460,6 +509,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         if (++drawn === 2) {
           header.setAttribute("data-live", "");
           shell?.setAttribute("data-live3d", "");
+          size(); // The words are set larger on the live card.
           setReady(true);
         }
       };
@@ -475,6 +525,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         window.removeEventListener("pointercancel", up);
         header.removeAttribute("data-live");
         shell?.removeAttribute("data-live3d");
+        words?.querySelector("h1")?.style.removeProperty("font-size");
         if (words) for (const k of ["width", "height", "bottom", "transform"]) words.style.removeProperty(k);
         scene.traverse((o) => {
           const m = o as InstanceType<typeof THREE.Mesh>;
@@ -495,7 +546,13 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
 
   return (
     <>
-      <canvas ref={ref} className="art-popup" data-ready={ready || undefined} aria-hidden="true" />
+      <canvas
+        ref={ref}
+        className="art-popup"
+        data-ready={ready || undefined}
+        aria-hidden="true"
+        style={given.ground && { background: `radial-gradient(90% 60% at 50% 42%,${given.ground.join(",")})` }}
+      />
       <p className="art-popup-hint" data-on={hint || undefined} aria-hidden="true">
         <span>↔</span> Drag to look around
       </p>

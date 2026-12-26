@@ -201,6 +201,23 @@ export interface PopupArt {
   steam?: { x: number; y: number; z: number };
   fire?: { x: number; y: number; z: number; r: number };
   petals: string[];
+  /** What the card stands on, from the middle outwards, and its shadow there. */
+  ground?: [string, string, string];
+  shadow?: string;
+  /** The card stock, where it is not cream with a gold line. */
+  stock?: { page?: string; line?: string; back?: string; inside?: string };
+  /** The floor painting fills the floor, instead of sitting in the middle. */
+  floorFull?: boolean;
+  /** The front painting is the size of the front, at full strength. */
+  coverFull?: boolean;
+  /** A front of pale paper in this colour, instead of deep cloth in the accent. */
+  palePaper?: string;
+  /** What the accent is deepened towards on a cloth front. */
+  coverInk?: string;
+  /** Where the names go on the page behind: half their width, and their foot and head. */
+  words?: { x: number; y0: number; y1: number };
+  /** Fireflies. */
+  motes?: { color: string; count: number };
 }
 
 export interface PopupPiece {
@@ -209,6 +226,8 @@ export interface PopupPiece {
   x: number;
   z: number;
   h: number;
+  /** Only to stretch it: width follows the painting otherwise. */
+  w?: number;
   flip?: boolean;
   /** Hung from the page behind at this height, instead of standing on the floor. */
   hang?: boolean;

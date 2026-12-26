@@ -14,6 +14,12 @@ const [, , url, out] = process.argv;
     const real = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (f) => q.push(f);
     performance.now = () => t;
+    // Nothing is drawn while fast-forwarding, only the frame photographed.
+    const P = WebGL2RenderingContext.prototype;
+    for (const k of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+      const draw = P[k];
+      P[k] = function (...a) { if (!window.skip) return draw.apply(this, a); };
+    }
     window.step = (ms) => { t += ms; q.splice(0).forEach((f) => f(t)); };
     real(function k() { if (!window.hold) window.step(16); real(k); });
   });
@@ -26,7 +32,7 @@ const [, , url, out] = process.argv;
   await save("closed", 1080);
   await g.evaluate(() => { window.hold = true; document.querySelector(".inv-seal").click(); });
   await g.waitForTimeout(200);
-  await g.evaluate(() => { for (let i = 0; i < 760; i++) window.step(16); });
+  await g.evaluate(() => { window.skip = true; for (let i = 0; i < 200; i++) window.step(33); window.skip = false; window.step(16); });
   await g.evaluate(() => scrollTo(0, 0));
   await g.waitForTimeout(200);
   await save("scene", 1080);

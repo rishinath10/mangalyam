@@ -2394,7 +2394,16 @@ header:has(> .inv-frame-stage){place-content:center}
 .art-scene[data-popup] .art-scene-img{transform:none !important;animation:none !important}
 .art-scene[data-popup] .art-scene-crest{display:none !important}
 .art-scene[data-popup]{--reveal-delay:1.7s}
-.art-scene[data-popup] .art-scene-label{color:var(--ds-ink);opacity:1}
+.art-scene[data-popup] :is(.art-scene-label,.art-scene-venue){color:var(--ds-ink)}
+.art-scene[data-popup] :is(.art-scene-label,.art-scene-date){font-weight:500}
+.art-scene[data-popup] .art-scene-names{font-size:clamp(1.5rem,8cqw,2.5rem)}
+.art-scene[data-popup][data-live] .art-scene-names{font-size:clamp(2rem,11.4cqw,3.4rem)}
+.art-scene[data-popup] .art-scene-rule{width:min(34cqw,150px) !important;height:auto;max-height:clamp(24px,8.4cqw,38px);object-fit:contain;margin-top:.5rem}
+.art-scene[data-popup] .art-scene-date{font-size:clamp(.66rem,2.9cqw,.86rem);letter-spacing:.08em;margin-top:.4rem}
+.art-scene[data-popup][data-live] .art-scene-date{font-size:clamp(.8rem,3.5cqw,.95rem);letter-spacing:.08em;margin-top:.6rem;white-space:nowrap}
+.art-scene[data-popup][data-live] .art-scene-venue{font-size:clamp(.95rem,4.1cqw,1.1rem)}
+/* On the live card a long name prints smaller, whole, instead of breaking. */
+.art-scene[data-popup][data-live] .art-scene-names{overflow-wrap:normal}
 .art-scene[data-live] .art-scene-text{left:0;top:0;right:auto;transform-origin:0 0;will-change:transform}
 .art-popup-hint{
   position:absolute;z-index:3;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);
