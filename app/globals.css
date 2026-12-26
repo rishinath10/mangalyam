@@ -1082,7 +1082,7 @@ section[id],header[id]{scroll-margin-top:112px}
 .inv-seal-names{
   display:grid;justify-items:center;
   font-family:var(--ds-font-display),serif;font-weight:500;
-  font-size:clamp(1.05rem,5vw,1.5rem);line-height:1.08;text-wrap:balance;
+  font-size:min(clamp(1.05rem,5vw,1.5rem),calc((min(64vw,214px) - 2.6rem) / var(--name-ems,1)));line-height:1.08;text-wrap:balance;
 }
 .inv-seal-names i{font-style:italic;color:var(--ds-accent);font-size:.7em;margin:.1em 0}
 .inv-seal-cta{
@@ -2289,7 +2289,7 @@ header:has(> .inv-frame-stage){place-content:center}
 .art-scene-text{
   position:absolute;z-index:1;
   top:var(--scene-top,31%);bottom:var(--scene-bottom,35%);
-  left:50%;width:min(var(--scene-width,62cqw),300px);transform:translateX(-50%);
+  left:50%;--scene-w:min(var(--scene-width,62cqw),300px);width:var(--scene-w);transform:translateX(-50%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;
 }
@@ -2313,7 +2313,8 @@ header:has(> .inv-frame-stage){place-content:center}
 .art-scene-names{
   margin-top:clamp(.5rem,2.6cqw,.9rem);
   font-family:var(--ds-font-display);font-weight:500;
-  font-size:clamp(1.75rem,9.4cqw,2.9rem);line-height:1.04;
+  /* Never so large that a long name breaks in the middle (lib/name-size.ts). */
+  font-size:min(var(--names-size,clamp(1.75rem,9.4cqw,2.9rem)),calc(var(--scene-w) / var(--name-ems,1)));line-height:1.04;
   color:var(--ds-brand-deep);overflow-wrap:anywhere;
 }
 .art-scene-names span{display:block}
@@ -2415,7 +2416,7 @@ header:has(> .inv-frame-stage){place-content:center}
 .art-scene[data-popup]{--reveal-delay:1.7s}
 .art-scene[data-popup] :is(.art-scene-label,.art-scene-venue){color:var(--ds-ink)}
 .art-scene[data-popup] :is(.art-scene-label,.art-scene-date){font-weight:500}
-.art-scene[data-popup] .art-scene-names{font-size:clamp(1.5rem,8cqw,2.5rem)}
+.art-scene[data-popup] .art-scene-names{--names-size:clamp(1.5rem,8cqw,2.5rem)}
 .art-scene[data-popup][data-live] .art-scene-names{font-size:clamp(2rem,11.4cqw,3.4rem)}
 .art-scene[data-popup] .art-scene-rule{width:min(34cqw,150px) !important;height:auto;max-height:clamp(24px,8.4cqw,38px);object-fit:contain;margin-top:.5rem}
 .art-scene[data-popup] .art-scene-date{font-size:clamp(.66rem,2.9cqw,.86rem);letter-spacing:.08em;margin-top:.4rem}

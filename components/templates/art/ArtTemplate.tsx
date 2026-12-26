@@ -1,5 +1,6 @@
 "use client";
 
+import { longestWordEms } from "@/lib/name-size";
 import { coverImgStyle } from "@/lib/cover";
 import { FadeIn, ScaleIn } from "@/components/motion/primitives";
 import { Couple } from "@/components/templates/sections/Couple";
@@ -164,6 +165,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
       data-popup={art.popup ? "" : undefined}
       style={
         {
+          "--name-ems": longestWordEms(couple.hostNames).toFixed(3),
           ...(art.sceneText
             ? {
                 "--scene-top": `${art.sceneText.top}%`,

@@ -1,5 +1,6 @@
 "use client";
 
+import { longestWordEms } from "@/lib/name-size";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { coverImgStyle } from "@/lib/cover";
@@ -71,7 +72,7 @@ function Seal({ invitation, onOpen, open }: OpeningProps) {
       <span className="inv-seal-face">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {crest && <img className="inv-seal-crest" src={crest} alt="" aria-hidden="true" />}
-        <span className="inv-seal-names">
+        <span className="inv-seal-names" style={{ "--name-ems": longestWordEms(couple.hostNames).toFixed(3) } as React.CSSProperties}>
           {first}
           {second && (
             <>
