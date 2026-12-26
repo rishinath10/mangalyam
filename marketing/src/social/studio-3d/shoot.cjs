@@ -1,0 +1,5 @@
+const { chromium } = require("playwright");const fs=require("fs");const [,,mode,...a]=process.argv;
+(async()=>{const b=await chromium.launch({args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});const g=await(await b.newContext({viewport:{width:1080,height:1920}})).newPage();g.on("pageerror",e=>console.log("ERR",e.message));g.on("console",m=>m.type()==="error"&&console.log("C",m.text().slice(0,300)));await g.goto("http://localhost:8124/index.html?sub="+(process.env.SUB||8)+"");await g.waitForFunction("window.ready",null,{timeout:60000});
+if(mode==="s"){const t0=Date.now();for(let i=0;i<a.length;i++){await g.evaluate(t=>window.at(t),+a[i]);await g.screenshot({path:`${__dirname}/s${i}.jpg`,type:"jpeg",quality:85})}console.log("ms/frame",(Date.now()-t0)/a.length|0)}
+else{const [w,n]=a.map(Number);fs.mkdirSync(__dirname+"/f",{recursive:true});for(let i=446+w;i<636;i+=n){await g.evaluate(t=>window.at(t),i/30);await g.screenshot({path:`${__dirname}/f/${String(i).padStart(4,"0")}.jpg`,type:"jpeg",quality:95})}}
+await b.close()})()
