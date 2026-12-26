@@ -107,7 +107,7 @@ const pose=t=>{
   // which ground is on the glass, and the light in the room
   s1.material.map=grounds[ORDER[cur]];s2.material.opacity=A?1-sm(TAP+.18,TAP+.45,t):0;s2.visible=s2.material.opacity>.01;
   const night=(()=>{const i=2,a=OPEN[i],b=OPEN[i+1];return sm(a-.2,a+.45,t)*(1-sm(b-.25,b+.3,t))})();
-  key.intensity=mix(2.1,1.05,night);key.color.set(0xfff1dc).lerp(new THREE.Color(0xa9d2ff),night*.75);hemi.intensity=mix(.9,.62,night);sc.environmentIntensity=mix(.55,.36,night);shM.opacity=mix(.3,.5,night);
+  key.intensity=mix(2.1,1.05,night);key.color.set(0xfff1dc).lerp(new THREE.Color(0xa9d2ff),night*.75);hemi.intensity=mix(.9,.62,night);sc.environmentIntensity=mix(.55,.36,night);shM.opacity=mix(.3,.5,night);shM.color.set(0x5a2a14).lerp(new THREE.Color(0x020e14),Math.min(1,night*1.6));
   const bc=new THREE.Color(STUDIO);if(!inA||lay>0){bc.lerp(new THREE.Color(BGS[ORDER[0]]),A?sm(2.6,4.6,t):1);for(let i=1;i<5;i++)bc.lerp(new THREE.Color(BGS[ORDER[i]]),sm(OPEN[i]-.22,OPEN[i]+.35,t));bc.lerp(STUDIO,sm(F-.1,F+.8,t))}
   bg.copy(bc);
   // the cards
