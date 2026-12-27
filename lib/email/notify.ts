@@ -201,7 +201,8 @@ const OFFER_REMINDER = "email.offer_reminder";
  *
  * One email to a person, ever: each one sent is written to the activity log,
  * and anyone already there is passed over, so running this twice is harmless.
- * Left out: hosts who turned our emails off, suspended accounts, the owner's
+ * Left out: hosts who already have their one free invitation (the offer is one
+ * for each account), hosts who turned our emails off, suspended accounts, the owner's
  * own accounts, and invitations whose day has already gone.
  */
 export async function runOfferReminder(
@@ -219,7 +220,7 @@ export async function runOfferReminder(
       status: "draft",
       publishedAt: null,
       OR: [{ date: null }, { date: { gte: today } }],
-      event: { entitlement: null, user: { suspendedAt: null, rsvpDigest: true } },
+      event: { entitlement: null, user: { suspendedAt: null, rsvpDigest: true, events: { none: { entitlement: { isNot: null } } } } },
     },
     orderBy: { createdAt: "asc" },
     select: {

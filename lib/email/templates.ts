@@ -138,7 +138,10 @@ export function offerReminderEmail(
   const intro = one
     ? `Your ${first.label} invitation for ${first.hostNames} is saved, but it is not published yet, so your guests cannot open it.`
     : `You have ${invitations.length} invitations saved that are not published yet, so your guests cannot open them.`;
-  const offer = `Publish by ${freeUntil} and it is free, with everything included. It stays live after that too. ${after}`;
+  const offer = `Publish ${one ? "" : "one "}by ${freeUntil} and it is free, with everything included. It stays live after that too. ${after}`;
+  const limit = one
+    ? "Each account gets one free invitation, for one event."
+    : "Each account gets one free invitation, for one event, so publish the one you need most.";
 
   return {
     to,
@@ -150,6 +153,7 @@ export function offerReminderEmail(
         p(name ? `Vanakkam ${esc(name)},` : "Vanakkam,") +
         p(esc(intro)) +
         p(`<b>${esc(offer)}</b>`) +
+        p(esc(limit)) +
         (one
           ? p(esc(needs(first))) + button(first.editUrl, first.missing.length ? "Finish my invitation" : "Publish my invitation")
           : invitations
@@ -166,6 +170,7 @@ export function offerReminderEmail(
       name ? `Vanakkam ${name},` : "Vanakkam,",
       intro,
       offer,
+      limit,
       ...invitations.map((i) => `${i.hostNames}, ${i.label}. ${needs(i)}\n${i.editUrl}`),
       "To publish, open your invitation, tap Share, then Publish. You can still change the details afterwards.",
       `Need help? Message us on WhatsApp: ${help}\nOr reply to this email.`,
