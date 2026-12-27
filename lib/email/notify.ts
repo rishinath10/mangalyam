@@ -3,10 +3,13 @@ import { db } from "@/lib/db";
 import type { CeremonyType } from "@prisma/client";
 import { occasionLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
-import { CURRENCY } from "@/lib/pricing";
+import { isAdminEmail } from "@/lib/auth/admin";
+import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
+import { CURRENCY, priceLabel } from "@/lib/pricing";
 import { emailConfigured, sendMail, siteUrl, type Mail } from "@/lib/email/send";
 import { settingFresh } from "@/lib/settings";
 import {
+  offerReminderEmail,
   invitationLiveEmail,
   paymentReceiptEmail,
   refundEmail,
@@ -186,4 +189,88 @@ export async function runRsvpDigest(): Promise<{ hosts: number; sent: number; re
     }
   }
   return { hosts: byUser.size, sent, replies: pending.length, skipped: null };
+}
+
+/* ------------------------------------------- before the free offer ends */
+
+const OFFER_REMINDER = "email.offer_reminder";
+
+/**
+ * Tells each host with an unfinished invitation that publishing is still free.
+ * Without `send` it only counts.
+ *
+ * One email to a person, ever: each one sent is written to the activity log,
+ * and anyone already there is passed over, so running this twice is harmless.
+ * Left out: hosts who turned our emails off, suspended accounts, the owner's
+ * own accounts, and invitations whose day has already gone.
+ */
+export async function runOfferReminder(
+  send: boolean,
+): Promise<{ people: number; invitations: number; sent: number; failed: number; already: number; skipped: string | null }> {
+  const none = { people: 0, invitations: 0, sent: 0, failed: 0, already: 0 };
+  const freeUntil = freeUntilLabel();
+  const paidFrom = paidFromLabel();
+  if (!freeUntil || !paidFrom) return { ...none, skipped: "the free offer is not running" };
+  if (send && !emailConfigured()) return { ...none, skipped: "email is not configured" };
+
+  const today = new Date(new Date().toISOString().slice(0, 10));
+  const drafts = await db.invitation.findMany({
+    where: {
+      status: "draft",
+      publishedAt: null,
+      OR: [{ date: null }, { date: { gte: today } }],
+      event: { entitlement: null, user: { suspendedAt: null, rsvpDigest: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true, date: true, venueName: true, ceremonyType: true, customCeremonyName: true,
+      event: { select: { hostNames: true, eventType: true, user: { select: { id: true, email: true, name: true } } } },
+    },
+  });
+  const byUser = new Map<string, typeof drafts>();
+  for (const d of drafts) {
+    if (isAdminEmail(d.event.user.email)) continue;
+    byUser.set(d.event.user.id, [...(byUser.get(d.event.user.id) ?? []), d]);
+  }
+  const told = new Set(
+    (await db.adminAudit.findMany({ where: { action: OFFER_REMINDER }, select: { targetId: true } })).map((a) => a.targetId),
+  );
+
+  const result = { ...none, skipped: null };
+  for (const [userId, rows] of byUser) {
+    if (told.has(userId)) {
+      result.already++;
+      continue;
+    }
+    result.people++;
+    result.invitations += rows.length;
+    if (!send) continue;
+    const { user } = rows[0].event;
+    // Written down before it is sent: if anything stops halfway, the worst is
+    // a reminder not sent, never the same one sent twice.
+    const record = await db.adminAudit.create({
+      data: { actor: "system", action: OFFER_REMINDER, targetType: "user", targetId: userId, summary: `Reminded that publishing is free until ${freeUntil}` },
+    });
+    const ok = await sendMail(
+      offerReminderEmail(user.email, {
+        name: user.name,
+        freeUntil,
+        paidFrom,
+        price: priceLabel(),
+        invitations: rows.map((r) => ({
+          hostNames: r.event.hostNames,
+          label: label(r),
+          editUrl: siteUrl(`/dashboard/invitations/${r.id}`),
+          missing: [...(r.date ? [] : ["a date"]), ...(r.venueName?.trim() ? [] : ["a venue"])],
+        })),
+      }),
+    );
+    if (!ok) {
+      result.failed++;
+      await db.adminAudit.delete({ where: { id: record.id } });
+      continue;
+    }
+    result.sent++;
+  }
+  return result;
 }

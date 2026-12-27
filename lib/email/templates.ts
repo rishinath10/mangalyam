@@ -1,4 +1,4 @@
-import { COMPANY } from "@/lib/company";
+import { COMPANY, whatsappLink } from "@/lib/company";
 import { siteUrl, type Mail } from "@/lib/email/send";
 
 /**
@@ -109,6 +109,68 @@ export function invitationLiveEmail(to: string, opts: { hostNames: string; label
         small(`See replies any time in <a href="${esc(opts.dashboardUrl)}" style="color:${C.muted}">your dashboard</a>.`),
     }),
     text: `Your invitation is live.\n\n${opts.hostNames} — ${opts.label}\n${opts.url}\n\nShare it on WhatsApp: ${share}\n\nYou can change any detail later; the link stays the same. Each evening at 9 pm we will email you a summary of that day's replies.\n\nYour dashboard: ${opts.dashboardUrl}`,
+  };
+}
+
+/* --------------------------------------------------- the free offer ends */
+
+export type UnfinishedInvitation = {
+  hostNames: string;
+  label: string;
+  editUrl: string;
+  /** "a date", "a venue": what it still needs before it can be published. */
+  missing: string[];
+};
+
+/** Sent once, before the free offer ends, to a host whose invitation is still a draft. */
+export function offerReminderEmail(
+  to: string,
+  opts: { name: string | null; invitations: UnfinishedInvitation[]; freeUntil: string; paidFrom: string; price: string | null },
+): Mail {
+  const { name, invitations, freeUntil, paidFrom, price } = opts;
+  const one = invitations.length === 1;
+  const [first] = invitations;
+  const lastDay = freeUntil.replace(/ \d{4}$/, "");
+  const needs = (i: UnfinishedInvitation) =>
+    i.missing.length ? `It still needs ${i.missing.join(" and ")}.` : "Everything is filled in. It only needs publishing.";
+  const after = `From ${paidFrom}, publishing ${price ? `costs ${price}` : "is paid"}.`;
+  const help = whatsappLink("Hi Mangalyam, I need help to publish my invitation.");
+  const intro = one
+    ? `Your ${first.label} invitation for ${first.hostNames} is saved, but it is not published yet, so your guests cannot open it.`
+    : `You have ${invitations.length} invitations saved that are not published yet, so your guests cannot open them.`;
+  const offer = `Publish by ${freeUntil} and it is free, with everything included. It stays live after that too. ${after}`;
+
+  return {
+    to,
+    subject: `Publish your invitation free by ${lastDay}`,
+    html: layout({
+      preheader: one ? `${first.hostNames}: your invitation is saved but not live yet.` : "Your invitations are saved but not live yet.",
+      title: one ? "Your invitation is almost ready" : "Your invitations are almost ready",
+      body:
+        p(name ? `Vanakkam ${esc(name)},` : "Vanakkam,") +
+        p(esc(intro)) +
+        p(`<b>${esc(offer)}</b>`) +
+        (one
+          ? p(esc(needs(first))) + button(first.editUrl, first.missing.length ? "Finish my invitation" : "Publish my invitation")
+          : invitations
+              .map(
+                (i) =>
+                  `<div style="border-top:1px solid ${C.rule};padding:16px 0 4px"><b>${esc(i.hostNames)}</b> · ${esc(i.label)}<br><span style="color:${C.muted}">${esc(needs(i))}</span><br><a href="${esc(i.editUrl)}" style="color:#8A6A0F;font-weight:600">Open it</a></div>`,
+              )
+              .join("")) +
+        p(`<span style="display:block;margin-top:18px">To publish, open your invitation, tap <b>Share</b>, then <b>Publish</b>. You can still change the details afterwards.</span>`) +
+        p(`Need help? <a href="${esc(help)}" style="color:#8A6A0F;font-weight:600">Message us on WhatsApp</a> or reply to this email.`) +
+        small("This is the only reminder we will send about this offer. If you no longer need the invitation, you can ignore it."),
+    }),
+    text: [
+      name ? `Vanakkam ${name},` : "Vanakkam,",
+      intro,
+      offer,
+      ...invitations.map((i) => `${i.hostNames}, ${i.label}. ${needs(i)}\n${i.editUrl}`),
+      "To publish, open your invitation, tap Share, then Publish. You can still change the details afterwards.",
+      `Need help? Message us on WhatsApp: ${help}\nOr reply to this email.`,
+      "This is the only reminder we will send about this offer. If you no longer need the invitation, you can ignore it.",
+    ].join("\n\n"),
   };
 }
 
