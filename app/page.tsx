@@ -95,7 +95,7 @@ const faqFor = ({ price, freeUntil, paidFrom }: Offer) => [
   },
   {
     q: "How do guests receive it?",
-    a: "A WhatsApp link with a preview card showing the names, the occasion and your cover photograph. You can also copy the link or share it any other way.",
+    a: "A WhatsApp link with a preview card showing the names, the occasion and the date, in your design’s own colours. You can also copy the link or share it any other way.",
   },
 ];
 

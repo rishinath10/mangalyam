@@ -1,6 +1,6 @@
 "use client";
 
-import { longestWordEms } from "@/lib/name-size";
+import { keepParentage, longestWordEms } from "@/lib/name-size";
 import { coverImgStyle } from "@/lib/cover";
 import { FadeIn, ScaleIn } from "@/components/motion/primitives";
 import { Couple } from "@/components/templates/sections/Couple";
@@ -57,7 +57,7 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
   // emptied heading is hidden; an emptied main line falls back to the names.
   const closingTitle = (couple.closingTitle ?? DEFAULT_CLOSING_TITLE).trim();
   const closingText = couple.closingText?.trim() || couple.hostNames;
-  const [firstName, secondName] = splitHostNames(couple.hostNames);
+  const [firstName, secondName] = splitHostNames(keepParentage(couple.hostNames));
   // A customer's own frame wins over the family's: they paid for it, and two
   // borders around one cover is one border too many.
   const customerFrame = Boolean(invitation.frame);
@@ -192,7 +192,8 @@ export function ArtTemplate({ invitation, preview = false }: TemplateProps) {
           on page load, and the tap is a flag on the shell that only CSS can
           see from this far down. Each direct child is one beat of the reveal. */}
       <div className="art-scene-text">
-        {couple.coverPhoto ? (
+        {/* A pop-up card keeps its page for the names: the scene is the picture. */}
+        {couple.coverPhoto && !art.popup ? (
           <div className="art-scene-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={couple.coverPhoto} alt="" style={coverImgStyle(couple.coverFocus)} />

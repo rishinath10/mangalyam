@@ -351,10 +351,21 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
           // Long names print smaller, so the date and venue keep their size. If
           // that is not enough, a bigger box pinned to the same place shrinks it all.
           const names = words.querySelector("h1");
-          if (names) {
+          const rule = words.querySelector<HTMLElement>(".art-scene-rule");
+          rule?.style.removeProperty("display");
+          const fit = (least: number) => {
+            if (!names) return true;
             names.style.removeProperty("font-size");
             const full = parseFloat(getComputedStyle(names).fontSize);
-            for (let f = 0.95; f > 0.42 && (names.offsetWidth > bw || words.scrollHeight > bh); f -= 0.05) names.style.fontSize = `${full * f}px`;
+            // A wrapped name is as wide as its box, rounded up: that is not too wide.
+            const over = () => names.offsetWidth > bw + 1 || words.scrollHeight > bh + 1;
+            for (let f = 0.95; f > least && over(); f -= 0.05) names.style.fontSize = `${full * f}px`;
+            return !over();
+          };
+          // Tight for room: the little divider goes before the names get small.
+          if (!fit(0.72)) {
+            rule?.style.setProperty("display", "none", "important");
+            fit(0.42);
           }
           const date = words.querySelector<HTMLElement>(".art-scene-date");
           const k = Math.max(1, words.scrollHeight / bh, (names?.offsetWidth ?? 0) / bw, (date?.offsetWidth ?? 0) / bw);
@@ -532,6 +543,7 @@ export function PopupScene({ popup: given, accent: accentHex }: { popup: PopupAr
         header.removeAttribute("data-live");
         shell?.removeAttribute("data-live3d");
         words?.querySelector("h1")?.style.removeProperty("font-size");
+        words?.querySelector<HTMLElement>(".art-scene-rule")?.style.removeProperty("display");
         if (words) for (const k of ["width", "height", "bottom", "transform"]) words.style.removeProperty(k);
         scene.traverse((o) => {
           const m = o as InstanceType<typeof THREE.Mesh>;

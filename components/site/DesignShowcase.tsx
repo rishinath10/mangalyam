@@ -251,7 +251,7 @@ export function DesignShowcase({
             height={170}
             className="show-guide"
           />
-          <Link className="btn btn-gold" href="/create">
+          <Link className="btn btn-gold" href={`/create?design=${design.templateId}`}>
             Start with {design.name}
           </Link>
         </div>

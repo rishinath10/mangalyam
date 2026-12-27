@@ -79,9 +79,22 @@ export function CreateWizard({
       setResumed(true);
     }
     // A home page tile links here with its occasion already chosen.
-    const asked = new URLSearchParams(window.location.search).get("occasion");
+    const query = new URLSearchParams(window.location.search);
+    const asked = query.get("occasion");
     if (asked && (EVENT_TYPES as readonly string[]).includes(asked)) {
       setDraft((d) => withEventType(d, asked as EventType));
+    }
+    // "Start with Peacock Pop-up" arrives with the design chosen. The occasion
+    // moves only when the design is not made for the one already picked.
+    const wanted = designs.find((d) => d.built && d.eventTypes.length > 0 && d.templateId === query.get("design"));
+    if (wanted) {
+      setDraft((d) => {
+        const type = wanted.eventTypes.includes(d.eventType) ? d.eventType : wanted.eventTypes[0];
+        const next = withEventType(d, type, [wanted]);
+        return next.templateId === wanted.templateId && d.templateId === wanted.templateId
+          ? next
+          : { ...next, templateId: wanted.templateId, accentKey: null, fontPairing: null };
+      });
     }
     hydrated.current = true;
     // designs is deliberately not a dependency: it is a stable server-rendered

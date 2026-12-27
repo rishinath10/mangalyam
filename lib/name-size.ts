@@ -11,11 +11,20 @@ const WIDTHS: Record<string, number> = {
   n: 63, o: 60, p: 58, q: 58, r: 41, s: 41, t: 38, u: 62, v: 50, w: 80, x: 52, y: 50, z: 47,
   A: 71, B: 62, C: 71, D: 76, E: 62, F: 54, G: 79, H: 84, I: 37, J: 46, K: 67, L: 55, M: 102,
   N: 83, O: 81, P: 60, Q: 81, R: 68, S: 52, T: 64, U: 79, V: 78, W: 109, X: 84, Y: 72, Z: 67,
-  ".": 21, "'": 18, "’": 18, "-": 41,
+  "\u00a0": 25, "/": 45, ".": 21, "'": 18, "’": 18, "-": 41,
 };
 
+/**
+ * Keeps "s/o Rajagopalan" together, so a name that needs two lines breaks
+ * before the "s/o" and never after it. The same for d/o, a/l and a/p.
+ */
+export function keepParentage(name: string): string {
+  return name.replace(/(^|\s)([sd]\/o|a\/[lp])\s+/gi, "$1$2\u00a0");
+}
+
 export function longestWordEms(name: string): number {
-  const widths = name.split(/\s+/).map((word) => [...word].reduce((sum, ch) => sum + (WIDTHS[ch] ?? 100), 0));
+  // A space that must not break is part of its word.
+  const widths = keepParentage(name).split(/[^\S\u00a0]+/).map((word) => [...word].reduce((sum, ch) => sum + (WIDTHS[ch] ?? 100), 0));
   // A hair over, so rounding never tips the last letter onto its own line.
   return Math.max(100, ...widths) / 98;
 }

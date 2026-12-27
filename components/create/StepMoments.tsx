@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
+import { useManifest } from "@/components/templates/DesignsProvider";
 import { toCoverDataUrl } from "@/lib/draft-storage";
+import { kindOf } from "@/lib/templates/kinds";
 import type { InvitationDraft } from "@/lib/draft";
 
 const MAX_STEPS = 30;
@@ -23,6 +25,7 @@ export function StepMoments({
   draft: InvitationDraft;
   onDraft: (draft: InvitationDraft) => void;
 }) {
+  const manifest = useManifest(draft.templateId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const schedule = draft.schedule;
@@ -54,52 +57,62 @@ export function StepMoments({
 
   return (
     <div className="wz-fields">
-      <div>
-        <span className="field-label">Cover photo</span>
-        <p className="dim wz-hint" style={{ marginTop: "-.2rem", marginBottom: ".8rem" }}>
-          Sits behind your names as texture, softened so the lettering stays
-          readable. A portrait photo works best.
-        </p>
-
-        {draft.coverPhoto ? (
-          <div className="cover-pick">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={draft.coverPhoto} alt="Your chosen cover" />
-            <div>
-              <p className="dim wz-hint" style={{ marginTop: 0 }}>
-                Saved with your draft on this device.
-              </p>
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={() => onDraft({ ...draft, coverPhoto: null })}
-              >
-                Remove
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <input
-            type="file"
-            accept="image/*"
-            disabled={busy}
-            className="filedrop"
-            aria-label="Choose a cover photo"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) pickPhoto(file);
-              e.target.value = "";
-            }}
-          />
-        )}
-        {busy && <p className="dim wz-hint">Preparing the photo…</p>}
-        {error && (
-          <p role="alert" className="notice notice-bad" style={{ marginTop: ".7rem" }}>
-            {error}
+      {kindOf(manifest) === "popup" ? (
+        <div>
+          <span className="field-label">Photos</span>
+          <p className="dim wz-hint" style={{ marginTop: "-.2rem" }}>
+            A 3D card shows your names only. Once it is saved, you can add photos to its gallery for guests to see further
+            down.
           </p>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div>
+          <span className="field-label">Cover photo</span>
+          <p className="dim wz-hint" style={{ marginTop: "-.2rem", marginBottom: ".8rem" }}>
+            Sits behind your names as texture, softened so the lettering stays
+            readable. A portrait photo works best.
+          </p>
+
+          {draft.coverPhoto ? (
+            <div className="cover-pick">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={draft.coverPhoto} alt="Your chosen cover" />
+              <div>
+                <p className="dim wz-hint" style={{ marginTop: 0 }}>
+                  Saved with your draft on this device.
+                </p>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={() => onDraft({ ...draft, coverPhoto: null })}
+                >
+                  Remove
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <input
+              type="file"
+              accept="image/*"
+              disabled={busy}
+              className="filedrop"
+              aria-label="Choose a cover photo"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) pickPhoto(file);
+                e.target.value = "";
+              }}
+            />
+          )}
+          {busy && <p className="dim wz-hint">Preparing the photo…</p>}
+          {error && (
+            <p role="alert" className="notice notice-bad" style={{ marginTop: ".7rem" }}>
+              {error}
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <span className="field-label">The run of the day</span>

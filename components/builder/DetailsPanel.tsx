@@ -331,54 +331,64 @@ export function DetailsPanel({
         );
       })()}
 
-      <div>
-        <span className="field-label">Cover photo</span>
-        {source.coverPhotoUrl ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <span style={{ height: 96, width: 78, overflow: "hidden", borderRadius: 10, border: "1px solid var(--edge)", flex: "none", display: "block" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={source.coverPhotoUrl} alt="Current cover" style={{ width: "100%", height: "100%", display: "block", ...coverImgStyle(focus) }} />
-            </span>
-            <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
-              <Button type="button" size="sm" disabled={coverBusy} onClick={() => setAdjusting(true)}>
-                Adjust photo
-              </Button>
-              <Button type="button" variant="danger" size="sm" disabled={coverBusy} onClick={onCoverRemove}>
-                Remove
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <input
-            type="file"
-            accept="image/*"
-            disabled={coverBusy}
-            className="filedrop"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onCoverUpload(file);
-              e.target.value = "";
-            }}
-          />
-        )}
-        {coverBusy && <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".5rem" }}>Uploading…</p>}
-        {source.coverPhotoUrl && (
-          <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".5rem" }}>
-            Use <b>Adjust photo</b> to keep faces clear of the seal on the opening screen.
+      {kindOf(manifest) === "popup" ? (
+        <div>
+          <span className="field-label">Photos</span>
+          <p className="dim" style={{ fontSize: "var(--t-xs)" }}>
+            A 3D card shows your names only. Add photos in the <b>Gallery</b> tab and guests will see them further down.
+            {source.coverPhotoUrl && " Your cover photo is kept, and comes back if you choose a flat card."}
           </p>
-        )}
-        {adjusting && source.coverPhotoUrl && (
-          <CoverAdjust
-            src={source.coverPhotoUrl}
-            value={focus}
-            onClose={() => setAdjusting(false)}
-            onSave={(f) => {
-              onChange({ coverFocusX: f.x, coverFocusY: f.y, coverZoom: f.zoom });
-              setAdjusting(false);
-            }}
-          />
-        )}
-      </div>
+        </div>
+      ) : (
+        <div>
+          <span className="field-label">Cover photo</span>
+          {source.coverPhotoUrl ? (
+            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+              <span style={{ height: 96, width: 78, overflow: "hidden", borderRadius: 10, border: "1px solid var(--edge)", flex: "none", display: "block" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={source.coverPhotoUrl} alt="Current cover" style={{ width: "100%", height: "100%", display: "block", ...coverImgStyle(focus) }} />
+              </span>
+              <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+                <Button type="button" size="sm" disabled={coverBusy} onClick={() => setAdjusting(true)}>
+                  Adjust photo
+                </Button>
+                <Button type="button" variant="danger" size="sm" disabled={coverBusy} onClick={onCoverRemove}>
+                  Remove
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <input
+              type="file"
+              accept="image/*"
+              disabled={coverBusy}
+              className="filedrop"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onCoverUpload(file);
+                e.target.value = "";
+              }}
+            />
+          )}
+          {coverBusy && <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".5rem" }}>Uploading…</p>}
+          {source.coverPhotoUrl && (
+            <p className="dim" style={{ fontSize: "var(--t-xs)", marginTop: ".5rem" }}>
+              Use <b>Adjust photo</b> to keep faces clear of the seal on the opening screen.
+            </p>
+          )}
+          {adjusting && source.coverPhotoUrl && (
+            <CoverAdjust
+              src={source.coverPhotoUrl}
+              value={focus}
+              onClose={() => setAdjusting(false)}
+              onSave={(f) => {
+                onChange({ coverFocusX: f.x, coverFocusY: f.y, coverZoom: f.zoom });
+                setAdjusting(false);
+              }}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
