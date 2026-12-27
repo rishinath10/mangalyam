@@ -2,10 +2,11 @@ import { Mascot } from "@/components/mascot/Mascot";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/ownership";
-import { invitationLimitFor } from "@/lib/entitlements";
+import { freeEventsFor, invitationLimitFor } from "@/lib/entitlements";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { withFigures } from "@/lib/typography";
-import { freeUntilLabel } from "@/lib/launch";
+import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
+import { priceLabel } from "@/lib/pricing";
 import { CopyLink } from "@/components/share/CopyLink";
 import { DigestToggle } from "@/components/dashboard/DigestToggle";
 
@@ -32,6 +33,10 @@ export default async function DashboardPage() {
   });
 
   const freeUntil = freeUntilLabel();
+  const paidFrom = paidFromLabel();
+  const price = priceLabel();
+  const mine = await db.invitation.findMany({ where: { event: { userId } }, select: { privateTemplateId: true } });
+  const extraEvents = Boolean(freeUntil) && events.length > freeEventsFor(mine);
   const me = await db.user.findUnique({ where: { id: userId }, select: { rsvpDigest: true } });
 
   return (
@@ -42,6 +47,14 @@ export default async function DashboardPage() {
           <p>A wedding holds a separate invitation for every ceremony. Every other occasion holds one.</p>
         </div>
       </div>
+
+      {extraEvents && (
+        <p className="notice notice-warn" style={{ marginBottom: "1.4rem", maxWidth: "64ch" }}>
+          <b>Our opening offer is one free invitation for each account, for one event.</b> Everything you have already
+          published stays live, at no charge.
+          {paidFrom && price && <> From {withFigures(paidFrom)}, each further event is {withFigures(price)}.</>}
+        </p>
+      )}
 
       {events.length > 0 && <DigestToggle initial={me?.rsvpDigest ?? true} />}
 

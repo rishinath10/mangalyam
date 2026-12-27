@@ -179,6 +179,36 @@ export function offerReminderEmail(
   };
 }
 
+/** Told once to a customer who has more events than the free offer covers. Nothing changes for them. */
+export function extraEventsEmail(
+  to: string,
+  opts: { name: string | null; events: number; freeUntil: string; paidFrom: string; price: string | null },
+): Mail {
+  const help = whatsappLink("Hi Mangalyam, I have a question about my invitations.");
+  const thanks = `Thank you for using ${COMPANY.wordmark} for ${opts.events} events. We wanted to explain how our opening offer works.`;
+  const rule = "The offer is one free invitation for each account, for one event.";
+  const safe = "Everything you have already published stays live, and you will not be charged for it.";
+  const next = `If you still have another invitation to publish, please do it by ${opts.freeUntil}. From ${opts.paidFrom}, each further event ${opts.price ? `is ${opts.price}` : "is paid"}.`;
+  const url = siteUrl("/dashboard");
+  return {
+    to,
+    subject: `About your ${COMPANY.wordmark} invitations`,
+    html: layout({
+      preheader: "Everything you have published stays live, at no charge.",
+      title: "About your invitations",
+      body:
+        p(opts.name ? `Vanakkam ${esc(opts.name)},` : "Vanakkam,") +
+        p(esc(thanks)) +
+        p(esc(rule)) +
+        p(`<b>${esc(safe)}</b>`) +
+        p(esc(next)) +
+        button(url, "See my events") +
+        p(`<span style="display:block;margin-top:18px">Any questions? <a href="${esc(help)}" style="color:#8A6A0F;font-weight:600">Message us on WhatsApp</a> or reply to this email.</span>`),
+    }),
+    text: [opts.name ? `Vanakkam ${opts.name},` : "Vanakkam,", thanks, rule, safe, next, `Your events: ${url}`, `Any questions? Message us on WhatsApp: ${help}\nOr reply to this email.`].join("\n\n"),
+  };
+}
+
 /* ------------------------------------------------------- daily RSVP digest */
 
 export interface DigestInvitation {

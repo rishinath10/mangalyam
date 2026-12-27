@@ -238,7 +238,7 @@ export function StepFinish({
         {freeUntil ? (
           <div className="t t--2 price-card">
             <h3>Free until {freeUntil}</h3>
-            <p className="inc">Our opening gift. Nothing to pay, and it stays live afterwards.</p>
+            <p className="inc">Our opening gift: one free invitation for each account. It stays live afterwards.</p>
             <ul>
               {INCLUDED.map((item) => (
                 <li key={item}>

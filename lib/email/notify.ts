@@ -3,12 +3,14 @@ import { db } from "@/lib/db";
 import type { CeremonyType } from "@prisma/client";
 import { occasionLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
+import { freeEventsFor } from "@/lib/entitlements";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
 import { CURRENCY, priceLabel } from "@/lib/pricing";
 import { emailConfigured, sendMail, siteUrl, type Mail } from "@/lib/email/send";
 import { settingFresh } from "@/lib/settings";
 import {
+  extraEventsEmail,
   offerReminderEmail,
   invitationLiveEmail,
   paymentReceiptEmail,
@@ -272,6 +274,51 @@ export async function runOfferReminder(
       continue;
     }
     result.sent++;
+  }
+  return result;
+}
+
+const EXTRA_EVENTS = "email.extra_events";
+
+/**
+ * Tells customers with more events than the free offer covers how it works.
+ * Counts only, unless asked to send; once to a person; and not to anyone whose
+ * reminder already said it.
+ */
+export async function runExtraEventsNote(
+  send: boolean,
+): Promise<{ people: number; sent: number; failed: number; already: number; skipped: string | null }> {
+  const none = { people: 0, sent: 0, failed: 0, already: 0 };
+  const freeUntil = freeUntilLabel();
+  const paidFrom = paidFromLabel();
+  if (!freeUntil || !paidFrom) return { ...none, skipped: "the free offer is not running" };
+  if (send && !emailConfigured()) return { ...none, skipped: "email is not configured" };
+
+  const users = await db.user.findMany({
+    where: { suspendedAt: null, rsvpDigest: true },
+    select: { id: true, email: true, name: true, events: { select: { invitations: { select: { privateTemplateId: true } } } } },
+  });
+  const told = new Set(
+    (await db.adminAudit.findMany({ where: { action: { in: [OFFER_REMINDER, EXTRA_EVENTS] } }, select: { targetId: true } })).map((a) => a.targetId),
+  );
+  const result = { ...none, skipped: null };
+  for (const user of users) {
+    if (isAdminEmail(user.email) || user.events.length <= freeEventsFor(user.events.flatMap((e) => e.invitations))) continue;
+    if (told.has(user.id)) {
+      result.already++;
+      continue;
+    }
+    result.people++;
+    if (!send) continue;
+    const record = await db.adminAudit.create({
+      data: { actor: "system", action: EXTRA_EVENTS, targetType: "user", targetId: user.id, summary: "Explained the offer of one free invitation for each account" },
+    });
+    if (await sendMail(extraEventsEmail(user.email, { name: user.name, events: user.events.length, freeUntil, paidFrom, price: priceLabel() }))) {
+      result.sent++;
+    } else {
+      result.failed++;
+      await db.adminAudit.delete({ where: { id: record.id } });
+    }
   }
   return result;
 }

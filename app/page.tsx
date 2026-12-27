@@ -52,7 +52,7 @@ const faqFor = ({ price, freeUntil, paidFrom }: Offer) => [
     q: "Do I have to pay before I see my invitation?",
     a: "No. Choose a design, fill in your details and open the real invitation on your phone first. " +
       (freeUntil
-        ? `Publishing is free until ${freeUntil}, and an invitation published by then stays free.${price && paidFrom ? ` From ${paidFrom} it is ${price} for one invitation.` : ""}`
+        ? `Publishing is free until ${freeUntil}, one invitation for each account, and it stays free after that.${price && paidFrom ? ` From ${paidFrom} it is ${price} for one invitation.` : ""}`
         : "You only pay when you publish it for your guests."),
   },
   {
@@ -511,8 +511,9 @@ export default async function HomePage() {
                   <p className="kick">Our opening gift</p>
                   <h2 data-split>Free until {withFigures(freeUntil)}.</h2>
                   <p>
-                    Publish your invitation before then and it is yours — it stays
-                    live after the offer ends, with everything included. No bank card
+                    One free invitation for each account, for one event. Publish it
+                    before then and it stays live after the offer ends, with
+                    everything included. No bank card
                     needed, no subscription.
                   </p>
                 </>

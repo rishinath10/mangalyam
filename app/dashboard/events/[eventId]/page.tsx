@@ -120,7 +120,7 @@ export default async function EventPage({ params, searchParams }: Params) {
           <p className="notice notice-good" style={{ maxWidth: "60ch" }}>
             <b>Publishing is free until {withFigures(freeUntil)}.</b> Open your invitation
             below and publish it from the Share tab — nothing to pay, and it stays live
-            after the offer ends.
+            after the offer ends. The offer is one free invitation for each account.
           </p>
         </section>
       )}

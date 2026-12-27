@@ -21,6 +21,15 @@ import { STANDARD_ENTITLEMENT } from "@/lib/pricing";
  */
 export const UNPAID_DRAFT_ALLOWANCE = 1;
 
+/**
+ * The launch offer is one free event for each account, and two for a customer
+ * we made a private design for. It is told, not enforced: publishing a further
+ * event is never refused while the offer runs.
+ */
+export function freeEventsFor(invitations: { privateTemplateId: string | null }[]): number {
+  return invitations.some((i) => i.privateTemplateId) ? 2 : 1;
+}
+
 /** Where to send someone who has used their one self-serve invitation. */
 export const CONTACT_MESSAGE =
   "Need another ceremony, or something custom? Contact us and we'll quote it directly.";
