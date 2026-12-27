@@ -4,6 +4,7 @@ import { badRequest, handle, parseBody } from "@/lib/api";
 import { requireEvent } from "@/lib/auth/ownership";
 import { auth } from "@/lib/auth";
 import { paymentGateway } from "@/lib/payments";
+import { checkoutState } from "@/lib/payments/settle";
 import { CURRENCY, priceSen } from "@/lib/pricing";
 import { freeUntilLabel } from "@/lib/launch";
 
@@ -47,6 +48,17 @@ export async function POST(req: Request) {
       throw badRequest("Invitations are not on sale yet.");
     }
 
+    const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
+
+    // Nobody pays twice: an earlier checkout may be paid, or with the bank, or
+    // still open in another tab.
+    const before = await checkoutState(event.id);
+    if (before.state === "paid") return { url: `${base}/dashboard/events/${event.id}?paid=1` };
+    if (before.state === "processing") {
+      throw badRequest("Your earlier payment is still being confirmed by the bank. Please do not pay again. We will email you when it clears.");
+    }
+    if (before.state === "open" && before.amountSen === amountSen) return { url: before.url };
+
     // The purchase row exists before the customer reaches the gateway, so the
     // webhook always has something to settle against.
     const purchase = await db.purchase.create({
@@ -56,8 +68,6 @@ export async function POST(req: Request) {
         status: "pending",
       },
     });
-
-    const base = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
 
     let checkout;
     try {

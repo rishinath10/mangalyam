@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import type {
   CheckoutRequest,
   CheckoutSession,
+  CheckoutStatus,
   PaymentDetails,
   PaymentEvent,
   PaymentGateway,
@@ -35,6 +36,9 @@ export const stripeGateway: PaymentGateway = {
     const session = await stripe().checkout.sessions.create(
       {
         mode: "payment",
+        // Always ringgit: Stripe would otherwise show the price converted to
+        // dollars to anyone it thinks is abroad, which is not the price we quote.
+        adaptive_pricing: { enabled: false },
         customer_email: req.customerEmail,
         success_url: req.successUrl,
         cancel_url: req.cancelUrl,
@@ -130,6 +134,35 @@ export const stripeGateway: PaymentGateway = {
       // the list just shows the method as unknown.
       console.error("[payments] could not read payment details:", (err as Error).message);
       return { paymentId: null, method: null };
+    }
+  },
+
+  async checkoutStatus(reference: string): Promise<CheckoutStatus | null> {
+    try {
+      const session = await stripe().checkout.sessions.retrieve(reference, {
+        expand: ["payment_intent.latest_charge"],
+      });
+      const intent = session.payment_intent;
+      const charge = intent && typeof intent !== "string" ? intent.latest_charge : null;
+      // A bank transfer that was started and then refused leaves a completed
+      // session with its payment back at square one.
+      const refused = intent && typeof intent !== "string" && intent.status === "requires_payment_method";
+      return {
+        state:
+          session.payment_status === "paid"
+            ? "paid"
+            : session.status === "complete"
+              ? refused ? "closed" : "processing"
+              : session.status === "open" ? "open" : "closed",
+        url: session.url,
+        purchaseId: session.metadata?.purchaseId ?? null,
+        amountSen: session.amount_total,
+        paymentId: idOf(intent) ?? null,
+        method: charge && typeof charge !== "string" ? charge.payment_method_details?.type ?? null : null,
+      };
+    } catch (err) {
+      console.error("[payments] could not read checkout:", (err as Error).message);
+      return null;
     }
   },
 

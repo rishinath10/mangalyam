@@ -40,6 +40,18 @@ export interface PaymentDetails {
   method: string | null;
 }
 
+/** Where a checkout has got to, for asking directly instead of waiting to be told. */
+export interface CheckoutStatus {
+  /** `processing` is finished by the customer but not yet settled by the bank. */
+  state: "paid" | "processing" | "open" | "closed";
+  /** Where to carry on paying, while it is open. */
+  url: string | null;
+  purchaseId: string | null;
+  amountSen: number | null;
+  paymentId: string | null;
+  method: string | null;
+}
+
 export interface RefundResult {
   refundId: string;
   status: string;
@@ -60,6 +72,8 @@ export interface PaymentGateway {
   parseWebhook(rawBody: string, signature: string | null): Promise<PaymentEvent>;
   /** Looks up how a settled checkout was paid. Never throws. */
   paymentDetails(reference: string): Promise<PaymentDetails>;
+  /** Asks the provider how a checkout stands. Null when it would not say. */
+  checkoutStatus(reference: string): Promise<CheckoutStatus | null>;
   /**
    * Refunds a payment in full. Idempotent on `idempotencyKey`, so a repeated
    * click cannot refund twice.

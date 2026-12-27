@@ -8,11 +8,13 @@ import { CONTACT_MESSAGE, invitationUsage } from "@/lib/entitlements";
 import { occasionLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { formatShortDate, formatTimeRange } from "@/lib/format";
-import { isPurchasable } from "@/lib/pricing";
+import { isPurchasable, priceLabel } from "@/lib/pricing";
+import { siteUrl } from "@/lib/email/send";
 import { freeUntilLabel } from "@/lib/launch";
 import { resolveAccentColor } from "@/lib/templates/registry";
 import { withFigures } from "@/lib/typography";
 import { AddInvitationForm } from "@/components/dashboard/AddInvitationForm";
+import { PaidReturn } from "@/components/dashboard/PaidReturn";
 import { PurchasePanel } from "@/components/dashboard/PurchasePanel";
 import { CopyLink } from "@/components/share/CopyLink";
 import { EventTabs } from "@/components/planner/EventTabs";
@@ -65,6 +67,7 @@ export default async function EventPage({ params, searchParams }: Params) {
 
   const canAdd = usage.remaining > 0;
   const freeUntil = freeUntilLabel();
+  const only = invitations.length === 1 ? invitations[0] : null;
 
   return (
     <>
@@ -91,11 +94,20 @@ export default async function EventPage({ params, searchParams }: Params) {
         </>
       )}
 
-      {query.paid && !event.entitlement && (
-        <p className="notice notice-good" style={{ marginBottom: "1.5rem" }}>
-          Payment received. Bank transfers can take a few minutes to confirm — this page
-          will update as soon as it clears.
-        </p>
+      {query.paid && !freeUntil && (
+        <PaidReturn
+          eventId={event.id}
+          paid={Boolean(event.entitlement)}
+          invitation={
+            only && {
+              id: only.id,
+              live: only.status === "published",
+              url: siteUrl(`/i/${only.slug}`),
+              title: event.hostNames,
+              message: `You are invited: ${occasionLabel(only.ceremonyType, only.customCeremonyName, event.eventType)}.`,
+            }
+          }
+        />
       )}
       {query.cancelled && (
         <p className="notice notice-bad" style={{ marginBottom: "1.5rem" }}>
@@ -113,7 +125,7 @@ export default async function EventPage({ params, searchParams }: Params) {
         </section>
       )}
 
-      {!event.entitlement && !freeUntil && (
+      {!event.entitlement && !freeUntil && !query.paid && (
         <section style={{ marginBottom: "2.6rem" }}>
           <h2 style={{ fontSize: "var(--t-md)", marginBottom: "1rem" }}>Pay to publish</h2>
           <p className="muted" style={{ fontSize: "var(--t-sm)", marginBottom: "1.2rem", maxWidth: "56ch" }}>
@@ -129,7 +141,7 @@ export default async function EventPage({ params, searchParams }: Params) {
               Checkout below still works if you want to test it end to end.
             </p>
           )}
-          <PurchasePanel eventId={event.id} purchasable={isPurchasable()} />
+          <PurchasePanel eventId={event.id} purchasable={isPurchasable()} priceLabel={priceLabel()} />
         </section>
       )}
 

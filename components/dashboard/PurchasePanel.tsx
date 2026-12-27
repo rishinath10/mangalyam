@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Tick } from "@/components/site/Icons";
 
 const INCLUDED = [
-  "Any of our designs",
+  "Every design, flat or 3D",
   "Unlimited RSVPs",
   "Gallery, timeline and countdown",
   "WhatsApp sharing",
@@ -16,7 +16,7 @@ const INCLUDED = [
  * Anything beyond this — a second ceremony, bespoke work — is a direct
  * conversation, not a second card on this panel.
  */
-export function PurchasePanel({ eventId, purchasable }: { eventId: string; purchasable: boolean }) {
+export function PurchasePanel({ eventId, purchasable, priceLabel }: { eventId: string; purchasable: boolean; priceLabel: string | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,8 +50,8 @@ export function PurchasePanel({ eventId, purchasable }: { eventId: string; purch
       )}
 
       <div className="t t--2 t--lit tier" style={{ maxWidth: "26rem" }}>
-        <h3>One invitation</h3>
-        <p className="inc">One payment. No subscription.</p>
+        <h3>{priceLabel ?? "One invitation"}</h3>
+        <p className="inc">One invitation, one payment. No subscription.</p>
         <ul>
           {INCLUDED.map((item) => (
             <li key={item}>
