@@ -22,6 +22,8 @@ const PUBLIC_FIELDS = {
   coverUrl: true,
   photos: true,
   whatsapp: true,
+  phone: true,
+  email: true,
   instagram: true,
   tiktok: true,
   facebook: true,

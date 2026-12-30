@@ -18,6 +18,8 @@ export default async function EditVendor({ params }: { params: Promise<{ vendorI
   const stats = [
     ["Page views", v.views],
     ["WhatsApp", v.waTaps],
+    ["Calls", v.callTaps],
+    ["Email", v.mailTaps],
     ["Instagram", v.igTaps],
     ["TikTok", v.ttTaps],
     ["Facebook", v.fbTaps],
@@ -72,6 +74,8 @@ export default async function EditVendor({ params }: { params: Promise<{ vendorI
             blurb: v.blurb,
             about: v.about ?? "",
             whatsapp: v.whatsapp ?? "",
+            phone: v.phone ?? "",
+            email: v.email ?? "",
             instagram: v.instagram ?? "",
             tiktok: v.tiktok ?? "",
             facebook: v.facebook ?? "",

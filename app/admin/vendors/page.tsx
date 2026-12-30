@@ -64,7 +64,7 @@ export default async function AdminVendors({
                 <th className="r hide-sm">Order</th>
                 <th className="r" title="Page views">Views</th>
                 <th className="r" title="WhatsApp taps">WhatsApp</th>
-                <th className="r hide-sm" title="Instagram, TikTok, Facebook and website taps">Socials &amp; web</th>
+                <th className="r hide-sm" title="Call, email, Instagram, TikTok, Facebook and website taps">Other taps</th>
                 <th className="r"><span className="sr-only">Open</span></th>
               </tr>
             </thead>
@@ -88,7 +88,7 @@ export default async function AdminVendors({
                   <td className="r num hide-sm">{v.sortOrder}</td>
                   <td className="r num">{v.views}</td>
                   <td className="r num">{v.waTaps}</td>
-                  <td className="r num hide-sm">{v.igTaps + v.ttTaps + v.fbTaps + v.webTaps}</td>
+                  <td className="r num hide-sm">{v.igTaps + v.ttTaps + v.fbTaps + v.webTaps + v.callTaps + v.mailTaps}</td>
                   <td className="r"><Link className="adm-btn adm-btn-ghost adm-btn-sm" href={`/admin/vendors/${v.id}`}>Edit</Link></td>
                 </tr>
               ))}

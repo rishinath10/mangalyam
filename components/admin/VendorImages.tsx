@@ -108,7 +108,7 @@ export function VendorImages({
       </div>
 
       <div>
-        <b>Photos</b>{" "}
+        <b>Photos and flyers</b>{" "}
         <span className="dim">
           {photos.length} of {MAX_VENDOR_PHOTOS}, on their own page.
         </span>

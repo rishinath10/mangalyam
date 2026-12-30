@@ -641,6 +641,8 @@ model Vendor {
   coverUrl   String?        @map("cover_url")
   photos     String[]       @default([])
   whatsapp   String?
+  phone      String?
+  email      String?
   instagram  String?
   tiktok     String?
   facebook   String?
@@ -651,6 +653,8 @@ model Vendor {
   sortOrder  Int            @default(0) @map("sort_order")
   views      Int            @default(0)
   waTaps     Int            @default(0) @map("wa_taps")
+  callTaps   Int            @default(0) @map("call_taps")
+  mailTaps   Int            @default(0) @map("mail_taps")
   igTaps     Int            @default(0) @map("ig_taps")
   ttTaps     Int            @default(0) @map("tt_taps")
   fbTaps     Int            @default(0) @map("fb_taps")

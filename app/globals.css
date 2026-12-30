@@ -2067,6 +2067,11 @@ header:has(> .inv-frame-stage){place-content:center}
 .lb-x:hover,.lb-arrow:hover{background:rgba(255,255,255,.16);border-color:var(--gold)}
 .lb-x:focus-visible,.lb-arrow:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .lb-x svg,.lb-arrow svg{width:20px;height:20px}
+.lb-flyer .lb-stage{width:min(100%,900px);max-width:100%}
+.lb-zoom{display:block;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%;max-height:80svh;overflow:auto;overscroll-behavior:contain}
+.lb-flyer .lb-zoom img{display:block;width:auto;max-width:100%;max-height:80svh;margin:auto}
+.is-big .lb-zoom{cursor:zoom-out;width:100%}
+.is-big .lb-zoom img{width:max(100%,860px);max-width:none;max-height:none}
 .lb-x{top:max(.8rem,env(safe-area-inset-top));right:.8rem}
 .lb-arrow{top:50%;transform:translateY(-50%)}
 .lb-prev{left:.6rem}
@@ -3539,15 +3544,21 @@ body:has(.dash-shell){background:var(--cream)}
 .vnd-btn-main svg,.vnd-btn-main small{color:rgba(255,255,255,.85)}
 .vnd-btn-main:hover{border-color:#16613C;background:#1A6B43}
 .vnd-note{font-size:var(--t-xs);color:var(--ink-3);line-height:1.6;margin-top:.9rem}
-.vnd-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:2rem}
-.vnd-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.vnd-work{margin-top:clamp(2rem,5vw,3rem)}
+.vnd-work h2{font-size:var(--t-xl)}
+.vnd-work > p{color:var(--ink-2);font-size:var(--t-sm);margin-top:.35rem}
+.vnd-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin-top:1.1rem}
+.vnd-gallery button{display:block;padding:0;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:#EFE5D2;cursor:zoom-in}
+.vnd-gallery button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* From the top: the title of a flyer, the faces in a photo. */
+.vnd-gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block}
 .vnd-back{margin-top:2rem}
 .vnd-back a{color:var(--accent);text-decoration:none}
 @media (min-width:860px){
   .vnd-profile{grid-template-columns:minmax(0,1fr) 320px;align-items:start;column-gap:2.4rem}
   .vnd-profile-cover{grid-column:1 / -1;aspect-ratio:21/8}
   .vnd-profile-side{position:sticky;top:calc(var(--nav-clear) + 1rem)}
-  .vnd-gallery{grid-template-columns:repeat(3,1fr)}
+  .vnd-gallery{grid-template-columns:repeat(4,1fr);gap:1rem}
 }
 
 /* ---------- vendors (admin) ---------- */

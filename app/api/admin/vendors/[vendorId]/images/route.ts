@@ -56,7 +56,7 @@ export async function POST(req: Request, { params }: Params) {
     try {
       stored = await storeImage(
         Buffer.from(await file.arrayBuffer()),
-        kind === "logo" ? "logo" : "gallery",
+        kind === "logo" ? "logo" : kind === "photo" ? "flyer" : "gallery",
         `vendors/${vendor.id}`,
       );
     } catch (err) {

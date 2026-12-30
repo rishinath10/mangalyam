@@ -79,18 +79,20 @@ export const STATES = [
 ] as const;
 
 /** Tap channels counted per vendor. */
-export const TAP_CHANNELS = ["wa", "ig", "tt", "fb", "web"] as const;
+export const TAP_CHANNELS = ["wa", "call", "ig", "tt", "fb", "web", "mail"] as const;
 export type TapChannel = (typeof TAP_CHANNELS)[number];
 
 export const TAP_COLUMN = {
   wa: "waTaps",
+  call: "callTaps",
   ig: "igTaps",
   tt: "ttTaps",
   fb: "fbTaps",
   web: "webTaps",
+  mail: "mailTaps",
 } as const satisfies Record<TapChannel, string>;
 
-export const MAX_VENDOR_PHOTOS = 6;
+export const MAX_VENDOR_PHOTOS = 12;
 
 /* ---------- links ---------- */
 
@@ -108,6 +110,17 @@ export function whatsappUrl(raw: string, vendorName: string): string | null {
   if (!digits) return null;
   const text = `Hi ${vendorName}, I found you on Mangalyam.my and would like to ask about your services.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+/** A number to dial: "011-3709 5231" → "tel:+601137095231". */
+export function telUrl(raw: string): string | null {
+  const digits = whatsappDigits(raw);
+  return digits ? `tel:+${digits}` : null;
+}
+
+export function mailUrl(raw: string): string | null {
+  const v = raw.trim();
+  return /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(v) ? `mailto:${v}?subject=${encodeURIComponent("Enquiry from Mangalyam.my")}` : null;
 }
 
 /** A handle ("@name", "name") or a full link, to the profile's URL. */
@@ -163,6 +176,8 @@ export const vendorInputSchema = z.object({
   blurb: z.string().trim().min(1, "Add a one-line description").max(160),
   about: optionalText(2000),
   whatsapp: optionalText(30).refine((v) => !v || whatsappDigits(v), "That WhatsApp number does not look right"),
+  phone: optionalText(30).refine((v) => !v || telUrl(v), "That phone number does not look right"),
+  email: optionalText(120).refine((v) => !v || mailUrl(v), "That email address does not look right"),
   instagram: optionalText(200),
   tiktok: optionalText(200),
   facebook: optionalText(200),

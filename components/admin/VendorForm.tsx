@@ -15,6 +15,8 @@ export interface VendorFormValues {
   blurb: string;
   about: string;
   whatsapp: string;
+  phone: string;
+  email: string;
   instagram: string;
   tiktok: string;
   facebook: string;
@@ -32,6 +34,8 @@ const BLANK: VendorFormValues = {
   blurb: "",
   about: "",
   whatsapp: "",
+  phone: "",
+  email: "",
   instagram: "",
   tiktok: "",
   facebook: "",
@@ -176,6 +180,24 @@ export function VendorForm({ id, initial }: { id?: string; initial?: VendorFormV
           maxLength={30}
           value={v.whatsapp}
           onChange={(e) => set({ whatsapp: e.target.value })}
+        />
+        <Input
+          id="vPhone"
+          label="Phone for calls"
+          placeholder="012-345 6789"
+          inputMode="tel"
+          maxLength={30}
+          value={v.phone}
+          onChange={(e) => set({ phone: e.target.value })}
+        />
+        <Input
+          id="vEmail"
+          label="Email"
+          placeholder="hello@studiolensa.my"
+          inputMode="email"
+          maxLength={120}
+          value={v.email}
+          onChange={(e) => set({ email: e.target.value })}
         />
         <Input
           id="vWeb"

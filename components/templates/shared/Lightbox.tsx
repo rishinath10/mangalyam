@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { GalleryEntry } from "@/lib/invitation/types";
 
@@ -22,13 +22,17 @@ export function Lightbox({
   index,
   onClose,
   onMove,
+  zoomable = false,
 }: {
   gallery: GalleryEntry[];
   index: number | null;
   onClose: () => void;
   onMove: (next: number) => void;
+  /** Flyers with small writing: a tap on the picture makes it bigger. */
+  zoomable?: boolean;
 }) {
   const open = index !== null;
+  const [zoomed, setZoomed] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   // Where focus was before this opened, so it can be handed back.
   const restoreTo = useRef<Element | null>(null);
@@ -62,13 +66,15 @@ export function Lightbox({
     };
   }, [open, onClose, step]);
 
+  const big = zoomable && zoomed === index;
+
   if (!open || typeof document === "undefined") return null;
   const photo = gallery[index];
   if (!photo) return null;
 
   return createPortal(
     <div
-      className="lb"
+      className={`lb${zoomable ? " lb-flyer" : ""}${big ? " is-big" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={photo.caption || `Photograph ${index + 1} of ${gallery.length}`}
@@ -114,7 +120,28 @@ export function Lightbox({
 
       {/* Stops a tap on the photograph itself from closing it. */}
       <figure className="lb-stage" onClick={(e) => e.stopPropagation()}>
-        <img src={photo.url} alt={photo.caption || ""} />
+        {zoomable ? (
+          <button
+            type="button"
+            className="lb-zoom"
+            aria-label={big ? "Make it smaller" : "Make it bigger"}
+            onClick={(e) => {
+              // Zoom to where it was tapped, not to the top corner.
+              const box = e.currentTarget;
+              const r = box.getBoundingClientRect();
+              const x = e.clientX ? (e.clientX - r.left) / r.width : 0.5;
+              const y = e.clientY ? (e.clientY - r.top) / r.height : 0;
+              setZoomed(big ? null : index);
+              requestAnimationFrame(() =>
+                box.scrollTo(x * box.scrollWidth - box.clientWidth / 2, y * box.scrollHeight - box.clientHeight / 2),
+              );
+            }}
+          >
+            <img key={photo.url} src={photo.url} alt={photo.caption || ""} />
+          </button>
+        ) : (
+          <img src={photo.url} alt={photo.caption || ""} />
+        )}
         <figcaption>
           {photo.caption && <span className="lb-cap">{photo.caption}</span>}
           {gallery.length > 1 && (

@@ -7,10 +7,11 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { VendorLogo } from "@/components/site/VendorCard";
 import { VendorContact, VendorViewCount } from "@/components/site/VendorContact";
+import { VendorGallery } from "@/components/site/VendorGallery";
 import { PinIcon } from "@/components/site/VendorIcons";
 import { COMPANY } from "@/lib/company";
 import { vendorBySlug } from "@/lib/vendor-store";
-import { CATEGORY_LABEL, CATEGORY_SINGULAR, CATEGORY_SLUG, facebookUrl, instagramUrl, safeUrl, tiktokUrl } from "@/lib/vendors";
+import { CATEGORY_LABEL, CATEGORY_SINGULAR, CATEGORY_SLUG, facebookUrl, instagramUrl, safeUrl, telUrl, tiktokUrl } from "@/lib/vendors";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,7 @@ export default async function VendorPage({ params }: Params) {
     url: `${origin}/vendors/${v.slug}`,
     ...(v.coverUrl || v.logoUrl ? { image: v.coverUrl ?? v.logoUrl } : {}),
     ...(v.state ? { address: { "@type": "PostalAddress", addressLocality: v.area ?? undefined, addressRegion: v.state, addressCountry: "MY" } } : {}),
+    ...(v.phone && telUrl(v.phone) ? { telephone: telUrl(v.phone)!.slice(4) } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };
 
@@ -110,13 +112,7 @@ export default async function VendorPage({ params }: Params) {
             </aside>
           </article>
 
-          {v.photos.length > 0 && (
-            <section className="vnd-gallery" aria-label={`${v.name}'s work`}>
-              {v.photos.map((url, i) => (
-                <img key={url} src={url} alt={`${v.name}, photo ${i + 1}`} loading="lazy" decoding="async" />
-              ))}
-            </section>
-          )}
+          {v.photos.length > 0 && <VendorGallery name={v.name} photos={v.photos} />}
 
           <p className="vnd-back">
             <Link href={`/vendors?c=${CATEGORY_SLUG[v.category]}`}>← More {CATEGORY_LABEL[v.category].toLowerCase()}</Link>

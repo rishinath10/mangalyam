@@ -47,7 +47,7 @@ export const ACCEPTED_IMAGE_TYPES = [
   "image/heif",
 ] as const;
 
-type Variant = "cover" | "gallery" | "qr" | "frame" | "ground" | "crest" | "divider" | "logo";
+type Variant = "cover" | "gallery" | "qr" | "frame" | "ground" | "crest" | "divider" | "logo" | "flyer";
 
 /** The artwork variants: line work with an alpha channel that has to survive. */
 const ART_VARIANTS: Variant[] = ["frame", "crest", "divider", "logo"];
@@ -66,6 +66,9 @@ const VARIANTS: Record<Variant, { width: number; height: number; quality: number
   ground: { width: 900, height: 900, quality: 82 },
   crest: { width: 900, height: 560, quality: 90 },
   divider: { width: 1200, height: 160, quality: 90 },
+  // A vendor's photo is often a flyer with their packages on it, a tall phone
+  // screen of small writing that has to stay readable when opened.
+  flyer: { width: 1440, height: 2560, quality: 84 },
   // A vendor's logo: often a transparent PNG, shown small in a circle.
   logo: { width: 480, height: 480, quality: 88 },
   // Quality is ignored for a QR — see LOSSLESS_VARIANTS below.

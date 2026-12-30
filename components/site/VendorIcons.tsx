@@ -20,6 +20,23 @@ export function ChatIcon(p: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function PhoneIcon(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M6.6 3.8h2.6l1.5 4-2 1.6a12 12 0 0 0 5.9 5.9l1.6-2 4 1.5v2.6a2 2 0 0 1-2.2 2A16.4 16.4 0 0 1 4.6 6a2 2 0 0 1 2-2.2z" />
+    </svg>
+  );
+}
+
+export function MailIcon(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+      <path d="M4.5 7.5l7.5 5.7 7.5-5.7" />
+    </svg>
+  );
+}
+
 export function InstagramIcon(p: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...p}>

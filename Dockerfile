@@ -63,6 +63,7 @@ COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/prisma ./prisma
 # Owner maintenance scripts, run by hand from Coolify (dry run by default).
 COPY --from=builder /app/scripts/reset-data.cjs ./scripts/reset-data.cjs
+COPY --from=builder /app/scripts/vendors ./scripts/vendors
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh && chown -R nextjs:nodejs /app
 
