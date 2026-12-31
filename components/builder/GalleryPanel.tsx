@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 /** Mirrors the route's own cap, so the picker closes before a refusal. */
 export const MAX_GALLERY_PHOTOS = 4;
@@ -35,18 +36,21 @@ export function GalleryPanel({
   async function upload(file: File) {
     setBusy(true);
     setError(null);
-    const body = new FormData();
-    body.append("file", file);
-
-    const res = await fetch(`/api/invitations/${invitationId}/photos`, { method: "POST", body });
-    if (!res.ok) {
-      const payload = await res.json().catch(() => ({}));
-      setError(payload.error ?? "Upload failed.");
+    try {
+      const body = new FormData();
+      body.append("file", await shrinkPhoto(file));
+      const res = await fetch(`/api/invitations/${invitationId}/photos`, { method: "POST", body });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        setError(payload.error ?? "That photo could not be added. Please try again.");
+        return;
+      }
+      onPhotosChange([...photos, await res.json()]);
+    } catch {
+      setError("Your photo did not reach us. Please check your connection and try again.");
+    } finally {
       setBusy(false);
-      return;
     }
-    onPhotosChange([...photos, await res.json()]);
-    setBusy(false);
   }
 
   async function remove(id: string) {
@@ -86,9 +90,7 @@ export function GalleryPanel({
     <div style={{ display: "grid", gap: "1rem" }}>
       <p className="muted" style={{ fontSize: "var(--t-sm)" }}>
         Up to {MAX_GALLERY_PHOTOS} photos — a glance before the day, not the
-        album after it. Guests tap one to see it full size. Images are resized
-        and converted to WebP on upload, so a slow hall connection still loads
-        the page quickly.
+        album after it. Guests tap one to see it full size.
       </p>
 
       {error && (

@@ -8,6 +8,7 @@ import { composeInvitationJson, type InvitationSource } from "@/lib/invitation/c
 import { DetailsPanel } from "./DetailsPanel";
 import { SchedulePanel } from "./SchedulePanel";
 import { GalleryPanel, type GalleryPhoto } from "./GalleryPanel";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 import { SettingsPanel } from "./SettingsPanel";
 import { BlessingsPanel } from "./BlessingsPanel";
 import { RsvpPanel } from "./RsvpPanel";
@@ -70,20 +71,25 @@ export function InvitationBuilder({
   async function uploadCover(file: File) {
     setCoverBusy(true);
     setError(null);
-    const body = new FormData();
-    body.append("file", file);
-    const res = await fetch(`/api/invitations/${source.invitationId}/cover`, {
-      method: "POST",
-      body,
-    });
-    if (!res.ok) {
-      const payload = await res.json().catch(() => ({}));
-      setError(payload.error ?? "Could not upload the cover photo.");
-    } else {
+    try {
+      const body = new FormData();
+      body.append("file", await shrinkPhoto(file));
+      const res = await fetch(`/api/invitations/${source.invitationId}/cover`, {
+        method: "POST",
+        body,
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        setError(payload.error ?? "Could not upload the cover photo.");
+        return;
+      }
       const updated = await res.json();
       setSource((s) => ({ ...s, coverPhotoUrl: updated.coverPhotoUrl }));
+    } catch {
+      setError("Your photo did not reach us. Please check your connection and try again.");
+    } finally {
+      setCoverBusy(false);
     }
-    setCoverBusy(false);
   }
 
   async function removeCover() {

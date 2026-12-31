@@ -36,7 +36,11 @@ function s3(): S3Client {
   return client;
 }
 
-export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+/** Kept under `middlewareClientMaxBodySize` in next.config.ts, which cuts a larger request short. */
+export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+
+/** No file in the request: it was cut off on the way, which a customer can only retry. */
+export const PHOTO_LOST = "Your photo did not reach us. Please check your connection and try again.";
 
 export const ACCEPTED_IMAGE_TYPES = [
   "image/jpeg",

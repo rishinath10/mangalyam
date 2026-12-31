@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: Params) {
 
     const form = await req.formData().catch(() => null);
     const file = form?.get("file");
-    if (!(file instanceof File)) throw badRequest("Attach a song as `file`");
+    if (!(file instanceof File)) throw badRequest("Your song did not reach us. Please check your connection and try again.");
     if (file.size > MAX_AUDIO_BYTES) {
       throw badRequest(`Songs must be under ${Math.round(MAX_AUDIO_BYTES / 1024 / 1024)} MB`);
     }

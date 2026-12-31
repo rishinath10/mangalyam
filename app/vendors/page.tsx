@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: Search): Promise<Metada
   const what = category ? CATEGORY_LABEL[category] : "Wedding & event vendors";
   const where = state ? ` in ${state}` : " in Malaysia";
   return {
-    title: `${what}${where} · ${COMPANY.brand}`,
+    title: `${what}${where}`,
     description: `${what}${where} for Indian weddings and celebrations: planners, décor, photographers, caterers, mehendi and makeup, venues and music.`,
     alternates: { canonical: category ? `/vendors?c=${CATEGORY_SLUG[category]}` : "/vendors" },
   };

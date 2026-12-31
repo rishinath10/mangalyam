@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
   // Naming the framework and letting its version be inferred buys an attacker
   // a shortlist of CVEs to try. It buys us nothing.
   poweredByHeader: false,
+  experimental: {
+    // Next cuts any request that passes through middleware at 10 MB, silently,
+    // and the photo then arrives broken. Above MAX_UPLOAD_BYTES in lib/storage.
+    middlewareClientMaxBodySize: "30mb",
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

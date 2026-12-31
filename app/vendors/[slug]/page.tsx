@@ -22,11 +22,11 @@ const origin = process.env.NEXT_PUBLIC_APP_URL ?? `https://${COMPANY.site}`;
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const v = await vendorBySlug(slug);
-  if (!v) return { title: `Vendor not found · ${COMPANY.brand}` };
+  if (!v) return { title: "Vendor not found" };
   const where = [v.area, v.state].filter(Boolean).join(", ");
   const title = `${v.name} · ${CATEGORY_SINGULAR[v.category]}${where ? ` in ${where}` : ""}`;
   return {
-    title: `${title} · ${COMPANY.brand}`,
+    title,
     description: v.blurb,
     alternates: { canonical: `/vendors/${v.slug}` },
     openGraph: { title, description: v.blurb, images: v.coverUrl ? [v.coverUrl] : undefined },
