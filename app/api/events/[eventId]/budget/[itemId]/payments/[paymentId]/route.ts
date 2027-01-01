@@ -9,7 +9,7 @@ type Params = { params: Promise<{ eventId: string; itemId: string; paymentId: st
 /** The payment, only if it is this cost's, on this event, which the caller owns. */
 async function mine(params: Params["params"]) {
   const { eventId, itemId, paymentId } = await params;
-  const event = await requirePlanner(eventId);
+  const event = await requirePlanner(eventId, "budget");
   if (!isUuid(itemId) || !isUuid(paymentId)) throw notFound("Payment");
   return { id: paymentId, item: { id: itemId, eventId: event.id } };
 }

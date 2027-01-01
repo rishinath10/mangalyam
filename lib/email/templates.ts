@@ -315,3 +315,45 @@ export function refundEmail(
     text: `Hello${opts.name ? ` ${opts.name}` : ""},\n\nWe have refunded ${opts.amount} for the invitation for ${opts.hostNames} (receipt ${opts.receiptNo}). It goes back to the card or account you paid with; banks usually take 5 to 10 working days to show it.\n\nThe invitation has been taken offline. Your draft is still in your dashboard: ${opts.dashboardUrl}\n\n${COMPANY.legalName} (${COMPANY.registrationNumber}), ${COMPANY.country}.`,
   };
 }
+
+/* ------------------------------------------------- planner reminders */
+
+export interface PlannerReminder {
+  hostNames: string;
+  payments: { title: string; vendor: string | null; amount: string; when: string }[];
+  steps: { title: string; when: string }[];
+  budgetUrl: string;
+  checklistUrl: string;
+}
+
+export function plannerReminderEmail(to: string, name: string | null, r: PlannerReminder, stopUrl: string): Mail {
+  const pay = r.payments[0];
+  const subject = pay
+    ? `To pay ${pay.when}: ${pay.title}, ${pay.amount}${r.payments.length > 1 ? ` and ${r.payments.length - 1} more` : ""}`
+    : `This week for ${r.hostNames}: ${r.steps[0].title}`;
+  const line = (title: string, sub: string, right = "") =>
+    `<tr><td style="padding:10px 0;border-top:1px solid ${C.rule}"><b style="font-weight:600">${esc(title)}</b><br><span style="font-size:13px;color:${C.muted}">${esc(sub)}</span></td><td align="right" valign="top" style="padding:10px 0;border-top:1px solid ${C.rule};white-space:nowrap">${esc(right)}</td></tr>`;
+  const block = (title: string, rows: string, url: string, label: string) =>
+    `<div style="margin:20px 0 0"><div style="font:400 19px ${SERIF};color:${C.ink};margin:0 0 8px">${title}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${button(url, label)}</div>`;
+  return {
+    to,
+    subject,
+    html: layout({
+      preheader: pay ? "A payment you wrote down is coming up." : "The next steps on your wedding checklist.",
+      title: r.hostNames,
+      body:
+        p(name ? `Vanakkam ${esc(name)}, here is what is coming up.` : "Here is what is coming up.") +
+        (r.payments.length
+          ? block("To pay", r.payments.map((x) => line(x.title, [x.vendor, `Due ${x.when}`].filter(Boolean).join(" · "), x.amount)).join(""), r.budgetUrl, "Open my budget")
+          : "") +
+        (r.steps.length ? block("To do this week", r.steps.map((x) => line(x.title, x.when)).join(""), r.checklistUrl, "Open my checklist") : ""),
+      footer: `You asked for these reminders. <a href="${esc(stopUrl)}" style="color:${C.goldLt}">Stop them</a>`,
+    }),
+    text: [
+      name ? `Vanakkam ${name}, here is what is coming up for ${r.hostNames}.` : `Here is what is coming up for ${r.hostNames}.`,
+      r.payments.length ? `To pay:\n${r.payments.map((x) => `- ${x.title}${x.vendor ? ` (${x.vendor})` : ""}: ${x.amount}, due ${x.when}`).join("\n")}\n${r.budgetUrl}` : "",
+      r.steps.length ? `To do this week:\n${r.steps.map((x) => `- ${x.title}, ${x.when}`).join("\n")}\n${r.checklistUrl}` : "",
+      `You asked for these reminders. Stop them: ${stopUrl}`,
+    ].filter(Boolean).join("\n\n"),
+  };
+}

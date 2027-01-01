@@ -57,7 +57,7 @@ export function handle<T>(fn: () => Promise<T>) {
         );
       }
       console.error("Unhandled API error:", err);
-      return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+      return NextResponse.json({ error: "Something went wrong on our side. Please try again in a minute, or message us on WhatsApp." }, { status: 500 });
     },
   );
 }

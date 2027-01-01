@@ -2,7 +2,8 @@
 
 import { trackEvent } from "@/lib/analytics/events";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/auth/next";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
@@ -11,6 +12,7 @@ type FieldErrors = Partial<Record<"name" | "email" | "password", string[]>>;
 
 export function SignupForm() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("callbackUrl"));
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function SignupForm() {
       password: form.password,
       redirect: false,
     });
-    router.push("/dashboard");
+    router.push(next);
     router.refresh();
   }
 
@@ -79,10 +81,10 @@ export function SignupForm() {
         type="password"
         autoComplete="new-password"
         required
-        minLength={8}
+        minLength={10}
         value={form.password}
         onChange={set("password")}
-        hint="At least 8 characters."
+        hint="At least 10 characters. A few words work well."
         error={fieldErrors.password?.[0]}
       />
 

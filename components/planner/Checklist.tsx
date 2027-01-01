@@ -211,7 +211,7 @@ export function Checklist({ eventId, tasks: saved, wedding }: { eventId: string;
           </ul>
         </details>
       )}
-      <p className="dim gl-private">Only you can see this list. It is never shown on your invitation.</p>
+      <p className="dim gl-private">Only you, and anyone you share the planner with, can see this list. It is never shown on your invitation.</p>
     </div>
   );
 }

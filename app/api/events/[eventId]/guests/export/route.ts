@@ -16,10 +16,12 @@ export async function GET(_req: Request, { params }: Params) {
     const { linked } = matchReplies(guests, replies);
     const [one, two] = splitHostNames(event.hostNames);
     const lines = [
-      ["Name", "Phone", "Side", "Invited", "Status", "Coming", "Note"],
+      ["Name", "Phone", "Side", "Invited", "Status", "Coming", "Food", "Note"],
       ...guests.map((g) => {
-        const s = standing(g, linked.get(g.id) ?? []);
-        return [g.name, g.phone, two && g.side ? (g.side === "one" ? one : two) : null, g.party, LABEL[s.status], s.people, g.note];
+        const mine = linked.get(g.id) ?? [];
+        const s = standing(g, mine);
+        const food = mine.filter((r) => r.attending && r.meal).at(-1)?.meal ?? g.meal;
+        return [g.name, g.phone, two && g.side ? (g.side === "one" ? one : two) : null, g.party, LABEL[s.status], s.people, food === "veg" ? "Vegetarian" : food ? "Non-vegetarian" : null, g.note];
       }),
     ].map((row) => row.map(csvCell).join(","));
     // A BOM so Excel reads the UTF-8 names correctly rather than mangling them.

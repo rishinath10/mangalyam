@@ -8,6 +8,7 @@ import { withFigures } from "@/lib/typography";
 import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
 import { priceLabel } from "@/lib/pricing";
 import { CopyLink } from "@/components/share/CopyLink";
+import { sharedWith } from "@/lib/planner/share";
 import { InstallApp } from "@/components/dashboard/InstallApp";
 import { DigestToggle } from "@/components/dashboard/DigestToggle";
 
@@ -33,6 +34,8 @@ export default async function DashboardPage() {
     },
   });
 
+  const shared = await sharedWith(userId);
+
   const freeUntil = freeUntilLabel();
   const paidFrom = paidFromLabel();
   const price = priceLabel();
@@ -57,8 +60,31 @@ export default async function DashboardPage() {
         </p>
       )}
 
-      {events.length > 0 && <InstallApp />}
+      {events.length + shared.length > 0 && <InstallApp />}
       {events.length > 0 && <DigestToggle initial={me?.rsvpDigest ?? true} />}
+
+      {shared.length > 0 && (
+        <section style={{ marginBottom: "2.4rem" }} aria-labelledby="shared-h">
+          <h2 id="shared-h" style={{ fontSize: "var(--t-md)", marginBottom: "1rem" }}>Shared with you</h2>
+          <div className="bento">
+            {shared.map((s) => (
+              <div key={s.id} className="t t--lift c4 ev-card">
+                <p className="kick">{EVENT_TYPE_LABELS[s.event.eventType]}</p>
+                <h3 style={{ fontSize: "var(--t-xl)", marginTop: ".4rem" }}>
+                  <Link href={`/dashboard/events/${s.event.id}/guests`} className="ev-card-link">{s.event.hostNames}</Link>
+                </h3>
+                <p className="muted" style={{ fontSize: "var(--t-sm)", marginTop: ".6rem" }}>
+                  {[
+                    "Guests",
+                    s.money ? "budget" : null,
+                    s.event.eventType === "wedding" ? "checklist" : null,
+                  ].filter(Boolean).join(", ")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* There is one way to start an invitation, and it is the same one a
           visitor with no account uses: the wizard at /create. Keeping a second,

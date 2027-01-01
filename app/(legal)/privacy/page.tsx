@@ -80,8 +80,9 @@ export default function PrivacyPage() {
         </p>
         <p>
           A host can also keep a private guest list with us: the names, phone
-          numbers, head counts and notes they enter themselves. Only that host
-          sees it in their account. It never appears on an invitation, we do
+          numbers, head counts, food choices and notes they enter themselves.
+          Only that host sees it, and the family members they choose to share
+          it with, each in an account of their own. It never appears on an invitation, we do
           not message anyone on it, and we do not use it for anything else. The
           host can delete a guest or the whole list at any time, and it goes
           when the event is deleted. If a host has listed you and you want to
@@ -89,8 +90,9 @@ export default function PrivacyPage() {
         </p>
         <p>
           A wedding also has a private checklist. What the host writes there,
-          including the names of people helping, is kept the same way: only
-          that host sees it, and it goes when the event is deleted.
+          including the names of people helping, is kept the same way, and
+          so is the budget, which the host shares separately. All of it goes
+          when the event is deleted.
         </p>
         <p>
           We do not ask a guest for an email address, we do not track them

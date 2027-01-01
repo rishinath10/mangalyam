@@ -112,12 +112,18 @@ export function rm(sen: number): string {
 }
 
 /**
- * What a person typed, as sen: "1200", "1,200.50", "RM 1 200", "12k".
+ * What a person typed, as sen: "1200", "1,200.50", "RM 1 200", "12k", and the
+ * way a caterer quotes, "35 x 300".
  * Null for nothing typed, undefined for something that is not an amount.
  */
 export function parseRinggit(raw: string): number | null | undefined {
   const t = raw.trim().replace(/^rm/i, "").replace(/[\s,]/g, "");
   if (!t) return null;
+  const each = /^(\d+(?:\.\d{1,2})?)[x×*](\d{1,5})(?:pax)?$/i.exec(t);
+  if (each) {
+    const sen = Math.round(Number(each[1]) * 100) * Number(each[2]);
+    return sen <= MAX_SEN ? sen : undefined;
+  }
   const m = /^(\d+(?:\.\d{1,2})?)(k?)$/i.exec(t);
   if (!m) return undefined;
   const sen = Math.round(Number(m[1]) * 100 * (m[2] ? 1000 : 1));

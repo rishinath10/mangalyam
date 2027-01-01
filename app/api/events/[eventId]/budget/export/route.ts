@@ -10,7 +10,7 @@ const ringgit = (sen: number) => (sen / 100).toFixed(2);
 
 export async function GET(_req: Request, { params }: Params) {
   try {
-    const event = await requirePlanner((await params).eventId);
+    const event = await requirePlanner((await params).eventId, "budget");
     const { items } = await loadBudget(event.id);
     const lines = [
       ["Cost", "Vendor", "Phone", "Total (RM)", "Paid (RM)", "Still to pay (RM)", "Next payment", "Note"],

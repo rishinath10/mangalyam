@@ -8,7 +8,7 @@ type Params = { params: Promise<{ eventId: string; itemId: string }> };
 export async function PATCH(req: Request, { params }: Params) {
   return handle(async () => {
     const { eventId, itemId } = await params;
-    const event = await requirePlanner(eventId);
+    const event = await requirePlanner(eventId, "budget");
     if (!isUuid(itemId)) throw notFound("Cost");
     const data = await parseBody(req, budgetEditSchema);
     // The event in the where clause is the ownership check.
@@ -22,7 +22,7 @@ export async function PATCH(req: Request, { params }: Params) {
 export async function DELETE(_req: Request, { params }: Params) {
   return handle(async () => {
     const { eventId, itemId } = await params;
-    const event = await requirePlanner(eventId);
+    const event = await requirePlanner(eventId, "budget");
     if (!isUuid(itemId)) throw notFound("Cost");
     const { count } = await db.budgetItem.deleteMany({ where: { id: itemId, eventId: event.id } });
     if (!count) throw notFound("Cost");

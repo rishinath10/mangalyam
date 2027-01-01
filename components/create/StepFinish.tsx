@@ -359,7 +359,7 @@ export function StepFinish({
             minLength={8}
             value={form.password}
             onChange={set("password")}
-            hint={mode === "signup" ? "At least 8 characters." : undefined}
+            hint={mode === "signup" ? "At least 10 characters. A few words work well." : undefined}
           />
         </>
       )}

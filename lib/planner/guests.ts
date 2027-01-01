@@ -9,6 +9,7 @@ export const MAX_GUESTS_PER_ADD = 500;
 export const MAX_PARTY = 50;
 
 export type Side = "one" | "two";
+export type Meal = "veg" | "nonveg";
 export type GuestStatus = "coming" | "declined" | "sent" | "todo";
 
 export interface GuestRow {
@@ -18,6 +19,7 @@ export interface GuestRow {
   side: Side | null;
   party: number;
   note: string | null;
+  meal: Meal | null;
   sentAt: string | null;
 }
 
@@ -30,6 +32,7 @@ export interface ReplyRow {
   createdAt: string;
   guestId: string | null;
   guestChecked: boolean;
+  meal: Meal | null;
 }
 
 export interface NewGuest {
@@ -38,6 +41,14 @@ export interface NewGuest {
   side: Side | null;
   party: number;
   note: string | null;
+  meal: Meal | null;
+}
+
+/** "Vegetarian", "non veg", "Non-vegetarian": what a reply or a sheet says about food. */
+export function mealOf(raw: string | null | undefined): Meal | null {
+  const t = (raw ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  if (/^(nonveg|nonvegetarian|nv)$/.test(t)) return "nonveg";
+  return /^(veg|vegetarian|pureveg)$/.test(t) ? "veg" : null;
 }
 
 /** A phone as typed or as Excel mangled it, to the digits wa.me wants. */
@@ -144,6 +155,24 @@ export function guestSummary(guests: GuestRow[], replies: ReplyRow[]) {
   return out;
 }
 
+/**
+ * What to tell the caterer: everyone coming, by what they eat. The newest
+ * reply that says so counts, then what the host wrote down. One family gives
+ * one answer, so this counts a family of five vegetarians as five.
+ */
+export function mealSummary(guests: GuestRow[], replies: ReplyRow[]) {
+  const { linked } = matchReplies(guests, replies);
+  const out = { veg: 0, nonveg: 0, unsaid: 0 };
+  for (const g of guests) {
+    const mine = linked.get(g.id) ?? [];
+    const s = standing(g, mine);
+    if (s.status !== "coming") continue;
+    const said = mine.filter((r) => r.attending && r.meal).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]?.meal;
+    out[said ?? g.meal ?? "unsaid"] += s.people;
+  }
+  return out;
+}
+
 /* ---------- a pasted list ---------- */
 
 /** One line of a sheet: tabs from Excel or Sheets, else commas with quotes. */
@@ -162,6 +191,26 @@ function cells(line: string): string[] {
 const isPhone = (c: string) => /^[+()\d\s.-]+$/.test(c) && c.replace(/\D/g, "").length >= 8;
 
 /**
+ * People write everything in one breath: "Mr & Mrs Raj 0163334444 2pax",
+ * "Lakshmi Chithi - 2 pax", "Siva (Klang) x4". Takes the phone and the head
+ * count out of such a line and leaves the name. A bare number is only a head
+ * count when a dash or an x sets it apart, so "Block 5" keeps its 5.
+ */
+function unpack(cell: string): { text: string; phone: string | null; party: number | null } {
+  let text = cell, phone: string | null = null, party: number | null = null;
+  const take = (re: RegExp) => {
+    const m = re.exec(text);
+    if (m) text = `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length)}`;
+    return m?.[1] ?? null;
+  };
+  const many = take(/\(?\b(\d{1,3})\s*(?:pax|ppl|people|persons?|orang|heads?)\b\.?\)?/i);
+  phone = take(/(\+?\d[\d\s-]{7,}\d)/)?.trim() ?? null;
+  const set = many ?? take(/(?:\s[-–]\s*|\s[x×]\s?)(\d{1,2})\s*$/i);
+  if (set && Number(set) >= 1) party = Number(set);
+  return { text: text.replace(/\s{2,}/g, " ").replace(/^[\s,:;/|–-]+|[\s,:;/|–-]+$/g, "").trim(), phone, party };
+}
+
+/**
  * A list pasted from Excel, Sheets, WhatsApp or typed: one guest a line, the
  * columns in any order. Phones, head counts and sides are recognised by what
  * they look like, the first other words are the name, the rest is a note.
@@ -171,19 +220,28 @@ export function parseGuestList(text: string, sides: [string, string] | null): Ne
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/^\s*(?:\d{1,4}[.)]\s+|[-•*]\s+)/, "").trim();
     if (!line) continue;
-    const g: NewGuest = { name: "", phone: null, side: null, party: 1, note: null };
+    const g: NewGuest = { name: "", phone: null, side: null, party: 1, note: null, meal: null };
     let counted = false;
     const notes: string[] = [];
     let row = cells(line);
-    // "Ravi Uncle 012-345 6789", with no separators at all.
+    // "Dr Anand / 019 222 3333 / 3": slashes as the separators. Only when one of
+    // the parts is a number, and never the slash inside "s/o".
     if (row.length === 1) {
-      const m = /^(.*?\D)\s*(\+?\d[\d\s-]{7,}\d)$/.exec(row[0]);
-      if (m) row = [m[1].trim(), m[2]];
+      const parts = row[0].split(/\s+[/|]\s+/);
+      if (parts.length > 1 && parts.slice(1).some((c) => isPhone(c) || /^\d{1,3}(\s*pax)?$/i.test(c))) row = parts;
     }
     // The heading row of a sheet is not a guest.
     if (!out.length && /^(no\.?|s\/?n|#|guest( name)?|names?)$/i.test(row[0]) && row.length > 1) continue;
-    row.forEach((c, i) => {
+    row.forEach((cell, i) => {
+      let c = cell.trim();
       if (!c) return;
+      if (!isPhone(c) && !/^\d{1,4}$/.test(c)) {
+        const u = unpack(c);
+        if (u.phone && !g.phone) g.phone = u.phone.slice(0, 30);
+        if (u.party && !counted) { g.party = Math.min(MAX_PARTY, u.party); counted = true; }
+        c = u.text;
+        if (!c) return;
+      }
       const low = plain(c);
       if (!g.phone && isPhone(c)) g.phone = c.slice(0, 30);
       else if (/^\d{1,4}$/.test(c)) {
@@ -192,6 +250,7 @@ export function parseGuestList(text: string, sides: [string, string] | null): Ne
         if (!counted && Number(c) >= 1) { g.party = Math.min(MAX_PARTY, Number(c)); counted = true; }
       } else if (g.name && sides && !g.side && (low === "bride" || low === "bride side" || low === "bride s side" || low.startsWith(plain(sides[0])))) g.side = sideFor("bride", low, sides);
       else if (g.name && sides && !g.side && (low === "groom" || low === "groom side" || low === "groom s side" || low.startsWith(plain(sides[1])))) g.side = sideFor("groom", low, sides);
+      else if (g.name && !g.meal && mealOf(c)) g.meal = mealOf(c);
       else if (!g.name) g.name = c.slice(0, 120);
       else notes.push(c);
     });
@@ -202,11 +261,11 @@ export function parseGuestList(text: string, sides: [string, string] | null): Ne
   return out;
 }
 
-/** Hosts are written bride first here ("Priya & Karthik"); a name says it outright. */
+/** The maker writes the groom first ("Vikram & Kavitha"); a name says it outright. */
 function sideFor(role: "bride" | "groom", low: string, sides: [string, string]): Side {
   if (low.startsWith(plain(sides[0]))) return "one";
   if (low.startsWith(plain(sides[1]))) return "two";
-  return role === "bride" ? "one" : "two";
+  return role === "groom" ? "one" : "two";
 }
 
 /** The same person twice: same name and same phone (or neither has one). */

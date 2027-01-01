@@ -3766,7 +3766,7 @@ body:has(.dash-shell){background:var(--cream)}
 [data-late]{color:#9A3412;font-weight:500}
 .price-pay{margin-top:.8rem;text-align:center;font-size:var(--t-sm)}
 .bg-top{display:grid;gap:1rem}
-.bg-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:.8rem;margin:0}
+.bg-sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.7rem 1rem;margin:0}
 .bg-sum dt{font-size:var(--t-sm);color:var(--ink-2)}
 .bg-sum dd{margin:.15rem 0 0;font-family:var(--serif);font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.1;color:var(--head);font-variant-numeric:lining-nums;white-space:nowrap}
 .bg-sum [data-over] dt,.bg-sum [data-over] dd{color:#9A3412}
@@ -3851,3 +3851,26 @@ body:has(.wz-shell){background:var(--cream)}
 .app-card ol svg{display:inline-block;width:19px;height:19px;vertical-align:-4px;color:#0A6CFF}
 .app-do{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
 .app-do .btn{min-height:44px}
+
+/* ---------- sharing a planner, food, reminders ---------- */
+.share{display:grid;gap:.9rem;justify-items:start;margin-bottom:2.2rem;max-width:44rem}
+.share > *{max-width:100%}
+.share .ck-form,.share-list,.share-link{width:100%}
+.share-list{list-style:none;margin:0;padding:0}
+.share-list li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-top:1px solid var(--edge)}
+.share-list b,.share-list small{display:block}
+.share-list b{font-weight:500;color:var(--head)}
+.share-list small{font-size:var(--t-sm);color:var(--ink-2)}
+.share-link{display:grid;gap:.8rem;padding:1rem 1.1rem;border-radius:14px;background:#FFF6DD;border:1px solid #E3C878}
+.share-link b{font-weight:500}
+.gl-food{display:grid;gap:.45rem}
+.gl-food > b{font-weight:500;color:var(--head)}
+.gl-food p{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:var(--t-sm)}
+.gl-food p.muted{display:block}
+.gl-food a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.gl-food i{display:inline-block;width:11px;height:11px;margin-right:.45rem;border-radius:50%;background:#A33A2A}
+.gl-food i[data-veg]{background:#1E6B4A}
+.remind{margin:1.4rem 0 0;max-width:44rem}
+.join{max-width:34rem;margin:clamp(1rem,6vw,4rem) auto;display:grid;gap:1rem;justify-items:start;padding:clamp(1.4rem,5vw,2.4rem)}
+.join h1{font-size:var(--t-2xl);line-height:1.15}
+.join-do{display:flex;flex-wrap:wrap;gap:.6rem}

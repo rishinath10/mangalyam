@@ -257,6 +257,7 @@ const guestFields = {
   side: z.enum(["one", "two"]).nullish().transform((v) => v ?? null),
   party: z.number().int().min(1).max(MAX_PARTY),
   note: z.string().trim().max(200).nullish().transform((v) => v || null),
+  meal: z.enum(["veg", "nonveg"]).nullish().transform((v) => v ?? null),
 };
 
 export const guestsAddSchema = z.object({
@@ -310,6 +311,14 @@ export const taskEditSchema = z
 
 /** Several standard items ticked off at once: the steps from before they joined. */
 export const tasksDoneSchema = z.object({ done: z.array(z.string().refine(isStandardKey, "Unknown item")).min(1).max(100) }).strict();
+
+/* ---------- sharing the planner ---------- */
+
+export const shareAddSchema = z
+  .object({ name: z.string().trim().min(1, "Please say who it is for").max(40), money: z.boolean() })
+  .strict();
+export const joinSchema = z.object({ token: z.string().regex(/^[\w-]{43}$/, "That link is not complete") }).strict();
+export const remindSchema = z.object({ remind: z.boolean() }).strict();
 
 /* ---------- the budget ---------- */
 

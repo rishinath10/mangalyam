@@ -435,7 +435,7 @@ export default async function HomePage() {
                   <li><Tick /><span>Replies are matched to your list for you</span></li>
                   <li><Tick /><span>Every deposit and balance, with the date it is due</span></li>
                   <li><Tick /><span>Wedding steps in Tamil custom, dated from your muhurtham</span></li>
-                  <li><Tick /><span>Only you can see it</span></li>
+                  <li><Tick /><span>Private to you, and to family you share it with</span></li>
                 </ul>
                 <Link className="btn btn-gold" href="/create">Start with an invitation <Arrow /></Link>
               </div>

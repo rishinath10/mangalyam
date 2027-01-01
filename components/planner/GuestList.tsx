@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
@@ -8,12 +9,14 @@ import {
   guestSummary,
   guestWhatsapp,
   matchReplies,
+  mealSummary,
   MAX_GUESTS_PER_ADD,
   MAX_PARTY,
   parseGuestList,
   standing,
   type GuestRow,
   type GuestStatus,
+  type Meal,
   type NewGuest,
   type ReplyRow,
   type Side,
@@ -28,7 +31,7 @@ export interface SendableInvitation {
 
 type Filter = "all" | GuestStatus;
 const PAGE = 100;
-const EMPTY: NewGuest = { name: "", phone: null, side: null, party: 1, note: null };
+const EMPTY: NewGuest = { name: "", phone: null, side: null, party: 1, note: null, meal: null };
 
 export function GuestList({
   eventId,
@@ -37,6 +40,9 @@ export function GuestList({
   guests,
   replies,
   invitations,
+  host,
+  mealAsked,
+  mealHref,
 }: {
   eventId: string;
   hostNames: string;
@@ -45,6 +51,11 @@ export function GuestList({
   guests: GuestRow[];
   replies: ReplyRow[];
   invitations: SendableInvitation[];
+  /** False for someone the planner is shared with. */
+  host: boolean;
+  /** Whether any invitation asks its guests what they eat, and where to turn that on. */
+  mealAsked: boolean;
+  mealHref: string | null;
 }) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
@@ -67,6 +78,7 @@ export function GuestList({
 
   const { linked, unsure } = useMemo(() => matchReplies(guests, replies), [guests, replies]);
   const sum = useMemo(() => guestSummary(guests, replies), [guests, replies]);
+  const food = useMemo(() => mealSummary(guests, replies), [guests, replies]);
   const rows = useMemo(
     () => guests.map((g) => ({ ...g, ...standing(g, linked.get(g.id) ?? []) })),
     [guests, linked],
@@ -147,6 +159,25 @@ export function GuestList({
           <div><dt>Coming</dt><dd>{sum.coming}</dd><small>{sum.comingPeople} people</small></div>
           <div><dt>No reply yet</dt><dd>{sum.sent}</dd><small>{sum.todo} not sent</small></div>
         </dl>
+      )}
+
+      {guests.length > 0 && (sum.comingPeople > 0 || !mealAsked) && (
+        <section className="t gl-food" aria-label="Food for the caterer">
+          <b>Food for the caterer</b>
+          {sum.comingPeople > 0 && (
+            <p>
+              <span><i data-veg="" />{food.veg} vegetarian</span>
+              <span><i />{food.nonveg} non-vegetarian</span>
+              {food.unsaid > 0 && <span className="muted">{food.unsaid} not said yet</span>}
+            </p>
+          )}
+          {!mealAsked && (
+            <p className="muted">
+              Your invitation does not ask guests what they eat.
+              {mealHref && <> <Link href={mealHref}>Turn it on</Link> in its Settings tab, under “Ask for meal preference”.</>}
+            </p>
+          )}
+        </section>
       )}
 
       {likely.length > 0 && (
@@ -291,7 +322,7 @@ export function GuestList({
                     <button type="button" className="gl-who" onClick={() => setEditing(g.id)} aria-label={`Edit ${g.name}`}>
                       <b>{g.name}</b>
                       <span>
-                        {[sides && g.side ? `${sides[g.side === "one" ? 0 : 1]}’s side` : null, `${g.party} invited`, g.phone?.replace(/[ -]/g, "\u2011"), g.note].filter(Boolean).join(" · ")}
+                        {[sides && g.side ? `${sides[g.side === "one" ? 0 : 1]}’s side` : null, `${g.party} invited`, g.phone?.replace(/[ -]/g, "\u2011"), g.meal === "veg" ? "Vegetarian" : null, g.note].filter(Boolean).join(" · ")}
                       </span>
                       {g.status === "coming" && g.people > g.party && (
                         <span className="gl-more">Bringing {g.people - g.party} more than invited</span>
@@ -331,7 +362,7 @@ export function GuestList({
 
           <div className="gl-foot">
             <a className="btn btn-line btn-sm" href={`${base}/guests/export`}>Download for Excel</a>
-            {clearing ? (
+            {!host ? null : clearing ? (
               <span className="gl-sure">
                 Delete all {guests.length}? This can’t be undone.
                 <Button type="button" size="sm" variant="danger" disabled={locked} onClick={async () => { await call("/guests", "DELETE"); setClearing(false); }}>
@@ -345,7 +376,7 @@ export function GuestList({
           </div>
         </>
       )}
-      <p className="dim gl-private">Only you can see this list. It is never shown on your invitation.</p>
+      <p className="dim gl-private">Only you, and anyone you share the planner with, can see this list. It is never shown on your invitation.</p>
     </div>
   );
 }
@@ -422,6 +453,7 @@ function GuestForm({
   const [side, setSide] = useState(start.side ?? "");
   const [party, setParty] = useState(String(start.party));
   const [note, setNote] = useState(start.note ?? "");
+  const [meal, setMeal] = useState(start.meal ?? "");
   const [sure, setSure] = useState(false);
   const badPhone = phone.trim() !== "" && !guestWhatsapp(phone);
   return (
@@ -435,6 +467,7 @@ function GuestForm({
           side: (side || null) as Side | null,
           party: Math.min(MAX_PARTY, Math.max(1, Math.round(Number(party)) || 1)),
           note: note.trim() || null,
+          meal: (meal || null) as Meal | null,
         });
       }}
     >
@@ -452,7 +485,14 @@ function GuestForm({
           </select>
         </Field>
       )}
-      <Input id="g-note" label="Note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Klang, vegetarian" />
+      <Field label="Food" htmlFor="g-meal">
+        <select id="g-meal" value={meal} onChange={(e) => setMeal(e.target.value as Meal | "")}>
+          <option value="">Not said</option>
+          <option value="veg">Vegetarian</option>
+          <option value="nonveg">Non-vegetarian</option>
+        </select>
+      </Field>
+      <Input id="g-note" label="Note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Klang, Appa’s old friend" />
       {onSent && (
         <label className="gl-tick">
           <input type="checkbox" checked={Boolean(sent)} disabled={busy} onChange={(e) => onSent(e.target.checked)} />
@@ -486,7 +526,7 @@ function PasteList({ sides, busy, onAdd }: { sides: [string, string] | null; bus
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={"Ravi Uncle, 012-345 6789, 4\nMeena Aunty, 2\nSuresh"}
-          hint="One guest or family on each line. Copying the rows from Excel or Google Sheets works too: name, phone, how many people, side."
+          hint="One guest or family on each line, like “Mr & Mrs Raj 012-345 6789 2 pax”. Copying the rows from Excel or Google Sheets works too: name, phone, how many people, bride or groom."
         />
         {found.length > 0 && (
           <div className="gl-preview">
@@ -494,7 +534,7 @@ function PasteList({ sides, busy, onAdd }: { sides: [string, string] | null; bus
             <ul>
               {found.slice(0, 5).map((g, i) => (
                 <li key={i}>
-                  <b>{g.name}</b> {[g.phone ?? "no phone", `${g.party} invited`, sides && g.side ? `${sides[g.side === "one" ? 0 : 1]}’s side` : null, g.note].filter(Boolean).join(" · ")}
+                  <b>{g.name}</b> {[g.phone ?? "no phone", `${g.party} invited`, sides && g.side ? `${sides[g.side === "one" ? 0 : 1]}’s side` : null, g.meal === "veg" ? "vegetarian" : null, g.note].filter(Boolean).join(" · ")}
                 </li>
               ))}
             </ul>

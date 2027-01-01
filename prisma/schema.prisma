@@ -114,6 +114,8 @@ model User {
   events      Event[]
   resetTokens PasswordResetToken[]
   adminNotes  AdminNote[]
+  /// Planners other families have let this person into.
+  plannerShares PlannerShare[]
 
   @@map("users")
 }
@@ -129,6 +131,10 @@ model Event {
   eventType EventType @map("event_type")
   /// What the family plans to spend in all, in sen. Null until they say.
   budgetSen Int?      @map("budget_sen")
+  /// Email the host before a payment or a step is due. Off until they ask.
+  remind     Boolean   @default(false)
+  /// The Malaysian day the last of those emails went out, so none goes twice.
+  remindedOn DateTime? @map("reminded_on") @db.Date
   createdAt DateTime  @default(now()) @map("created_at")
 
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -138,9 +144,34 @@ model Event {
   guests      Guest[]
   planTasks   PlanTask[]
   budgetItems BudgetItem[]
+  shares      PlannerShare[]
 
   @@index([userId])
   @@map("events")
+}
+
+/// Someone the host lets into an event's planner: the guest list and the
+/// checklist, and the budget only when `money` is set. Never the invitation
+/// itself, its payment, or this list. Until the link is used there is a hash
+/// of it and no user; afterwards a user and no hash, so it works once.
+model PlannerShare {
+  id         String    @id @default(uuid()) @db.Uuid
+  eventId    String    @map("event_id") @db.Uuid
+  userId     String?   @map("user_id") @db.Uuid
+  /// What the host calls them: "Amma", "Karthik".
+  name       String
+  money      Boolean   @default(false)
+  tokenHash  String?   @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at")
+  acceptedAt DateTime? @map("accepted_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@map("planner_shares")
 }
 
 model Purchase {
@@ -390,6 +421,8 @@ model Guest {
   /// How many people the invitation is for.
   party     Int       @default(1)
   note      String?
+  /// "veg" or "nonveg", when the host knows it. A reply that says so wins.
+  meal      String?
   /// When the host opened WhatsApp to send them the link, or ticked it off.
   sentAt    DateTime? @map("sent_at")
   createdAt DateTime  @default(now()) @map("created_at")

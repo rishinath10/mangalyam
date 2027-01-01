@@ -100,12 +100,18 @@ function secret(): string {
 
 /** A link that turns the summary off without signing in, for one user only. */
 export function unsubscribeUrl(userId: string): string {
-  const sig = createHmac("sha256", secret()).update(`digest-off:${userId}`).digest("base64url");
-  return siteUrl(`/api/account/unsubscribe?u=${userId}&s=${sig}`);
+  return siteUrl(`/api/account/unsubscribe?u=${userId}&s=${signLink("digest-off", userId)}`);
 }
 
-export function verifyUnsubscribe(userId: string, sig: string): boolean {
-  const want = createHmac("sha256", secret()).update(`digest-off:${userId}`).digest();
+/** What a signed link may do: stop one person's summaries, or one event's reminders. */
+type LinkFor = "digest-off" | "remind-off";
+
+export function signLink(what: LinkFor, id: string): string {
+  return createHmac("sha256", secret()).update(`${what}:${id}`).digest("base64url");
+}
+
+export function verifyLink(what: LinkFor, id: string, sig: string): boolean {
+  const want = createHmac("sha256", secret()).update(`${what}:${id}`).digest();
   let got: Buffer;
   try {
     got = Buffer.from(sig, "base64url");

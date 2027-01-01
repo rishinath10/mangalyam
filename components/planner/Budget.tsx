@@ -11,7 +11,7 @@ import { budgetSummary, itemMoney, parseRinggit, rm, vendorCategoryFor, type Bud
 import { withFigures } from "@/lib/typography";
 import { CATEGORY_LABEL, CATEGORY_SLUG, telUrl, whatsappDigits } from "@/lib/vendors";
 
-const BAD_AMOUNT = "Please enter an amount in ringgit, like 1500.";
+const BAD_AMOUNT = "Please enter an amount in ringgit, like 1500, or 35 x 300.";
 const day = (d: string) => withFigures(formatShortDate(d));
 
 export function Budget({
@@ -89,7 +89,7 @@ export function Budget({
         {error && <p className="notice notice-bad" role="alert">{error}</p>}
         <section className="t bg-start">
           <h2 className="ck-h">What do you plan to spend in all?</h2>
-          <p className="muted">A rough figure is fine. You can change it any time, and only you can see it.</p>
+          <p className="muted">A rough figure is fine. You can change it any time, and it stays private.</p>
           <TotalForm busy={busy || refreshing} onSave={(totalSen) => save("", "PATCH", { totalSen })} />
           <button
             type="button"
@@ -222,7 +222,7 @@ export function Budget({
       </section>
 
       <div className="gl-foot">
-        <p className="dim gl-private">Only you can see this. It is never shown on your invitation.</p>
+        <p className="dim gl-private">Only you, and anyone you share the budget with, can see this. It is never shown on your invitation.</p>
         {items.length > 0 && (
           <a className="btn btn-line btn-sm" href={`/api/events/${eventId}/budget/export`}>Download for Excel</a>
         )}
@@ -346,11 +346,21 @@ function ItemForm({
   const call = item.phone ? telUrl(item.phone) : null;
   const wa = item.phone ? whatsappDigits(item.phone) : null;
 
+  const now = { title: title.trim() || item.title, costSen: parseRinggit(cost), vendor: vendor.trim() || null, phone: phone.trim() || null, note: note.trim() || null };
+  const changed = (Object.keys(now) as (keyof typeof now)[]).some((k) => now[k] !== item[k]);
+
+  /** Saves what has been typed, if anything has. False when it could not be. */
+  async function keep() {
+    if (now.costSen === undefined) {
+      setCostError(BAD_AMOUNT);
+      return false;
+    }
+    return !changed || onSave({ ...now, costSen: now.costSen });
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const costSen = parseRinggit(cost);
-    if (costSen === undefined) return setCostError(BAD_AMOUNT);
-    if (await onSave({ title, costSen, vendor: vendor || null, phone: phone || null, note: note || null })) onClose();
+    if (await keep()) onClose();
   }
 
   return (
@@ -377,7 +387,7 @@ function ItemForm({
         <Textarea id={`bg-n-${id}`} label="Note" rows={2} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
         <div className="ck-acts">
           <Button type="submit" size="sm" disabled={busy}>Save</Button>
-          <Button type="button" variant="line" size="sm" onClick={onClose}>Close</Button>
+          <Button type="button" variant="line" size="sm" onClick={onClose}>{changed ? "Cancel" : "Close"}</Button>
           {sure ? (
             <button type="button" className="ck-remove" disabled={busy} onClick={onDelete}>
               Yes, delete{item.payments.length ? " it and its payments" : ""}
@@ -414,10 +424,11 @@ function ItemForm({
           <PayForm
             id={id}
             busy={busy}
-            left={m.unplanned}
+            left={Math.max(0, (now.costSen ?? 0) - m.paid - (m.total - m.paid - m.unplanned))}
             onCancel={() => setPaying(false)}
             onPay={async (b) => {
-              if (await onPay(b)) setPaying(false);
+              // A price typed above and not yet saved would leave the sums wrong.
+              if ((await keep()) && (await onPay(b))) setPaying(false);
             }}
           />
         ) : (

@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { runRsvpDigest } from "@/lib/email/notify";
+import { runPlannerReminders } from "@/lib/email/planner";
 
 /**
- * Sends the daily reply summaries. Called once a day by a Coolify scheduled
+ * Sends the daily reply summaries, and the planner reminders hosts asked for.
+ * Called once a day by a Coolify scheduled
  * task with the shared CRON_SECRET; refused to anyone else, and refused
  * outright while no secret is configured.
  */
@@ -21,5 +23,11 @@ export async function POST(req: Request) {
   if (!authorised(req)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const result = await runRsvpDigest();
   console.info("[digest]", JSON.stringify(result));
-  return NextResponse.json(result);
+  // On their own, so trouble with one never holds up the other.
+  const reminders = await runPlannerReminders().catch((err) => {
+    console.error("[planner-reminders]", err);
+    return null;
+  });
+  console.info("[planner-reminders]", JSON.stringify(reminders));
+  return NextResponse.json({ ...result, reminders });
 }

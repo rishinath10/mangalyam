@@ -6,9 +6,9 @@
  * An allow-by-default rule with a short deny list, because the private
  * surfaces are few and well known: a guest's invitation (its address is a
  * semi-secret), anything signed-in, the admin, the API, and the reset page
- * (its link carries a one-time token).
+ * and the shared-planner page (their links carry a one-time token).
  */
-const PRIVATE = ["/i/", "/dashboard", "/admin", "/api", "/reset-password"];
+const PRIVATE = ["/i/", "/dashboard", "/admin", "/api", "/reset-password", "/join/"];
 
 export function isTrackedPath(path: string): boolean {
   if (!path.startsWith("/") || path.length > 200) return false;

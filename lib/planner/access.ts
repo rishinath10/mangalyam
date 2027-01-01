@@ -1,31 +1,59 @@
 import "server-only";
+import { notFound as pageNotFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { notFound } from "@/lib/api";
-import { requireEvent } from "@/lib/auth/ownership";
+import { ApiError, notFound } from "@/lib/api";
+import { requireUserId } from "@/lib/auth/ownership";
 import type { BudgetRow } from "./budget";
 import { buildChecklist, type Task } from "./checklist";
 import { todayInMalaysia } from "./guests";
-import type { GuestRow, ReplyRow, Side } from "./guests";
+import { mealOf, type GuestRow, type Meal, type ReplyRow, type Side } from "./guests";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
 
+export type PlannerArea = "guests" | "checklist" | "budget";
+
 /**
- * Owns the event, or a clean refusal. The planner comes with an account, not
- * with a payment: families plan for a year before there is anything to
- * publish, and publishing is what is sold.
+ * Lets in the host, or someone the host has shared this planner with; anyone
+ * else gets the same "not found" as a made-up id. The budget opens only to
+ * those the host chose to show it to.
+ *
+ * This guards the planner and nothing else. The invitation, its payment and
+ * the sharing itself stay behind `requireEvent`, which is the host alone.
  */
-export async function requirePlanner(eventId: string) {
+export async function requirePlanner(eventId: string, area: PlannerArea = "guests") {
   if (!isUuid(eventId)) throw notFound("Event");
-  const { event } = await requireEvent(eventId);
-  return event;
+  const userId = await requireUserId();
+  const mine = { userId, acceptedAt: { not: null } };
+  const event = await db.event.findFirst({
+    where: {
+      id: eventId,
+      OR: [{ userId }, { user: { suspendedAt: null }, shares: { some: area === "budget" ? { ...mine, money: true } : mine } }],
+    },
+    include: { shares: { where: mine, select: { money: true } } },
+  });
+  if (!event) throw notFound("Event");
+  const { shares, ...rest } = event;
+  const host = event.userId === userId;
+  return { ...rest, host, money: host || Boolean(shares[0]?.money) };
 }
+export type PlannerEvent = Awaited<ReturnType<typeof requirePlanner>>;
 
 /** As above, for the checklist, which is written for weddings only. */
 export async function requireChecklist(eventId: string) {
-  const event = await requirePlanner(eventId);
+  const event = await requirePlanner(eventId, "checklist");
   if (event.eventType !== "wedding") throw notFound("Checklist");
   return event;
+}
+
+/** As above, for a page: a refusal is Next's not-found page, not a JSON body. */
+export async function plannerPage(eventId: string, area: PlannerArea): Promise<PlannerEvent> {
+  try {
+    return await (area === "checklist" ? requireChecklist(eventId) : requirePlanner(eventId, area));
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) pageNotFound();
+    throw err;
+  }
 }
 
 /**
@@ -110,6 +138,7 @@ export async function loadGuests(eventId: string): Promise<{ guests: GuestRow[];
       side: g.side as Side | null,
       party: g.party,
       note: g.note,
+      meal: g.meal as Meal | null,
       sentAt: g.sentAt?.toISOString() ?? null,
     })),
     replies: rsvps.map((r) => ({
@@ -121,6 +150,7 @@ export async function loadGuests(eventId: string): Promise<{ guests: GuestRow[];
       createdAt: r.createdAt.toISOString(),
       guestId: r.guestId,
       guestChecked: r.guestChecked,
+      meal: mealOf(r.mealPreference),
     })),
   };
 }

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { verifyUnsubscribe } from "@/lib/email/notify";
+import { verifyLink } from "@/lib/email/notify";
 import { COMPANY } from "@/lib/company";
 
 /**
@@ -21,7 +21,15 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const u = url.searchParams.get("u") ?? "";
   const s = url.searchParams.get("s") ?? "";
-  if (!/^[0-9a-f-]{36}$/i.test(u) || !verifyUnsubscribe(u, s)) {
+  const e = url.searchParams.get("e") ?? "";
+  if (e) {
+    if (!/^[0-9a-f-]{36}$/i.test(e) || !verifyLink("remind-off", e, s)) {
+      return page("That link did not work", "You can turn the reminders off from your budget or checklist instead.");
+    }
+    await db.event.updateMany({ where: { id: e }, data: { remind: false } });
+    return page("Reminders are off", "We will not email you about payments or steps any more. Everything you wrote down is still in your planner, and you can turn the reminders back on there.");
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(u) || !verifyLink("digest-off", u, s)) {
     return page("That link did not work", "You can turn the daily summary off from your dashboard instead.");
   }
   await db.user.updateMany({ where: { id: u }, data: { rsvpDigest: false } });

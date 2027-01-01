@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { badRequest, handle, parseBody } from "@/lib/api";
+import { badRequest, forbidden, handle, parseBody } from "@/lib/api";
 import { requirePlanner } from "@/lib/planner/access";
 import { guestKey, MAX_GUESTS } from "@/lib/planner/guests";
 import { guestsAddSchema } from "@/lib/validation";
@@ -29,10 +29,11 @@ export async function POST(req: Request, { params }: Params) {
   });
 }
 
-/** Clears the whole list. Replies stay; they only stop pointing at anyone. */
+/** Clears the whole list, which only the host may do. Replies stay; they only stop pointing at anyone. */
 export async function DELETE(_req: Request, { params }: Params) {
   return handle(async () => {
     const event = await requirePlanner((await params).eventId);
+    if (!event.host) throw forbidden("Only the person who made this planner can delete the whole list.");
     const { count } = await db.guest.deleteMany({ where: { eventId: event.id } });
     return { deleted: count };
   });

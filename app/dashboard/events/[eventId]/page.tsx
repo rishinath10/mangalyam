@@ -19,6 +19,7 @@ import { PaidReturn } from "@/components/dashboard/PaidReturn";
 import { PurchasePanel } from "@/components/dashboard/PurchasePanel";
 import { CopyLink } from "@/components/share/CopyLink";
 import { EventTabs } from "@/components/planner/EventTabs";
+import { SharePlanner } from "@/components/planner/SharePlanner";
 import { PlannerHome } from "@/components/planner/PlannerHome";
 import { loadBudget, loadChecklist, loadGuests } from "@/lib/planner/access";
 import { budgetSummary } from "@/lib/planner/budget";
@@ -61,10 +62,14 @@ export default async function EventPage({ params, searchParams }: Params) {
     }));
   const next = dated.find((d) => daysUntil(d.date) >= 0) ?? dated.at(-1) ?? null;
   const wedding = event.eventType === "wedding";
-  const [list, budget, checklist] = await Promise.all([
+  const [list, budget, checklist, shares] = await Promise.all([
     loadGuests(event.id),
     loadBudget(event.id),
     wedding ? loadChecklist(event.id) : null,
+    db.plannerShare.findMany({
+      where: { eventId: event.id, OR: [{ acceptedAt: { not: null } }, { expiresAt: { gt: new Date() } }] },
+      orderBy: { createdAt: "asc" },
+    }),
   ]);
 
   const canAdd = usage.remaining > 0;
@@ -96,6 +101,12 @@ export default async function EventPage({ params, searchParams }: Params) {
         summary={guestSummary(list.guests, list.replies)}
         budget={budgetSummary(budget.total, budget.items, todayInMalaysia())}
         checklist={checklist && checklistSummary(checklist.tasks)}
+      />
+      <SharePlanner
+        eventId={event.id}
+        hostNames={event.hostNames}
+        wedding={wedding}
+        people={shares.map((s) => ({ id: s.id, name: s.name, money: s.money, joined: Boolean(s.acceptedAt) }))}
       />
 
       {query.paid && !freeUntil && (

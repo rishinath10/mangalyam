@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { SignupForm } from "./SignupForm";
 
@@ -14,7 +15,10 @@ export default function SignupPage() {
         One account holds every occasion you celebrate.
       </p>
 
-      <SignupForm />
+      {/* useSearchParams needs a boundary or the whole route goes dynamic */}
+      <Suspense fallback={<div style={{ height: "24rem" }} />}>
+        <SignupForm />
+      </Suspense>
 
       <p className="auth-alt">
         Already have an account? <Link href="/login">Sign in</Link>

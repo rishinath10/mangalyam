@@ -11,7 +11,7 @@ type Params = { params: Promise<{ eventId: string; itemId: string }> };
 export async function POST(req: Request, { params }: Params) {
   return handle(async () => {
     const { eventId, itemId } = await params;
-    const event = await requirePlanner(eventId);
+    const event = await requirePlanner(eventId, "budget");
     if (!isUuid(itemId)) throw notFound("Cost");
     const { amountSen, date, paid } = await parseBody(req, paymentAddSchema);
     const item = await db.budgetItem.findFirst({
