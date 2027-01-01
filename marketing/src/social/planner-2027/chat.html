@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body{background:#1f0a10;color:#1d1411}
+#bg{position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 30%,#6b1a31,#2a0a13 80%)}
+#cap{position:absolute;left:0;right:0;top:150px;text-align:center;z-index:30}
+#cap span{display:inline;background:#fff;color:#17090d;font-weight:500;font-size:62px;line-height:1.42;padding:8px 24px;border-radius:14px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#chat{position:absolute;left:56px;width:880px;top:370px;height:1130px;border-radius:46px;overflow:hidden;background:#EFE7DC;box-shadow:0 60px 100px -40px #000}
+#hd{position:absolute;left:0;right:0;top:0;height:140px;background:#0B5A50;color:#fff;display:flex;align-items:center;gap:24px;padding:0 34px;z-index:5}
+#hd i{flex:none;width:88px;height:88px;border-radius:50%;background:#EAD9AE;display:grid;place-items:center;font-size:50px;font-style:normal}
+#hd b{display:block;font-weight:500;font-size:46px;line-height:1.1}
+#hd small{font-size:32px;opacity:.85}
+#hd u{margin-left:auto;text-decoration:none;min-width:84px;height:64px;padding:0 20px;border-radius:40px;background:#25D366;color:#05291a;display:grid;place-items:center;font-weight:500;font-size:38px}
+#list{position:absolute;left:0;right:0;top:0;padding:0 28px}
+.m{position:absolute;max-width:790px;width:max-content;padding:16px 26px 18px;border-radius:26px 26px 26px 6px;background:#fff;font-size:46px;line-height:1.24;box-shadow:0 2px 3px rgba(0,0,0,.12)}
+.m.me{background:#D9F7C6;border-radius:26px 26px 6px 26px}
+.m b{display:block;font-weight:500;font-size:33px;line-height:1.3}
+.m.v{display:flex;align-items:center;gap:22px;min-width:560px;padding:22px 28px}
+.m.v q{quotes:none;flex:none;width:0;height:0;border-left:36px solid #6c7a80;border-top:23px solid transparent;border-bottom:23px solid transparent}
+.m.v p{flex:1;height:54px;background:repeating-linear-gradient(90deg,#9aa7ab 0 6px,transparent 6px 14px);-webkit-mask:linear-gradient(#000,#000);clip-path:polygon(0 40%,6% 20%,10% 46%,16% 8%,22% 40%,30% 0,36% 36%,44% 14%,52% 44%,60% 4%,68% 34%,76% 12%,84% 42%,92% 20%,100% 42%,100% 58%,92% 82%,84% 56%,76% 90%,68% 62%,60% 96%,52% 58%,44% 86%,36% 64%,30% 100%,22% 60%,16% 92%,10% 56%,6% 80%,0 60%)}
+.m.v s{text-decoration:none;font-size:36px;color:#54656b}
+.m.g{padding:12px;width:560px}.m.g b{padding:2px 12px 8px}
+.m.g div{position:relative;height:330px;border-radius:18px;overflow:hidden;background:#fbe5ea url(../../../../public/templates/thamarai/scene-sm.webp) 50% 96%/cover;display:grid;place-items:center;font-family:C;font-weight:600;font-size:74px;line-height:1;color:#a01445;text-align:center;text-shadow:0 0 22px #fff,0 0 14px #fff,0 0 8px #fff,0 0 4px #fff,0 0 2px #fff}
+.m.sys{background:#fdf3d0;font-size:36px;border-radius:18px;max-width:none}
+.m.card{width:600px;padding:12px}
+.m.card div{height:560px;border-radius:18px;overflow:hidden;background:url(../../../../public/templates/kalyana-mandapam/scene-sm.webp) 50% 0/cover;position:relative}
+.m.card div em{position:absolute;left:0;right:0;top:300px;text-align:center;font-family:C;font-weight:600;font-style:normal;font-size:66px;line-height:1;color:#7a1427}
+.m.card strong{display:block;font-weight:500;font-size:42px;padding:16px 12px 0}
+.m.card a{display:block;font-size:34px;color:#0A5FA8;padding:2px 12px 8px}
+#dim{position:absolute;inset:0;background:#1f0a10;opacity:0;z-index:6}
+#inv .ph{width:676px;height:1390px;margin-left:-378px;top:330px;padding:14px;border-radius:92px}
+#inv .ph div{border-radius:78px}
+#inv .ph img{height:100%;object-fit:fill}
+.ans{position:absolute;right:70px;z-index:20;background:#fff;border-radius:24px;padding:18px 30px;font-size:46px;font-weight:500;box-shadow:0 24px 50px -18px rgba(0,0,0,.6);display:flex;gap:18px;align-items:center}
+.ans::after{content:"✓";display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#1E6B4A;color:#fff;font-size:36px}
+.end{text-align:center;background:#5b1224}
+.end h2{position:absolute;left:50px;right:50px;top:330px;font-size:138px;color:#fff6e2}
+.end h2 i{font-weight:500;color:#EBD08A}
+.end p{position:absolute;left:90px;right:90px;top:950px;font-size:54px;line-height:1.35;color:#f2e2c8}
+.end .logo{position:absolute;left:0;right:0;top:1200px}
+.end small{position:absolute;left:0;right:0;top:1325px;font-size:46px;color:#EBD08A}
+</style>
+<div id="bg"></div><div id="cap"><span></span></div>
+<div class="sc" id="talk"><div id="chat"><div id="list"></div><div id="hd"><i>💍</i><span><b>Kalyanam Group</b><small>47 members</small></span><u></u></div><div id="dim"></div></div></div>
+<div class="sc" id="inv"><div class="ph"><div><img id="door"><img id="d1" src="chat/inv-date.jpg"><img id="d2" src="chat/inv-reply.jpg"></div></div></div>
+<div class="sc end" id="end"><h2 class="serif">Tag the one who asks for the date <i style="white-space:nowrap">5 times</i></h2><p>One link answers everyone.<br>RM 45 once.</p><img class="logo" src="../../../../public/brand/logo-gold.svg"><small>mangalyam.my</small></div>
+<script src="common.js"></script><script>
+const K={Periyamma:"#b3266b",Mama:"#0f6ba8",Athai:"#8a4bbf",Chithappa:"#1b7f54",Ravi:"#c05a12",Periyappa:"#a0671b",Chithi:"#d1344f",Patti:"#55637a",Siva:"#2a8a8f",Deepa:"#9c3f9e"};
+// [time, who, what]: every line, in the order the family sends it.
+const A=[[0,"me","We&rsquo;re getting married!<br>13 June 2027 🎉"],[1.15,"Periyamma","Congrats ma ❤️ Which date?"],[2.1,"Mama","Hall where ah"],[2.95,"Athai","v:4:32"],[3.8,"Ravi","Got parking or not"],[4.65,"Mama","13 July right? I took leave already"],[5.75,"me","JUNE 😭"],[6.5,"Periyappa","g:Good<br>Morning 🌹"],[7.45,"Periyamma","Can bring neighbour? Only 6 pax"],[8.55,"Chithi","What colour saree we all wearing"],[9.5,"Siva","Who is this"],[10.25,"Patti","Veg or non-veg"],[10.85,"Mama","Date again pls"],[11.3,"Deepa","Kids can come?"],[11.65,"Chithappa","👍👍👍👍👍"],[11.95,"Athai","v:6:08"],[12.2,"sys","📞 11 missed calls from Patti"],[12.45,"Ravi","Location??"],[12.65,"Periyappa","🌹🌹🌹"],[12.85,"Siva","Who getting married?"]];
+const FREEZE=13.25,SENT=14.35,INV=16.25,BACK=24.4,END=28.3,DUR=END+3.5;
+const B=[[SENT,"me","c:"],[BACK+.35,"Periyamma","So beautiful ma 😍 6 of us coming"],[BACK+1.3,"Mama","13 June. Ok noted 🙏"],[BACK+2.3,"Athai","v:7:15"]];
+const M=A.concat(B),L=$("#list");
+L.innerHTML=M.map(([t,w,x])=>{const me=w==="me",n=me||w==="sys"?"":`<b style="color:${K[w]}">${w}</b>`;const c=x.slice(0,2);
+ if(c==="v:")return`<div class="m v">${n.replace("<b ",'<b ')}<q></q><p></p><s>${x.slice(2)}</s></div>`;
+ if(c==="g:")return`<div class="m g">${n}<div>${x.slice(2)}</div></div>`;
+ if(c==="c:")return`<div class="m me card"><div><em>Ashwin<br>&amp; Kalyani</em></div><strong>You are invited 💛</strong><a>mangalyam.my/i/ashwin-kalyani</a></div>`;
+ return`<div class="m ${me?"me":""} ${w==="sys"?"sys":""}">${n}${x}</div>`}).join("");
+const ms=$$(".m");let Y=null;const top0=164,view=1130-26;
+const layout=()=>{if(Y)return;Y=[];let y=top0;ms.forEach((e,i)=>{Y.push(y);e.style.top=y+"px";if(M[i][1]==="me")e.style.left=(880-28-e.offsetWidth)+"px";else if(M[i][1]==="sys")e.style.left=(440-e.offsetWidth/2)+"px";else e.style.left="28px";y+=e.offsetHeight+18;e.dataset.h=e.offsetHeight})};
+const doors=[...Array(96)].map((_,i)=>{const im=new Image();im.src=`chat/o${String(i).padStart(3,"0")}.jpg`;return im});window.extra=doors;
+const caps=[[0,"Told the family group<br>we&rsquo;re getting married 💀"],[FREEZE+.15,"So I sent one link."],[INV+3.3,"Every question, answered."],[BACK+2.5,"Some things never change 😂"]];
+window.bed=INV-.1;window.cues=[...M.map(([t,w])=>[t,w==="me"?"send":w==="sys"?"buzz":"ping"]),[FREEZE,"hush"],[INV+.25,"doors"],[INV+3.75,"tick"],[INV+4.5,"tick"],[INV+5.95,"tick"],[INV+6.6,"tick"],[END+.1,"bell"]].filter(c=>c[0]>0);window.DUR=DUR;
+window.seek=t=>{
+ $("#cap").style.display=t<END?"block":"none";let ci=0;caps.forEach((c,i)=>{if(t>=c[0])ci=i});const sp=$("#cap span");if(sp.dataset.i!=ci){sp.innerHTML=caps[ci][1];sp.dataset.i=ci}const cp=ci?P(t,caps[ci][0],.3):1;$("#cap").style.transform=`scale(${.9+.1*back(cp)})`;$("#cap").style.opacity=C(cp*3);
+ const inChat=t<INV||t>=BACK;$("#talk").style.display=inChat&&t<END+.01?"block":"none";
+ if(inChat&&t<END){layout();let y=0;ms.forEach((e,i)=>{const p=P(t,M[i][0]-(M[i][0]?0:1),.24);e.style.display=p>0?"block":"none";if(e.classList.contains("v")&&p>0)e.style.display="flex";const bottom=Y[i]+(+e.dataset.h)+18;if(p>0){const need=Math.max(0,bottom-view);y+=(need-y)*out(p);e.style.transform=`scale(${.7+.3*back(p)})`;e.style.opacity=C(p*3);e.style.transformOrigin=M[i][1]==="me"?"100% 100%":"0 100%"}});L.style.transform=`translateY(${-y}px)`;
+  const n=t<1?0:Math.round(1+Math.pow(C((t-1)/12.2),2.6)*246);const u=$("#hd u");u.textContent=n;u.style.visibility=n&&t<FREEZE+.2?"visible":"hidden";
+  const hot=C((t-8.5)/4.6)*(t<FREEZE?1:0);$("#chat").style.transform=`translate(${Math.sin(t*61)*hot*11}px,${Math.cos(t*47)*hot*9}px) rotate(${Math.sin(t*39)*hot*.9}deg)`;
+  $("#dim").style.opacity=t>=FREEZE&&t<SENT?.62*P(t,FREEZE,.12)*(1-P(t,SENT-.3,.3)):0}
+ if(t>=INV-.001&&t<BACK){$("#inv").style.display="block";const u=t-INV,k=out(P(u,0,.45));const ph=$("#inv .ph");ph.style.transform=`scale(${.55+.45*k})`;ph.style.opacity=C(k*3)*C((BACK-t)/.2);
+  const f=doors[Math.min(95,Math.max(0,Math.floor((u-.35)*30)))];const d=$("#door");if(d.src!==f.src)d.src=f.src;const a=C(P(u,3.35,.3)),b=C(P(u,5.45,.3));$("#d1").style.opacity=a;$("#d2").style.opacity=b;
+  [["a0",3.7,5.45],["a1",4.45,5.45],["a2",5.9,8.2],["a3",6.55,8.2]].forEach(([id,s,e])=>{const el=$("#"+id);el.style.display=u>=s&&u<e?"flex":"none";if(u>=s)pop(el,u,s,.3)})}else $("#inv").style.display="none";
+ if(scene("#end",t,END,DUR+1)){pop($(".end h2"),t,END+.05);pop($(".end p"),t,END+.5);pop($(".end .logo"),t,END+.85);pop($(".end small"),t,END+1)}
+};
+$("#inv").insertAdjacentHTML("beforeend",[["a0","Which date?",450],["a1","Hall where?",1325],["a2","How many?",990],["a3","Veg or non-veg?",1147]].map(([i,x,y])=>`<div class="ans" id="${i}" style="top:${y}px">${x}</div>`).join(""));
+seek(0);
+</script>

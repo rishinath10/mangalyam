@@ -1,6 +1,6 @@
 # Planner videos, January 2027
 
-Two TikToks for people planning a wedding now. Each has a version with sound, and one without for adding a trending sound in the app.
+Three TikToks for people planning a wedding now. Each has a version with sound, and one without for adding a trending sound in the app.
 
 ## 1. Getting married in 2027? (27 seconds)
 
@@ -22,6 +22,17 @@ Which price is wrong? Tell me what you paid, and I will make part 2.
 
 The prices are an example, not a survey. Say so if anyone asks.
 
+## 3. Family group chaos (32 seconds)
+
+**Caption**
+Told them the date. They asked for the date 💀 Tag the one in your family who does this 👇
+#malaysianindian #indianfamily #tamilwedding #malaysianindianwedding #familygroupchat
+
+**Pin this comment**
+What is the funniest thing your family group asked? Best one goes in part 2 😂
+
+All names and messages are made up. Keep it that way in part 2: never show a real family's chat.
+
 ## Replying, so that comments become customers
 
 - They give a month: "Congrats! 🎉 Send me both names and I will show you how your invitation could look."
@@ -39,6 +50,6 @@ Hold still for a second at the start and end. Do not show anyone's real guest li
 
 ## When to post
 
-Video 1 first, video 2 two or three days later, both between 8 and 10 pm. After a week compare saves, comments and profile visits, and make more of the one that wins.
+Video 3 first (it is the easiest to share), then 1, then 2, two or three days apart, between 8 and 10 pm. After a week compare saves, comments and profile visits, and make more of the one that wins.
 
 Source: `marketing/src/social/planner-2027` (render.cjs, then sound.py).
