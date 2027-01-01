@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body{background:#F3EAD8;color:#3a0c17}
+#bg{position:absolute;inset:0;background:radial-gradient(90% 50% at 50% 30%,#FFFCF4,#F3EAD8 80%)}
+#roll{position:absolute;left:150px;top:0;width:780px;padding:60px 64px;background:#fffdf8;box-shadow:0 30px 80px -30px rgba(90,50,20,.45);font-size:35px;line-height:74px;color:#8d7a6c;white-space:nowrap}
+#roll i{display:inline-block;width:32px;height:32px;border:3px solid #c9b48a;border-radius:50%;margin-right:24px;vertical-align:-5px}
+#veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(243,234,216,.9) 0,rgba(243,234,216,.96) 24%,rgba(243,234,216,.96) 56%,rgba(243,234,216,.25) 78%)}
+#hook{position:absolute;left:60px;right:60px;top:330px;text-align:center}
+#hook h1{font-size:176px}
+#hook b{display:inline-block;margin-top:54px;font-weight:500;font-size:62px;line-height:1.2;color:#5b1224}
+#save{display:inline-block;margin-top:48px;padding:22px 52px;background:#5b1224;color:#fff6e2;font-weight:500;font-size:50px;border-radius:14px}
+.pg{position:absolute;left:80px;right:80px;top:250px;height:1060px;background:#fffdf8;border-radius:10px;box-shadow:0 50px 90px -46px rgba(90,40,20,.6),0 0 0 1px rgba(150,110,50,.18);padding:96px 70px 0;transform-origin:50% 0;backface-visibility:hidden}
+.pg::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:#5b1224;border-radius:10px 10px 0 0}
+.ring{position:absolute;top:214px;width:26px;height:84px;border-radius:14px;background:linear-gradient(90deg,#8a6b14,#f1dc98 45%,#a17d1d);z-index:50}
+.pg .n{font-size:270px;line-height:.8;color:#5b1224;display:inline-block}
+.pg .w{display:inline-block;margin-left:26px;font-family:C;font-weight:500;font-style:italic;font-size:82px;line-height:.95;color:#8A6510;vertical-align:8px}
+.pg ul{list-style:none;margin-top:66px}
+.pg li{position:relative;display:flex;align-items:center;gap:34px;min-height:150px;border-top:2px solid #efe3cb;font-size:50px;line-height:1.16;font-weight:500;color:#3a1a14}
+.pg li u{flex:none;width:66px;height:66px;border-radius:50%;border:4px solid #c9a75a;text-decoration:none;position:relative}
+.pg li u::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:#1E6B4A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/62% no-repeat;transform:scale(var(--k,0))}
+.pg li span{position:relative}
+.pg li mark{background:linear-gradient(#ffe27a,#ffe27a) 0 60%/calc(var(--k,0)*100%) 78% no-repeat;color:inherit}
+.pg li em{display:block;font-style:normal;font-size:34px;font-weight:500;color:#b3262f;opacity:var(--k,0)}
+#app h2{position:absolute;left:50px;right:50px;top:190px;text-align:center;font-size:112px}
+#app .ph{top:480px}
+.end{text-align:center;background:#5b1224}
+.end h2{position:absolute;left:60px;right:60px;top:390px;font-size:150px;color:#fff6e2}
+.end h2 i{font-weight:500;color:#EBD08A}
+.end p{position:absolute;left:90px;right:90px;top:900px;font-size:52px;line-height:1.35;color:#f2e2c8}
+.end .logo{position:absolute;left:0;right:0;top:1250px}
+.end small{position:absolute;left:0;right:0;top:1375px;font-size:46px;letter-spacing:.03em;color:#EBD08A}
+</style>
+<div id="bg"></div>
+<div class="sc" id="s0"><div id="roll"></div><div id="veil"></div><div id="hook"><h1 class="serif">Getting married in 2027?</h1><b>A Tamil wedding has<br>55 things to do.</b><br><span id="save">Save this list</span></div></div>
+<div class="sc" id="s1"></div>
+<div class="sc" id="app"><h2 class="serif">All 55, with<br>your own dates</h2><div class="ph"><div><img id="a1"><img id="a2"><img id="a3"><img id="a4"><s id="tap"></s></div></div></div>
+<div class="sc end" id="end"><h2 class="serif">Which month is <i>your</i> wedding?</h2><p>Tell me below. The checklist comes with your invitation, RM 45 once.</p><img class="logo" src="../../../../public/brand/logo-gold.svg"><small>mangalyam.my</small></div>
+<script src="common.js"></script><script>
+// Wording and timing follow the site's own list (lib/planner/checklist.ts).
+const PAGES=[
+ ["12","months<br>before",["Fix the muhurtham date","Agree who pays for what","Book the hall or temple","Book the photographer"]],
+ ["6","months<br>before",["Book the nadaswaram","Book the decorator","Buy the koorai pudavai","Order the thali"]],
+ ["3","months<br>before",["Make your invitation","Invite the elders in person",["Ask JPN how to register","Easy to forget"],"Order garlands and jasmine"]],
+ ["3","weeks<br>before",["Chase the silent guests 😅","Final head count to the caterer",["Who looks after the moi?","Easy to forget"],"Confirm every vendor"]],
+ ["2","days<br>before",["Nalangu and mehendi","Envelopes for the priest",["Safety pins, charger, cash","Easy to forget"],"Mango leaves at the entrance"]]];
+const H=2.7,L=3.25,APP=H+PAGES.length*L,END=APP+4.6,DUR=END+3.5;
+const ALL=["Both families meet","Horoscope matching","Fix the muhurtham date","Agree the budget","Book the hall or temple","Book the priest","Start the guest list","Book the photographer","Book the caterer","Engagement and trays","Book the nadaswaram","Book the decorator","Book make-up and mehendi","Buy the koorai pudavai","Buy the groom’s veshti","Order the thali","Buy rings and metti","Register with JPN","Ponnurukku","Make the invitation","Invite the kula deivam","Invite close elders","Send the WhatsApp invite","Pooja item list","Choose the thozhi","Order the garlands","Order door gifts","Rooms for outstation guests","Blouse fittings","Chase the replies","Final head count","Taste the menu","Confirm every vendor","Buy the pooja items","Pack the seer trays","Moi table person","Schedule for the day"];
+$("#roll").innerHTML=ALL.concat(ALL).map(x=>`<div><i></i>${x}</div>`).join("");
+$("#s1").innerHTML=PAGES.map(([n,w,l],i)=>`<div class="pg" style="z-index:${40-i}"><span class="n serif">${n}</span><span class="w">${w}</span><ul>${l.map(x=>Array.isArray(x)?`<li><u></u><span><mark>${x[0]}</mark><em>${x[1]}</em></span></li>`:`<li><u></u><span>${x}</span></li>`).join("")}</ul></div>`).join("")+`<div class="ring" style="left:250px"></div><div class="ring" style="right:250px"></div>`;
+for(const i of [1,2,3,4])$("#a"+i).src=`screens/checklist-${i}.jpg`;
+const pg=$$(".pg");
+// For the sound: when a tick lands, a page turns, a tap happens.
+window.cues=[];PAGES.forEach((p,i)=>{p[2].forEach((_,k)=>cues.push([H+i*L+.42+k*.5,Array.isArray(p[2][k])?"mark":"tick"]));if(i<PAGES.length-1)cues.push([H+(i+1)*L-.24,"page"])});[1.5,2.4,3.3].forEach(x=>cues.push([APP+x,"tick"]));cues.push([H-.2,"page"],[END+.1,"bell"]);
+window.DUR=DUR;
+window.seek=t=>{
+ if(scene("#s0",t,0,H)){$("#roll").style.transform=`translateY(${-300-t*720}px)`;const k=P(t,0,.3);set($("#hook h1"),1,`scale(${1.05-.05*out(k)})`);pop($("#hook b"),t,.5);pop($("#save"),t,1.25)}
+ if(scene("#s1",t,H-.01,APP,.16))pg.forEach((e,i)=>{const a=H+i*L,b=a+L,last=i===pg.length-1;e.style.display=t<b+.3&&t>a-.5?"block":"none";const f=last?0:io(P(t,b-.26,.42));e.style.transform=`perspective(2200px) rotateX(${f*108}deg)`;e.style.opacity=f>.86?0:1;[...e.querySelectorAll("li")].forEach((li,k)=>li.style.setProperty("--k",back(P(t,a+.42+k*.5,.26))))});
+ if(scene("#app",t,APP,END)){const u=t-APP;pop($("#app h2"),t,APP+.05);const p=out(P(u,0,.6));$("#app .ph").style.transform=`translateY(${(1-p)*700}px)`;const y=-io(P(u,.55,.7))*120;for(const i of [1,2,3,4]){const e=$("#a"+i);e.style.transform=`translateY(${y}px)`;e.style.opacity=i===1?1:C(P(u,1.5+(i-2)*.9,.12))}
+  const Y=[727,806,960];const at=[1.5,2.4,3.3];let o=0;at.forEach((m,i)=>{const q=P(u,m-.22,.5);if(q>0&&q<1){o=Math.sin(q*Math.PI);const s=$("#tap");s.style.left=(78-43)+"px";s.style.top=Y[i]+y-43+"px";s.style.transform=`scale(${1.15-.3*o})`}});$("#tap").style.opacity=o}
+ if(scene("#end",t,END,DUR+1)){pop($(".end h2"),t,END+.05);pop($(".end p"),t,END+.5);pop($(".end .logo"),t,END+.85);pop($(".end small"),t,END+1)}
+};seek(0);
+</script>

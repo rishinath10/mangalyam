@@ -1,0 +1,17 @@
+@font-face{font-family:C;font-weight:500;src:url(../../../../app/fonts/cormorant-garamond-latin-500-normal.woff2)}
+@font-face{font-family:C;font-weight:600;src:url(../../../../app/fonts/cormorant-garamond-latin-600-normal.woff2)}
+@font-face{font-family:C;font-weight:500;font-style:italic;src:url(../../../../app/fonts/cormorant-garamond-latin-500-italic.woff2)}
+@font-face{font-family:J;font-weight:400;src:url(../../../../app/fonts/jost-latin-400-normal.woff2)}
+@font-face{font-family:J;font-weight:500;src:url(../../../../app/fonts/jost-latin-500-normal.woff2)}
+@font-face{font-family:M;font-weight:400;src:url(ibm-plex-mono-latin-400-normal.woff2)}
+@font-face{font-family:M;font-weight:500;src:url(ibm-plex-mono-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:J,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+.sc{position:absolute;inset:0;display:none}
+.serif{font-family:C,serif;font-weight:600;letter-spacing:-.02em;line-height:.98}
+/* a phone holding the real screen */
+.ph{position:absolute;left:50%;width:640px;height:1180px;margin-left:-320px;border-radius:84px;background:#17090d;padding:16px;box-shadow:0 0 0 3px #7a6138,0 70px 110px -40px rgba(40,8,16,.7)}
+.ph div{position:relative;width:100%;height:100%;border-radius:68px;overflow:hidden;background:#FAF5EA}
+.ph img{position:absolute;left:0;top:0;width:100%}
+.ph s{position:absolute;width:86px;height:86px;border-radius:50%;background:rgba(74,14,28,.22);box-shadow:0 0 0 3px rgba(74,14,28,.4);opacity:0}
+.end .logo{display:block;height:92px;margin:0 auto}
