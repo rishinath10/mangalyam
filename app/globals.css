@@ -497,6 +497,14 @@ section[id],header[id]{scroll-margin-top:112px}
 }
 .foot a:hover{color:var(--accent-soft)}
 .foot .about p{font-size:var(--t-sm);color:var(--ink-3);max-width:34ch;margin-top:1rem}
+.foot-safe{width:var(--measure);margin-inline:auto;padding-bottom:clamp(1.6rem,3vw,2.2rem)}
+.foot-safe > div{
+  display:flex;align-items:center;gap:1rem;width:fit-content;max-width:44rem;padding:.95rem 1.3rem .95rem 1.1rem;
+  border:1px solid rgba(235,215,155,.34);border-radius:16px;background:rgba(235,215,155,.05);
+}
+.foot-safe svg{flex:none;width:34px;height:34px;color:#E6C55A}
+.foot-safe p{font-size:var(--t-sm);line-height:1.5;color:var(--ink-2)}
+.foot-safe b{display:block;font-family:var(--serif);font-weight:500;font-size:1.2rem;line-height:1.25;color:var(--head)}
 .foot-btm{border-top:1px solid var(--edge)}
 .foot-btm > div{width:var(--measure);margin-inline:auto;padding-block:1.2rem;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-size:var(--t-xs);color:var(--ink-3)}
 .foot-btm .r{margin-left:auto}
@@ -3832,3 +3840,14 @@ body:has(.wz-shell){background:var(--cream)}
   .wz-shell .wz-dock{background:#FFFDF8;border-color:rgba(138,107,20,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
   .wz-shell .wz-peek > span{background:#fff;border-color:#B8891F;color:#5b1224;font-weight:500}
 }
+
+/* ---------- the offer to install ---------- */
+.app-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:start;padding:1.1rem 1.2rem;margin-bottom:1rem;max-width:44rem}
+.app-card > img{border-radius:13px}
+.app-card b{font-weight:500;color:var(--head)}
+.app-card > div > b{display:block;font-size:var(--t-md);line-height:1.3;color:var(--head)}
+.app-card p{margin-top:.2rem;font-size:var(--t-sm);line-height:1.5}
+.app-card ol{margin:.8rem 0 0;padding-left:1.1rem;display:grid;gap:.45rem;font-size:var(--t-sm);line-height:1.5;list-style:decimal}
+.app-card ol svg{display:inline-block;width:19px;height:19px;vertical-align:-4px;color:#0A6CFF}
+.app-do{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.app-do .btn{min-height:44px}

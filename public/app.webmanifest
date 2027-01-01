@@ -1,0 +1,20 @@
+{
+  "id": "/dashboard",
+  "name": "Mangalyam",
+  "short_name": "Mangalyam",
+  "description": "Your invitations, guests, budget and checklist.",
+  "lang": "en-MY",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF5EA",
+  "theme_color": "#FAF5EA",
+  "icons": [
+    { "src": "/brand/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New invitation", "url": "/create", "icons": [{ "src": "/brand/app-192.png", "sizes": "192x192" }] }
+  ]
+}

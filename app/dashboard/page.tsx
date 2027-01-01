@@ -8,6 +8,7 @@ import { withFigures } from "@/lib/typography";
 import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
 import { priceLabel } from "@/lib/pricing";
 import { CopyLink } from "@/components/share/CopyLink";
+import { InstallApp } from "@/components/dashboard/InstallApp";
 import { DigestToggle } from "@/components/dashboard/DigestToggle";
 
 export const metadata = { title: "Your events" };
@@ -56,6 +57,7 @@ export default async function DashboardPage() {
         </p>
       )}
 
+      {events.length > 0 && <InstallApp />}
       {events.length > 0 && <DigestToggle initial={me?.rsvpDigest ?? true} />}
 
       {/* There is one way to start an invitation, and it is the same one a
@@ -108,7 +110,7 @@ export default async function DashboardPage() {
                     </div>
                   ) : (
                     <span className="pill pill-draft" style={{ marginTop: "1rem" }}>
-                      {event.entitlement || freeUntil ? "Draft" : "Purchase pending"}
+                      {event.entitlement || freeUntil ? "Draft" : "Not paid yet"}
                     </span>
                   )}
                 </div>

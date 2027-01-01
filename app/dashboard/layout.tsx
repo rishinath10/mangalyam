@@ -1,7 +1,18 @@
+import type { Metadata, Viewport } from "next";
 import { SiteNav } from "@/components/site/SiteNav";
 import { auth } from "@/lib/auth";
 import { COMPANY } from "@/lib/company";
 import { db } from "@/lib/db";
+
+/**
+ * What makes Mangalyam installable. It is set here and not for the whole site,
+ * so a guest opening an invitation is never offered an app to install.
+ */
+export const metadata: Metadata = {
+  manifest: "/app.webmanifest",
+  appleWebApp: { capable: true, title: COMPANY.brand.replace(/\.my$/, ""), statusBarStyle: "default" },
+};
+export const viewport: Viewport = { themeColor: "#FAF5EA" };
 
 export default async function DashboardLayout({
   children,

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, PAY_WITH } from "@/lib/company";
+import { Lock } from "@/components/site/Icons";
 import { Logo } from "@/components/site/Logo";
 import { withFigures } from "@/lib/typography";
 
@@ -60,6 +61,19 @@ export function SiteFooter() {
             <li><Link href="/refunds">Refund Policy</Link></li>
             <li><a href={`mailto:${COMPANY.email}`}>Contact us</a></li>
           </ul>
+        </div>
+      </div>
+
+      {/* Plain facts, not badges: every page is served over HTTPS, and payment
+          is taken on Stripe's own page, so no card number ever reaches us. */}
+      <div className="foot-safe">
+        <div>
+          <Lock />
+          <p>
+            <b>Secure website and payment</b>
+            Your connection is encrypted. You pay on Stripe&rsquo;s secure page by {PAY_WITH}, and we never see
+            your card or bank details.
+          </p>
         </div>
       </div>
 
