@@ -55,3 +55,6 @@ export const COMPANY = {
 export function whatsappLink(message: string): string {
   return `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(message)}`;
 }
+
+/** The ways to pay, as customers know them. Switched on in the Stripe dashboard. */
+export const PAY_WITH = "FPX online banking, GrabPay or card";

@@ -1,8 +1,8 @@
 "use client";
 
-import { Mascot, type MascotPose } from "@/components/mascot/Mascot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { whatsappLink } from "@/lib/company";
 import { PreviewPane } from "@/components/builder/PreviewPane";
 import { composeInvitationJson } from "@/lib/invitation/compose";
 import { draftSlug, draftToSource, emptyDraft, withEventType, type InvitationDraft } from "@/lib/draft";
@@ -27,16 +27,6 @@ import { CoupleConstellation } from "./CoupleConstellation";
  * the same function the published page goes through — so what a visitor
  * watches while answering is the real renderer, not a mock-up of it (rule #3).
  */
-/** What the guide is doing on each step. */
-const GUIDE: Record<string, { pose: MascotPose }> = {
-  occasion: { pose: "namaste" },
-  design: { pose: "point" },
-  details: { pose: "think" },
-  moments: { pose: "card" },
-  replies: { pose: "wave" },
-  finish: { pose: "cheer" },
-};
-
 export function CreateWizard({
   signedIn,
   signedInEmail,
@@ -219,13 +209,6 @@ export function CreateWizard({
 
       <div className="wz-grid">
         <div className="t wz-panel" ref={panel}>
-          {/* Keyed by step, so he arrives afresh in a new pose each time. */}
-          <Mascot
-            key={current.id}
-            pose={GUIDE[current.id].pose}
-            height={130}
-            className="wz-guide"
-          />
           <p className="kick">
             Step {step + 1} of {STEPS.length}
           </p>
@@ -272,6 +255,13 @@ export function CreateWizard({
               {blocker}
             </p>
           )}
+
+          <p className="wz-help">
+            Stuck?{" "}
+            <a href={whatsappLink("Hi Mangalyam, I'm creating an invitation and need some help.")} target="_blank" rel="noopener noreferrer">
+              Ask us on WhatsApp
+            </a>
+          </p>
 
           {!last && (
             <div className="wz-nav">

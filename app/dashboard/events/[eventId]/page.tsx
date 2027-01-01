@@ -4,10 +4,11 @@ import { db } from "@/lib/db";
 import { ApiError } from "@/lib/api";
 import { isAdmin } from "@/lib/auth/admin";
 import { requireEvent } from "@/lib/auth/ownership";
-import { CONTACT_MESSAGE, invitationUsage } from "@/lib/entitlements";
+import { invitationUsage } from "@/lib/entitlements";
 import { occasionLabel } from "@/lib/ceremonies";
 import { EVENT_TYPE_LABELS } from "@/lib/events";
 import { formatShortDate, formatTimeRange } from "@/lib/format";
+import { whatsappLink } from "@/lib/company";
 import { isPurchasable, priceLabel } from "@/lib/pricing";
 import { siteUrl } from "@/lib/email/send";
 import { freeUntilLabel } from "@/lib/launch";
@@ -19,9 +20,10 @@ import { PurchasePanel } from "@/components/dashboard/PurchasePanel";
 import { CopyLink } from "@/components/share/CopyLink";
 import { EventTabs } from "@/components/planner/EventTabs";
 import { PlannerHome } from "@/components/planner/PlannerHome";
-import { loadChecklist, loadGuests, plannerUnlocked } from "@/lib/planner/access";
+import { loadBudget, loadChecklist, loadGuests } from "@/lib/planner/access";
+import { budgetSummary } from "@/lib/planner/budget";
 import { checklistSummary } from "@/lib/planner/checklist";
-import { daysUntil, guestSummary } from "@/lib/planner/guests";
+import { daysUntil, guestSummary, todayInMalaysia } from "@/lib/planner/guests";
 
 type Params = {
   params: Promise<{ eventId: string }>;
@@ -58,11 +60,11 @@ export default async function EventPage({ params, searchParams }: Params) {
       date: i.date!.toISOString().slice(0, 10),
     }));
   const next = dated.find((d) => daysUntil(d.date) >= 0) ?? dated.at(-1) ?? null;
-  const planner = await plannerUnlocked(event);
   const wedding = event.eventType === "wedding";
-  const [list, checklist] = await Promise.all([
-    planner ? loadGuests(event.id) : null,
-    planner && wedding ? loadChecklist(event.id) : null,
+  const [list, budget, checklist] = await Promise.all([
+    loadGuests(event.id),
+    loadBudget(event.id),
+    wedding ? loadChecklist(event.id) : null,
   ]);
 
   const canAdd = usage.remaining > 0;
@@ -82,17 +84,19 @@ export default async function EventPage({ params, searchParams }: Params) {
           <p>
             {withFigures(String(usage.used))} of {withFigures(String(usage.limit))} invitation
             {usage.used === 1 ? "" : "s"} used
-            {!event.entitlement && (freeUntil ? " · not published yet" : " · purchase pending")}
+            {!event.entitlement && (freeUntil ? " · not published yet" : " · not paid yet")}
           </p>
         </div>
       </div>
 
-      {list && (
-        <>
-          <EventTabs eventId={event.id} current="home" wedding={wedding} />
-          <PlannerHome eventId={event.id} next={next} summary={guestSummary(list.guests, list.replies)} checklist={checklist && checklistSummary(checklist.tasks)} />
-        </>
-      )}
+      <EventTabs eventId={event.id} current="home" wedding={wedding} />
+      <PlannerHome
+        eventId={event.id}
+        next={next}
+        summary={guestSummary(list.guests, list.replies)}
+        budget={budgetSummary(budget.total, budget.items, todayInMalaysia())}
+        checklist={checklist && checklistSummary(checklist.tasks)}
+      />
 
       {query.paid && !freeUntil && (
         <PaidReturn
@@ -204,13 +208,26 @@ export default async function EventPage({ params, searchParams }: Params) {
             <AddInvitationForm eventId={event.id} eventType={event.eventType} />
           </div>
         ) : (
-          <p className={`notice ${event.entitlement || !freeUntil ? "notice-bad" : "notice-warn"}`} style={{ marginTop: "1rem" }}>
-            {event.entitlement
-              ? CONTACT_MESSAGE
-              : freeUntil
-                ? "Your invitation is listed above — tap it to edit. Publish it first, and more can be added to this event after that."
-                : "Complete your purchase to add an invitation."}
-          </p>
+          <>
+            <p className="muted" style={{ marginTop: ".6rem", maxWidth: "56ch" }}>
+              {event.entitlement
+                ? "Another ceremony, or something made for you? Tell us on WhatsApp and we will set it up with a price."
+                : freeUntil
+                  ? "Your invitation is listed above. Tap it to edit. Publish it first, and more can be added to this event after that."
+                  : "Once your first invitation is published, you can add one for another ceremony."}
+            </p>
+            {event.entitlement && (
+              <a
+                className="btn btn-line"
+                style={{ marginTop: "1.1rem" }}
+                href={whatsappLink(`Hi Mangalyam, I would like another invitation for ${event.hostNames}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ask on WhatsApp
+              </a>
+            )}
+          </>
         )}
       </div>
     </>

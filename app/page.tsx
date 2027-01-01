@@ -1,6 +1,6 @@
 import { Motion } from "@/components/site/Motion";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
-import { COMPANY, whatsappLink } from "@/lib/company";
+import { COMPANY, PAY_WITH, whatsappLink } from "@/lib/company";
 import { SiteBanner } from "@/components/site/SiteBanner";
 import { Mascot } from "@/components/mascot/Mascot";
 import Image from "next/image";
@@ -15,15 +15,15 @@ import { EventIcon } from "@/components/site/EventIcon";
 import { TodayPanchangam } from "@/components/site/TodayPanchangam";
 import { BirthStarFinder } from "@/components/site/BirthStarFinder";
 import "./landing.css";
-import { DesignMarquee, HeroPhone } from "@/components/site/landing/HeroPhone";
-import { LiveCountdown } from "@/components/site/landing/LiveCountdown";
+import { HeroPhone } from "@/components/site/landing/HeroPhone";
+import { HomeOpener } from "@/components/site/landing/HomeOpener";
 import { PhoneFold } from "@/components/site/landing/PhoneFold";
 import { ScrollStory } from "@/components/site/landing/ScrollStory";
 import { DesignShowcase } from "@/components/site/DesignShowcase";
 import { Arrow, Tick } from "@/components/site/Icons";
 import { priceSen, priceLabel } from "@/lib/pricing";
 import { freeUntilLabel, paidFromLabel } from "@/lib/launch";
-import { kindOf, openingCount } from "@/lib/templates/kinds";
+import { kindOf } from "@/lib/templates/kinds";
 import { Particles } from "@/components/site/Particles";
 import { Reveal } from "@/components/site/Reveal";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -41,7 +41,7 @@ const INCLUDED = [
   "Unlimited RSVPs and a live headcount",
   "Gallery, timeline, countdown and background music",
   "WhatsApp sharing, and edits after you publish",
-  "Guest list, and a checklist for weddings",
+  "Guest list and budget, and a checklist for weddings",
 ];
 
 /** What the answers about paying depend on, so they change on the day the offer ends. */
@@ -54,6 +54,10 @@ const faqFor = ({ price, freeUntil, paidFrom }: Offer) => [
       (freeUntil
         ? `Publishing is free until ${freeUntil}, one invitation for each account, and it stays free after that.${price && paidFrom ? ` From ${paidFrom} it is ${price} for one invitation.` : ""}`
         : "You only pay when you publish it for your guests."),
+  },
+  {
+    q: "How can I pay?",
+    a: `With ${PAY_WITH}. You pay once for each invitation, in ringgit, and there is no subscription.`,
   },
   {
     q: "Is everything really included in one price?",
@@ -98,18 +102,6 @@ const faqFor = ({ price, freeUntil, paidFrom }: Offer) => [
     a: "A WhatsApp link with a preview card showing the names, the occasion and the date, in your design’s own colours. You can also copy the link or share it any other way.",
   },
 ];
-
-/**
- * Counted, not asserted. This used to be a hardcoded 108 that multiplied
- * families by wedding ceremonies — arithmetic the pivot invalidated and
- * nobody would have noticed. It now counts what a customer actually chooses
- * between: for each design, its own palette times the lettering shortlist,
- * times the ways that design can open. Add a design or retune a palette and the headline
- * follows on its own.
- */
-function distinctLooks(designs: TemplateManifest[]): number {
-  return designs.reduce((n, d) => n + d.accents.length * d.fontPairings.length * openingCount(d), 0);
-}
 
 /** "Two", "Twenty-two" — a gallery heading counts in words, not figures. */
 const ONES = [
@@ -214,7 +206,6 @@ export default async function HomePage() {
   if (heroCards.length < 3) heroCards.splice(0, heroCards.length, ...painted.slice(0, 3));
   const [sideA, heroMain, sideB] = heroCards;
   const popups = painted.filter((d) => kindOf(d) === "popup");
-  const passing = [...popups, ...painted.filter((d) => kindOf(d) === "flat")];
   const showcase = [...designs].sort(
     (x, y) => Number(Boolean(y.art?.scene)) - Number(Boolean(x.art?.scene)),
   );
@@ -232,70 +223,58 @@ export default async function HomePage() {
         // Escaped so a "<" in any text can never close the script tag early.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(priceSenOrNull(), FAQ)).replace(/</g, "\\u003c") }}
       />
+      <HomeOpener />
       <SiteBanner />
-      <SiteNav signedIn={signedIn} />
+      <SiteNav signedIn={signedIn} theme="light" />
       <WhatsAppButton />
 
       <div className="page-shell" id="main" tabIndex={-1}>
-        {/* ---------- hero ---------- */}
-        <header className="tone-dark hero" id="top">
+        {/* ---------- hero: the card inside the doors ---------- */}
+        <header className="tone-cream hero lp" id="top">
+          {heroMain?.art?.scene && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="hero-art" src={heroMain.art.scene} alt="" fetchPriority="high" />
+          )}
           <div className="wrap hero-in">
             <div className="hero-copy">
-              {freeUntil && (
-                <p className="hero-flag">
-                  <i aria-hidden="true" />
-                  Free until {freeUntil}
-                </p>
-              )}
-              <h1 data-split>
-                An e-invitation for
-                <em>every event you hold</em>
+              {freeUntil ? <p className="kick">Free until {withFigures(freeUntil)}</p> : <p className="kick">Made in Malaysia</p>}
+              <h1>
+                Indian invitations, <em>with a wedding planner inside</em>
               </h1>
               <p className="hero-lede">
-                Weddings, naming ceremonies, housewarmings, temple consecrations and
-                open houses. Choose a flat card or a 3D one that pops up as it opens.
-                One link on WhatsApp, and the replies count themselves.
-              </p>
-              <p className="hero-promise">
-                {freeUntil ? "Design it free. Publish it free, too." : <>Design it free. Pay only when you&rsquo;re happy.</>}
+                Send one link on WhatsApp. See who is coming, what is paid and what to do next.
               </p>
               <div className="hero-cta">
                 <Link className="btn btn-gold" href="/create">
                   Create your invitation <Arrow />
                 </Link>
-                <Link className="hero-more" href={popups.length ? "#designs-3d" : "#designs"}>
-                  {popups.length ? "See the 3D cards" : "See it open"}
-                </Link>
+                <Link className="hero-more" href="#designs">See the designs</Link>
               </div>
-              <ul className="hero-trust" aria-label="Why families choose Mangalyam">
-                <li>{freeUntil ? "No payment needed" : "Try before you pay"}</li>
-                <li>{price && !freeUntil ? `${price}, everything included` : "Everything included"}</li>
-                <li>No subscription</li>
-                <li>Live in minutes</li>
-              </ul>
+              <p className="hero-promise">
+                {freeUntil ? (
+                  "No payment needed."
+                ) : (
+                  <>
+                    {price && <b>{withFigures(price)}</b>} once. See it on your phone before you pay.
+                    <small>{PAY_WITH}</small>
+                  </>
+                )}
+              </p>
             </div>
 
             {heroMain && <HeroPhone main={heroMain} sides={[sideA, sideB].filter((d): d is TemplateManifest => Boolean(d))} />}
           </div>
-
-          {/* The thing a family checks before fixing a date. */}
-          <div className="wrap hero-aus">
-            <TodayPanchangam />
-          </div>
         </header>
-
-        {/* ---------- every design, passing by ---------- */}
-        {painted.length > 3 && <DesignMarquee designs={passing} />}
 
         {/* ---------- designs ---------- */}
         <section className="sec tone-cream lp" id="designs">
           <div className="wrap">
             <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
               <p className="kick">Choose your card</p>
-              <h2 data-split>{countWord(designs.length)} designs{popups.length > 0 && ", flat and 3D"}</h2>
+              <h2 data-split>{`${countWord(designs.length)} designs${popups.length > 0 ? ", flat and 3D" : ""}`}</h2>
               <p>
-                Pick one and open it, just as your guests will. Every design recolours to
-                the day, from kumkum for a muhurtham to mango-leaf green for a housewarming.
+                Pick one and open it, just as your guests will. Change the colours and
+                lettering to suit your day.
               </p>
             </div>
             {/* Painted families lead; anything without a painting follows. */}
@@ -306,128 +285,20 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ---------- how: the phone that stays while you scroll ---------- */}
-        <section className="tone-cream lp" id="how">
-          <ScrollStory designs={heroCards} />
-        </section>
-
-        {/* ---------- what is in it ---------- */}
-        <section className="sec tone-cream lp" id="why">
-          <div className="wrap">
-            <div className="head mid rv">
-              <p className="kick">Everything included</p>
-              <h2 data-split>Made for the way our families celebrate</h2>
-            </div>
-            <div className="lp-bento">
-              <div className="lp-b lp-b--wide lp-b--dark tone-dark rv">
-                <div className="lp-b-pic lp-pops" aria-hidden="true">
-                  {["Ravi Uncle is coming · 4", "Meena Aunty is coming · 3", "Suresh & family are coming · 5"].map((r, i) => (
-                    <span key={r} style={{ "--i": i } as React.CSSProperties}><i>✓</i>{r}</span>
-                  ))}
-                </div>
-                <h3>Replies that count themselves</h3>
-                <p>Guests answer in one tap, with no app and no account. You see the head count as it grows.</p>
-              </div>
-              <div className="lp-b rv">
-                <div className="lp-b-pic"><LiveCountdown to={sampleDate} /></div>
-                <h3>A countdown to the muhurtham</h3>
-                <p>With a button that saves the date to their calendar.</p>
-              </div>
-              <div className="lp-b rv">
-                <div className="lp-b-pic lp-music" aria-hidden="true">
-                  <span className="lp-disc" />
-                  <span className="lp-bars">{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}</span>
-                </div>
-                <h3>Music as it opens</h3>
-                <p>It starts when the guest taps the seal.</p>
-              </div>
-              <div className="lp-b lp-b--wide rv">
-                <div className="lp-b-pic lp-looks" aria-hidden="true">
-                  {["#8E1B2E", "#C9A227", "#1E6B4A", "#0D6480", "#6B2A5B"].map((c, i) => (
-                    <i key={c} style={{ background: c, "--i": i } as React.CSSProperties} />
-                  ))}
-                  <b>{withFigures(String(distinctLooks(designs)))}</b>
-                  <small>looks to choose from</small>
-                </div>
-                <h3>Painted, not templated</h3>
-                <p>Hand-painted designs in kumkum, temple gold and Kanchipuram silk. Every one recolours to your day.</p>
-              </div>
-              {popups.length > 2 && (
-                <div className="lp-b lp-b--row lp-pop rv">
-                  <div className="lp-pop-say">
-                    <p className="kick">New</p>
-                    <h3>3D cards that stand up</h3>
-                    <p>
-                      Tap the seal and the scene rises from the page, like a paper pop-up card.
-                      Your guests can drag to look around it. Included in the same price.
-                    </p>
-                    <Link className="btn btn-line" href="#designs-3d">See the 3D cards <Arrow /></Link>
-                  </div>
-                  <div className="lp-pop-pics" aria-hidden="true">
-                    {popups.slice(0, 5).map((d) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={d.templateId} src={d.art?.sceneThumb ?? d.art?.scene} alt="" loading="lazy" decoding="async" width={360} height={640} />
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div className="lp-b lp-b--row rv">
-                <h3>And the rest of it</h3>
-                <ul>
-                  {["Photo gallery", "Schedule for the day", "Map and directions", "Gift details", "Wishes from guests", "Edit after you send", "Unlimited replies"].map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- ceremonies ---------- */}
-        <section className="sec tone-cream lp" id="ceremonies">
-          <div className="wrap">
-            <div className="head rv">
-              <p className="kick">Every event, not only weddings</p>
-              <h2 data-split>From weddings to temple ceremonies</h2>
-            </div>
-          </div>
-          <div className="lp-row" tabIndex={0} role="group" aria-label="Occasions">
-            {EVENT_TYPES.map((type) => (
-              <Link key={type} href={`/create?occasion=${type}`} className="lp-occ">
-                <EventIcon eventType={type} className="cer-ic" />
-                <b>{withFigures(EVENT_TYPE_LABELS[type])}</b>
-                <span>{EVENT_TYPE_BLURBS[type]}</span>
-                <i aria-hidden="true">Start <Arrow /></i>
-              </Link>
-            ))}
-          </div>
-          <div className="wrap">
-            {/* The one occasion that is really several. */}
-            <p className="lp-note">
-              A wedding is a season, not a day: {CEREMONY_LABELS.mehendi},{" "}
-              {CEREMONY_LABELS.muhurtham}, {CEREMONY_LABELS.nalangu} and{" "}
-              {CEREMONY_LABELS.reception} can each have their own invitation.{" "}
-              <Link href="#pricing" className="inline-link">Ask us for a quote</Link>.
-            </p>
-          </div>
-        </section>
-
         {/* ---------- my wedding ---------- */}
         <section className="sec tone-cream lp" id="planner">
           <div className="wrap">
             <div className="lp-panel tone-dark lp-plan rv">
               <div>
-                <p className="kick">Free with your invitation</p>
-                <h2 data-split>Your guest list and checklist, sorted</h2>
+                <p className="kick">Your wedding planner</p>
+                <h2 data-split>Guests, budget and checklist, sorted</h2>
                 <p>
-                  Publish your invitation and a guest list comes with it. Add both
-                  sides of the family, send each person the link on WhatsApp, and see
-                  who has not replied yet. For a wedding there is a checklist too, from
-                  booking the hall to the day itself.
+                  See who is coming, what you have paid and what to do next, from booking
+                  the hall to the day itself. All in one place, on your phone.
                 </p>
                 <ul className="lp-ticks">
                   <li><Tick /><span>Replies are matched to your list for you</span></li>
-                  <li><Tick /><span>Bride&rsquo;s side and groom&rsquo;s side, counted apart</span></li>
+                  <li><Tick /><span>Every deposit and balance, with the date it is due</span></li>
                   <li><Tick /><span>Wedding steps in Tamil custom, dated from your muhurtham</span></li>
                   <li><Tick /><span>Only you can see it</span></li>
                 </ul>
@@ -439,14 +310,19 @@ export default async function HomePage() {
                   <span><b className="num">12</b>Coming</span>
                   <span><b className="num">2</b>No reply yet</span>
                 </div>
-                {GUESTS.map((g) => (
+                {GUESTS.slice(0, 3).map((g) => (
                   <div key={g.n} className="lp-g">
                     <i>{g.n[0]}</i>
                     <span><b>{g.n}</b><small>{g.side} · {g.c} people</small></span>
                     <em data-yes={g.s === "Coming" ? "" : undefined}>{g.s}</em>
                   </div>
                 ))}
-                <p className="lp-todo-head">Wedding checklist</p>
+                <p className="lp-todo-head">Budget</p>
+                <div className="lp-money">
+                  <span><b>RM 12,500</b> paid of RM 40,000</span>
+                  <span className="lp-money-bar"><i /></span>
+                </div>
+                <p className="lp-todo-head">Checklist</p>
                 {STEPS_SHOWN.map((s) => (
                   <div key={s.t} className="lp-todo" data-done={s.done || undefined}>
                     <i><Tick /></i>
@@ -458,48 +334,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ---------- featured vendors ---------- */}
-        {vendors.length > 0 && (
-          <section className="sec tone-cream lp" id="vendors">
-            <div className="wrap">
-              <div className="head mid rv" style={{ marginBottom: "clamp(1.6rem,3vw,2.4rem)" }}>
-                <p className="kick">Featured vendors</p>
-                <h2 data-split>The people who make the day</h2>
-                <p>
-                  Planners, décor, photographers, caterers and more who know how our families
-                  celebrate. Message them directly.
-                </p>
-              </div>
-              <div className="vnd-strip rv">
-                {vendors.map((v) => (
-                  <VendorCard key={v.id} vendor={v} />
-                ))}
-              </div>
-              <p style={{ textAlign: "center", marginTop: "1.8rem" }}>
-                <Link href="/vendors" className="btn btn-line">
-                  See all vendors <Arrow />
-                </Link>
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* ---------- birth star ---------- */}
-        <section className="sec tone-cream lp" id="stars">
-          <div className="wrap lp-panel tone-dark">
-            <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
-              <p className="kick">Before the invitations</p>
-              <h2 data-split>Every celebration is timed by the stars</h2>
-              <p>
-                A naming ceremony is held on the baby&rsquo;s star. A sixtieth is
-                celebrated when the birth star returns. Find yours here, drawn as
-                the constellation it belongs to.
-              </p>
-            </div>
-            <PhoneFold label="Find my star">
-              <BirthStarFinder />
-            </PhoneFold>
-          </div>
+        {/* ---------- how: the phone that stays while you scroll ---------- */}
+        <section className="tone-cream lp" id="how">
+          <ScrollStory designs={heroCards} />
         </section>
 
         {/* ---------- pricing ---------- */}
@@ -522,8 +359,7 @@ export default async function HomePage() {
                   <p className="kick">One invitation, one payment</p>
                   <h2 data-split>Pay once. No subscription.</h2>
                   <p>
-                    One price for one invitation, and everything is in it. No tiers to
-                    compare, nothing held back for a bigger plan.
+                    One price for one invitation, and everything is in it. Pay with {PAY_WITH}.
                   </p>
                 </>
               )}
@@ -569,6 +405,7 @@ export default async function HomePage() {
                 <Link className="btn btn-gold" href="/create">
                   Create your invitation <Arrow />
                 </Link>
+                {!freeUntil && <p className="dim price-pay">{PAY_WITH}</p>}
               </div>
 
               <div className="t t--lift rv c4 quote-card">
@@ -603,8 +440,83 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* ---------- featured vendors ---------- */}
+        {vendors.length > 0 && (
+          <section className="sec tone-cream lp" id="vendors">
+            <div className="wrap">
+              <div className="head mid rv" style={{ marginBottom: "clamp(1.6rem,3vw,2.4rem)" }}>
+                <p className="kick">Featured vendors</p>
+                <h2 data-split>The people who make the day</h2>
+                <p>
+                  Planners, décor, photographers, caterers and more who know how our families
+                  celebrate. Message them directly.
+                </p>
+              </div>
+              <div className="vnd-strip rv">
+                {vendors.map((v) => (
+                  <VendorCard key={v.id} vendor={v} />
+                ))}
+              </div>
+              <p style={{ textAlign: "center", marginTop: "1.8rem" }}>
+                <Link href="/vendors" className="btn btn-line">
+                  See all vendors <Arrow />
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* ---------- ceremonies ---------- */}
+        <section className="sec tone-cream lp" id="ceremonies">
+          <div className="wrap">
+            <div className="head rv">
+              <p className="kick">Every event, not only weddings</p>
+              <h2 data-split>From weddings to temple ceremonies</h2>
+            </div>
+          </div>
+          <div className="lp-row" tabIndex={0} role="group" aria-label="Occasions">
+            {EVENT_TYPES.map((type) => (
+              <Link key={type} href={`/create?occasion=${type}`} className="lp-occ">
+                <EventIcon eventType={type} className="cer-ic" />
+                <b>{withFigures(EVENT_TYPE_LABELS[type])}</b>
+                <span>{EVENT_TYPE_BLURBS[type]}</span>
+                <i aria-hidden="true">Start <Arrow /></i>
+              </Link>
+            ))}
+          </div>
+          <div className="wrap">
+            {/* The one occasion that is really several. */}
+            <p className="lp-note">
+              A wedding is a season, not a day: {CEREMONY_LABELS.mehendi},{" "}
+              {CEREMONY_LABELS.muhurtham}, {CEREMONY_LABELS.nalangu} and{" "}
+              {CEREMONY_LABELS.reception} can each have their own invitation.{" "}
+              <Link href="#pricing" className="inline-link">Ask us for a quote</Link>.
+            </p>
+          </div>
+        </section>
+
+        {/* ---------- birth star ---------- */}
+        <section className="sec tone-cream lp" id="stars">
+          <div className="wrap lp-panel tone-dark">
+            <div className="head mid rv" style={{ marginBottom: "clamp(1.8rem,3.5vw,2.8rem)" }}>
+              <p className="kick">Before the invitations</p>
+              <h2 data-split>Every celebration is timed by the stars</h2>
+              <p>
+                A naming ceremony is held on the baby&rsquo;s star. A sixtieth is
+                celebrated when the birth star returns. Find yours here, drawn as
+                the constellation it belongs to.
+              </p>
+            </div>
+            {/* The thing a family checks before fixing a date. */}
+            <div className="lp-today"><TodayPanchangam /></div>
+            <PhoneFold label="Find my star">
+              <BirthStarFinder />
+            </PhoneFold>
+          </div>
+        </section>
+
         {/* ---------- story ---------- */}
-        <section className="sec tone-cream lp" id="story">
+        <section className="sec tone-cream lp lp-wide" id="story">
           <div className="wrap lp-story">
             <div className="lp-story-img rv">
               <Image
@@ -678,11 +590,8 @@ export default async function HomePage() {
                     </em>
                   </h2>
                   <p>
-                    Wedding, naming ceremony, housewarming, temple consecration or an
-                    open house — build it free, see it working on your own phone, and
-                    {freeUntil
-                      ? ` publish it free until ${freeUntil}.`
-                      : " pay only when you are ready to send it."}
+                    See it working on your own phone first
+                    {freeUntil ? `, and publish it free until ${freeUntil}.` : `. Pay only when you are ready to send it.`}
                   </p>
                   <Link className="btn btn-gold" href="/create">
                     Create your invitation <Arrow />

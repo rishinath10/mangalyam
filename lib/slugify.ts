@@ -1,4 +1,13 @@
 /**
+ * "Prakash s/o Muthu & Lakshmi d/o Raman" → "Prakash & Lakshmi": whose child
+ * they are belongs on the card, and only makes a link long and odd.
+ */
+export const withoutParentage = (names: string): string => {
+  const short = names.replace(/\s+(?:[sd]\/o|a\/[lp])\s(?:(?!\sand\s)[^&])*/gi, " ").trim();
+  return short || names;
+};
+
+/**
  * The slug rule, with no database behind it.
  *
  * It lives apart from lib/slug.ts because the create wizard needs to show

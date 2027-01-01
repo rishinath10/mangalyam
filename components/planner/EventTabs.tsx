@@ -7,7 +7,7 @@ export function EventTabs({
   wedding,
 }: {
   eventId: string;
-  current: "home" | "guests" | "checklist";
+  current: "home" | "guests" | "budget" | "checklist";
   /** The checklist is written for weddings, so only a wedding shows it. */
   wedding: boolean;
 }) {
@@ -15,6 +15,7 @@ export function EventTabs({
   const tabs = [
     { id: "home", label: "Overview", href: base },
     { id: "guests", label: "Guests", href: `${base}/guests` },
+    { id: "budget", label: "Budget", href: `${base}/budget` },
     ...(wedding ? [{ id: "checklist", label: "Checklist", href: `${base}/checklist` }] : []),
   ];
   return (

@@ -34,7 +34,7 @@ html{color-scheme:light;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 
 .tone-dark{
   --head:#FAF5EA;
-  --ink-1:#F2E7D3; --ink-2:#BFA98B; --ink-3:#8B7660;
+  --ink-1:#F2E7D3; --ink-2:#D3C0A4; --ink-3:#B7A184;
   --accent:#C9A227; --accent-soft:#EBD79B;
   --glass:rgba(255,255,255,.05);
   --glass-2:rgba(255,255,255,.085);
@@ -2780,7 +2780,6 @@ header:has(> .inv-frame-stage){place-content:center}
 .show-guide{margin-top:1.6rem}
 .star-guide{margin-bottom:1rem}
 .price-guide{margin:1.6rem auto 0}
-.wz-guide{margin:-.4rem 0 1rem}
 .live-guide{margin:0 0 1rem}
 .live[data-celebrate] .live-guide .mascot-in{animation:mascot-hop .9s cubic-bezier(.3,.7,.4,1) 3,mascot-bob 4.6s ease-in-out 2.7s infinite}
 @keyframes mascot-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14%) rotate(-3deg)}70%{transform:translateY(0) rotate(2deg)}}
@@ -3751,3 +3750,61 @@ body:has(.dash-shell){background:var(--cream)}
 .ck-early .muted{margin-top:.4rem;font-size:var(--t-sm)}
 .ck-more{margin:.4rem 0 .3rem}
 .ck-stage > summary b{font-variant-numeric:lining-nums}
+
+/* ---------- the budget ---------- */
+.plan-bar .owe{background:#D9A93A}
+.plan-new{font-size:var(--t-md);font-weight:500;color:var(--head)}
+.plan-go{color:var(--accent);font-weight:500}
+[data-late]{color:#9A3412;font-weight:500}
+.price-pay{margin-top:.8rem;text-align:center;font-size:var(--t-sm)}
+.bg-top{display:grid;gap:1rem}
+.bg-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:.8rem;margin:0}
+.bg-sum dt{font-size:var(--t-sm);color:var(--ink-2)}
+.bg-sum dd{margin:.15rem 0 0;font-family:var(--serif);font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.1;color:var(--head);font-variant-numeric:lining-nums;white-space:nowrap}
+.bg-sum [data-over] dt,.bg-sum [data-over] dd{color:#9A3412}
+.bg-bar{height:12px}
+.bg-line{font-size:var(--t-sm)}
+.bg-change{padding:.7rem 0;margin:-.7rem 0;background:none;border:0;font:inherit;font-size:var(--t-sm);font-weight:500;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+.bg-start .muted{margin-top:.4rem}
+.bg-skip{margin:0;padding:0;color:var(--accent)}
+.bg-tip{font-size:var(--t-sm);margin:.3rem 0 .8rem}
+.bg-pay,.bg-row{grid-template-columns:minmax(0,1fr) auto;column-gap:1rem}
+.bg-pay > span{grid-column:1/-1}
+.ck-what.bg-pay [data-late]{color:#9A3412}
+.bg-amt{white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.bg-empty{display:grid;gap:1rem;justify-items:start;margin-top:.5rem}
+.bg-list{list-style:none;margin:.6rem 0 0;padding:0}
+.bg-list > li{border-top:1px solid var(--edge)}
+.bg-list > li:first-child{border-top:0}
+.bg-row{display:grid;row-gap:.35rem;width:100%;min-height:60px;padding:.9rem 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;align-items:baseline}
+.bg-row b{font-weight:500;color:var(--ink-1);overflow-wrap:anywhere}
+.bg-row b[data-blank]{color:var(--accent);font-size:var(--t-sm)}
+.bg-row > span{grid-column:1/-1;font-size:var(--t-sm);color:var(--ink-2)}
+.bg-row > span:empty{display:none}
+.bg-row .plan-bar{height:6px}
+.bg-row:focus-visible,.bg-change:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.bg-add{margin-top:1rem}
+.bg-open{margin:.4rem 0 1rem;padding:.4rem 1rem 1.1rem;border-radius:18px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.bg-links{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:var(--t-sm)}
+.bg-links a{display:inline-flex;align-items:center;min-height:40px;color:var(--accent);font-weight:500;text-underline-offset:3px}
+.bg-pays{border-top:1px solid var(--edge);padding-top:1rem;display:grid;gap:.5rem;justify-items:start}
+.bg-pays h3{font-size:var(--t-md)}
+.bg-pays .ck-list,.bg-pays form{width:100%;justify-self:stretch}
+.bg-p{flex:1;min-width:0;display:grid;padding:.6rem 0}
+.bg-p b{font-weight:500;color:var(--ink-1)}
+.bg-p span{font-size:var(--t-sm);color:var(--ink-2)}
+.wz-help{margin-top:1.2rem;font-size:var(--t-sm);color:var(--ink-2)}
+.wz-help a{color:var(--accent-soft);text-underline-offset:3px}
+@media(max-width:640px){
+  .plan-tabs{flex-wrap:nowrap;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}
+  .plan-tabs .chip{flex:none;padding-inline:.85rem}
+  .bg-open{margin-inline:-.5rem;padding-inline:.8rem}
+}
+/* The maker has its own way to ask; a button over the form was in the way. */
+@media(max-width:1080px){.wz-shell .wa-fab{display:none}}
+/* Body text on our own pages is a step heavier, for parents' eyes. The
+   invitation shown inside them keeps the weight it is designed with. */
+.page-shell,.wz-shell{font-weight:400}
+.page-shell .phone,.wz-preview{font-weight:300}
+.wz-shell .field input,.wz-shell .field textarea{font-weight:400}
+.wz-hint,.wz-shell .field .hint,.wz-shell .field label{font-size:var(--t-sm)}

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tick } from "@/components/site/Icons";
+import { PAY_WITH } from "@/lib/company";
 
 const INCLUDED = [
   "Every design, flat or 3D",
   "Unlimited RSVPs",
-  "Gallery, timeline and countdown",
-  "WhatsApp sharing",
+  "Gallery, timeline, countdown and music",
+  "WhatsApp sharing, and edits after you publish",
 ];
 
 /**
@@ -63,6 +64,7 @@ export function PurchasePanel({ eventId, purchasable, priceLabel }: { eventId: s
         <Button type="button" variant="gold" onClick={buy} disabled={busy || !purchasable}>
           {busy ? "Opening checkout…" : purchasable ? "Pay and publish" : "Not on sale yet"}
         </Button>
+        {purchasable && <p className="dim price-pay">Pay with {PAY_WITH}</p>}
       </div>
 
       {!purchasable && (

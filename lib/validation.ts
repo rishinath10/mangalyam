@@ -1,4 +1,5 @@
 import { MAX_GUESTS_PER_ADD, MAX_PARTY } from "@/lib/planner/guests";
+import { MAX_SEN } from "@/lib/planner/budget";
 import { isStandardKey } from "@/lib/planner/checklist";
 import { z } from "zod";
 import { CEREMONY_TYPES } from "@/lib/ceremonies";
@@ -309,3 +310,27 @@ export const taskEditSchema = z
 
 /** Several standard items ticked off at once: the steps from before they joined. */
 export const tasksDoneSchema = z.object({ done: z.array(z.string().refine(isStandardKey, "Unknown item")).min(1).max(100) }).strict();
+
+/* ---------- the budget ---------- */
+
+const sen = z.number().int().max(MAX_SEN, "That amount is too large");
+const cost = sen.min(0).nullable();
+const costTitle = z.string().trim().min(1, "Please say what it is for").max(80);
+
+export const budgetTotalSchema = z.object({ totalSen: sen.min(1, "Please enter an amount").nullable() }).strict();
+
+export const budgetAddSchema = z
+  .object({ items: z.array(z.object({ title: costTitle, costSen: cost }).strict()).min(1).max(40) })
+  .strict();
+
+export const budgetEditSchema = z
+  .object({ title: costTitle, costSen: cost, vendor: taskText(80), phone: taskText(30), note: taskText(500) })
+  .partial()
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, "Nothing to change");
+
+export const paymentAddSchema = z
+  .object({ amountSen: sen.min(1, "Please enter an amount"), date: taskDue, paid: z.boolean() })
+  .strict();
+
+export const paymentEditSchema = z.object({ paid: z.boolean() }).strict();

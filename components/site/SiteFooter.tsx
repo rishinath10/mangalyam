@@ -65,7 +65,7 @@ export function SiteFooter() {
 
       <div className="foot-btm">
         <div>
-          <span>© <span className="num">2026</span> {COMPANY.brand}</span>
+          <span>© <span className="num">{new Date().getFullYear()}</span> {COMPANY.brand}</span>
           <span className="r">Made in Malaysia</span>
         </div>
         {/* Quiet, and at the very bottom: a customer is buying an invitation,

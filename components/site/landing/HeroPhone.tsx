@@ -36,22 +36,3 @@ export function HeroPhone({ main, sides }: { main: TemplateManifest; sides: Temp
     </div>
   );
 }
-
-/** Every painted cover in one slow, endless line. */
-export function DesignMarquee({ designs }: { designs: TemplateManifest[] }) {
-  const row = (copy: boolean) => (
-    <div className="lp-line-set" aria-hidden={copy || undefined}>
-      {designs.map((d) => (
-        <span key={d.templateId} className="lp-line-card">
-          <DesignCard design={d} {...cardOf(d)} />
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="lp-line" role="img" aria-label={`Some of the designs: ${designs.map((d) => d.name).join(", ")}`}>
-      {row(false)}
-      {row(true)}
-    </div>
-  );
-}

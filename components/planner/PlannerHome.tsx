@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { withFigures } from "@/lib/typography";
 import { formatShortDate } from "@/lib/format";
+import { rm, type BudgetSummary } from "@/lib/planner/budget";
 import type { checklistSummary } from "@/lib/planner/checklist";
 import { daysUntil, type guestSummary } from "@/lib/planner/guests";
 
@@ -9,11 +10,13 @@ export function PlannerHome({
   eventId,
   next,
   summary,
+  budget,
   checklist,
 }: {
   eventId: string;
   next: { label: string; date: string } | null;
   summary: ReturnType<typeof guestSummary>;
+  budget: BudgetSummary;
   /** Null for anything but a wedding. */
   checklist: ReturnType<typeof checklistSummary> | null;
 }) {
@@ -69,6 +72,39 @@ export function PlannerHome({
           )}
         </Link>
       )}
+
+      <Link href={`/dashboard/events/${eventId}/budget`} className="t t--lift plan-guests plan-check">
+        {budget.costs === 0 && budget.budget === null ? (
+          <>
+            <b className="plan-new">Plan your budget</b>
+            <span className="plan-facts">
+              <span>Write down each cost, the deposits you have paid and what is still to pay.</span>
+            </span>
+            <span className="plan-go">Start my budget →</span>
+          </>
+        ) : (
+          <>
+            <span className="plan-line">
+              <b>{withFigures(rm(budget.paid))}</b> paid, {withFigures(rm(budget.owing))} still to pay
+            </span>
+            <span className="plan-bar" aria-hidden="true">
+              <i className="yes" style={{ width: `${(100 * budget.paid) / Math.max(budget.budget ?? 0, budget.costs, 1)}%` }} />
+              <i className="owe" style={{ width: `${(100 * budget.owing) / Math.max(budget.budget ?? 0, budget.costs, 1)}%` }} />
+            </span>
+            <span className="plan-facts">
+              {budget.next[0] ? (
+                <span data-late={budget.next[0].late ? "" : undefined}>
+                  Next: {budget.next[0].title}, {withFigures(rm(budget.next[0].amountSen))}
+                  {budget.next[0].due && <>, {budget.next[0].late ? "was due" : "by"} {withFigures(formatShortDate(budget.next[0].due))}</>}
+                </span>
+              ) : (
+                <span>No payments waiting</span>
+              )}
+              {budget.left !== null && budget.left < 0 && <span data-late="">{withFigures(rm(-budget.left))} over budget</span>}
+            </span>
+          </>
+        )}
+      </Link>
 
       {checklist && (
         <Link href={`/dashboard/events/${eventId}/checklist`} className="t t--lift plan-guests plan-check">

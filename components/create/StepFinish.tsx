@@ -1,5 +1,6 @@
 "use client";
 
+import { PAY_WITH } from "@/lib/company";
 import { trackEvent } from "@/lib/analytics/events";
 import { useState } from "react";
 import Link from "next/link";
@@ -22,7 +23,8 @@ type Saved = { eventId: string; invitationId: string; slug: string };
 const INCLUDED = [
   "Your own mangalyam.my link",
   "Unlimited RSVPs, exported to a spreadsheet",
-  "Gallery, timeline and countdown",
+  "Gallery, timeline, countdown and music",
+  "Guest list, budget and wedding checklist",
   "Edits stay live after you publish",
 ];
 
@@ -266,6 +268,7 @@ export function StepFinish({
             <Button type="button" onClick={pay} disabled={payBusy || !purchasable}>
               {payBusy ? "Opening checkout…" : purchasable ? "Pay and publish" : "Not on sale yet"}
             </Button>
+            {purchasable && <p className="dim price-pay">Pay with {PAY_WITH}</p>}
             {!purchasable && (
               <p className="dim wz-hint">
                 Checkout is not switched on yet. Your invitation is saved and safe —

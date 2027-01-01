@@ -2,7 +2,7 @@ import type { CeremonyType, EventType, OpeningStyle } from "@prisma/client";
 import { occasionLabel } from "@/lib/ceremonies";
 import { splitHostNames } from "@/lib/format";
 import type { InvitationSource } from "@/lib/invitation/compose";
-import { slugify } from "@/lib/slugify";
+import { slugify, withoutParentage } from "@/lib/slugify";
 import type { TemplateManifest } from "@/lib/templates/types";
 import { defaultTemplateFor, templatesForEvent } from "@/lib/templates/registry";
 
@@ -198,7 +198,7 @@ export function draftLabel(draft: InvitationDraft): string {
 
 /** The link the invitation would get, shown under the preview. */
 export function draftSlug(draft: InvitationDraft): string {
-  return slugify(`${draftHostNames(draft)} ${draftLabel(draft)}`) || "your-invitation";
+  return slugify(`${withoutParentage(draftHostNames(draft))} ${draftLabel(draft)}`) || "your-invitation";
 }
 
 /**

@@ -1,30 +1,23 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { forbidden, notFound } from "@/lib/api";
-import { isAdmin } from "@/lib/auth/admin";
+import { notFound } from "@/lib/api";
 import { requireEvent } from "@/lib/auth/ownership";
+import type { BudgetRow } from "./budget";
 import { buildChecklist, type Task } from "./checklist";
 import { todayInMalaysia } from "./guests";
 import type { GuestRow, ReplyRow, Side } from "./guests";
-
-export const PLANNER_LOCKED = "Your planning tools open once your invitation is published.";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
 
 /**
- * The planning tools come with a published invitation: the entitlement row is
- * written by a payment, or by publishing during the free launch.
+ * Owns the event, or a clean refusal. The planner comes with an account, not
+ * with a payment: families plan for a year before there is anything to
+ * publish, and publishing is what is sold.
  */
-export async function plannerUnlocked(event: { entitlement: unknown }): Promise<boolean> {
-  return Boolean(event.entitlement) || (await isAdmin());
-}
-
-/** Owns the event and may use the planning tools, or a clean refusal. */
 export async function requirePlanner(eventId: string) {
   if (!isUuid(eventId)) throw notFound("Event");
   const { event } = await requireEvent(eventId);
-  if (!(await plannerUnlocked(event))) throw forbidden(PLANNER_LOCKED);
   return event;
 }
 
@@ -75,6 +68,31 @@ export async function loadChecklist(eventId: string): Promise<{ tasks: Task[]; w
       todayInMalaysia(),
       already,
     ),
+  };
+}
+
+const ymd = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+
+/** The budget of one event the caller has already been shown to own. */
+export async function loadBudget(eventId: string): Promise<{ total: number | null; items: BudgetRow[] }> {
+  const { budgetSen, budgetItems } = await db.event.findUniqueOrThrow({
+    where: { id: eventId },
+    select: {
+      budgetSen: true,
+      budgetItems: { orderBy: { createdAt: "asc" }, include: { payments: { orderBy: { createdAt: "asc" } } } },
+    },
+  });
+  return {
+    total: budgetSen,
+    items: budgetItems.map((i) => ({
+      id: i.id,
+      title: i.title,
+      costSen: i.costSen,
+      vendor: i.vendor,
+      phone: i.phone,
+      note: i.note,
+      payments: i.payments.map((p) => ({ id: p.id, amountSen: p.amountSen, due: ymd(p.due), paidOn: ymd(p.paidOn) })),
+    })),
   };
 }
 

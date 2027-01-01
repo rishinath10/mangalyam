@@ -151,8 +151,8 @@ export function Analytics() {
   return (
     <div className="consent" role="region" aria-label="Cookie choice">
       <p>
-        May we use Google Analytics cookies to see how people find Mangalyam? Invitations and your account are never
-        tracked. <Link href="/privacy#cookies">Privacy</Link>
+        May we use cookies to see how people find us? Your invitation is never tracked.{" "}
+        <Link href="/privacy#cookies">Privacy</Link>
       </p>
       <div className="consent-actions">
         <button type="button" className="consent-no" onClick={() => choose("denied")}>Decline</button>

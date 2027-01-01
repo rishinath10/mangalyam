@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { slugify } from "@/lib/slugify";
+import { slugify, withoutParentage } from "@/lib/slugify";
 
 // Re-exported so server callers keep importing one module for slugs; the rule
 // itself lives in lib/slugify.ts, which the browser can safely reach.
@@ -11,7 +11,7 @@ export { slugify };
  * different weddings is possible and has to be resolved with a suffix.
  */
 export async function uniqueInvitationSlug(parts: string[]): Promise<string> {
-  const base = slugify(parts.filter(Boolean).join(" ")) || "invitation";
+  const base = slugify(parts.filter(Boolean).map(withoutParentage).join(" ")) || "invitation";
 
   for (let attempt = 0; attempt < 25; attempt++) {
     const candidate = attempt === 0 ? base : `${base}-${attempt + 1}`;
