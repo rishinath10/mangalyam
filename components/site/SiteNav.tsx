@@ -38,24 +38,24 @@ function Mark() {
 }
 
 /**
- * The site's header: a floating gold capsule.
- *
- * It floats a little below the top edge so the hero reads as the page, with
- * the capsule resting on it like a clasp. Once the page has moved beneath
- * it, it tightens and takes a firmer glass so the links stay legible over any
- * section. When the owner's announcement banner is showing, the capsule
+ * The site's header: one plain bar across the top, wine on dark pages and
+ * ivory on light ones. Over the home page's photograph it has no ground until
+ * the page moves. When the owner's announcement banner is showing, the bar
  * starts below it and slides up as the banner scrolls away.
  */
 export function SiteNav({
   signedIn,
   theme = "dark",
   place,
+  over = false,
 }: {
   signedIn: boolean;
-  /** Match the page underneath: the dark capsule on dark pages, cream on light ones. */
+  /** Match the page underneath: the wine bar on dark pages, ivory on light ones. */
   theme?: "dark" | "light";
   /** On the dashboard the gold button offers a new invitation instead. */
   place?: "dashboard";
+  /** The page opens with a full-screen scene, and the bar lies on it. */
+  over?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -79,13 +79,15 @@ export function SiteNav({
   useEffect(() => {
     const banner = document.querySelector<HTMLElement>(".site-banner");
     const onScroll = () => {
-      setScrolled(scrollY > 12);
+      // Over an opening scene, the bar stays clear until the scene has passed.
+      const scene = over ? document.getElementById("top") : null;
+      setScrolled(scrollY > (scene ? scene.offsetHeight - innerHeight : 12));
       const bh = banner?.offsetHeight ?? 0;
       const nav = navRef.current;
       if (!nav) return;
       // On phones the header belongs to the page and scrolls away with it.
       const still = getComputedStyle(nav).position === "absolute";
-      nav.style.setProperty("--nav-top", `${still ? bh + 14 : Math.max(10, bh + 14 - scrollY)}px`);
+      nav.style.setProperty("--nav-top", `${still ? bh : Math.max(0, bh - scrollY)}px`);
     };
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
@@ -94,7 +96,7 @@ export function SiteNav({
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [over]);
 
   // Highlight the section in view.
   useEffect(() => {
@@ -153,7 +155,7 @@ export function SiteNav({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header ref={navRef} className={`nav${light ? " nav--light" : ""}${bar ? " nav--bar" : ""}`} data-scrolled={scrolled ? "" : undefined}>
+      <header ref={navRef} className={`nav${light ? " nav--light" : ""}${bar ? " nav--bar" : ""}${over ? " nav--over" : ""}`} data-scrolled={scrolled ? "" : undefined}>
         <div className="nav-in">
           <Link href="/#top" className="nav-brand" aria-label={`${COMPANY.brand} — home`}>
             <Mark />
