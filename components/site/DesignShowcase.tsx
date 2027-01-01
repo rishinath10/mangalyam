@@ -1,5 +1,6 @@
 "use client";
 
+import { Mascot } from "@/components/mascot/Mascot";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -220,7 +221,7 @@ export function DesignShowcase({
       </div>
 
       <p className="show-hint">
-        <b>Tap a design</b> to open it on the phone below.
+        Swipe to see them all, and <b>tap a design</b> to try it on the phone below.
       </p>
 
       <div className="show-stage">
@@ -233,6 +234,7 @@ export function DesignShowcase({
           )}
         </div>
         <div className="show-about">
+          <p className="kick">A real invitation, not a picture of one</p>
           <h3>{design.name}</h3>
           <p className="muted">{design.tagline}. Tap the seal and {kind === "popup" ? "watch it stand up, then drag to look around" : "scroll, exactly as your guests will"}.</p>
           <ul className="show-swatches" aria-label={`${design.name} accent colours`}>
@@ -243,6 +245,12 @@ export function DesignShowcase({
               </li>
             ))}
           </ul>
+          <Mascot
+            pose="point"
+            flip
+            height={170}
+            className="show-guide"
+          />
           <Link className="btn btn-gold" href={`/create?design=${design.templateId}`}>
             Start with {design.name}
           </Link>

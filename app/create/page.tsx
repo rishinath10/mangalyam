@@ -4,7 +4,6 @@ import { SiteBanner } from "@/components/site/SiteBanner";
 import { auth } from "@/lib/auth";
 import { isPurchasable, priceLabel } from "@/lib/pricing";
 import { freeUntilLabel } from "@/lib/launch";
-import { Particles } from "@/components/site/Particles";
 import { CreateWizard } from "@/components/create/CreateWizard";
 import { allManifestsOrCoded } from "@/lib/templates/design-store";
 import { DesignsProvider } from "@/components/templates/DesignsProvider";
@@ -33,12 +32,11 @@ export default async function CreatePage() {
   const designs = await allManifestsOrCoded();
 
   return (
-    <div className="tone-dark wz-shell">
+    <div className="tone-cream wz-shell">
       <SiteBanner />
       <WhatsAppButton raised message="Hi Mangalyam, I'm creating an invitation and need some help." />
-      <Particles />
 
-      <SiteNav signedIn={Boolean(session?.user)} />
+      <SiteNav signedIn={Boolean(session?.user)} theme="light" />
       <div className="nav-space" aria-hidden="true" />
 
       <div className="wz-body-wrap">
