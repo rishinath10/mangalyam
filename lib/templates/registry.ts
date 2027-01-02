@@ -407,7 +407,9 @@ const PAINTED_FAMILIES: TemplateManifest[] = [
       sectionMark: "/templates/neelam/crest.webp",
       divider: "/templates/neelam/divider.webp",
       particles: { kind: "sparks", colors: ["#F3DFAA", "#FFF3CC", "#9CC8EE"] },
-      curtainMark: "/templates/custom-neelam-hk/crest.webp",
+      // The same drawing with no empty edge, so it sits in the seal exactly as
+      // the wedding one does; the crest keeps its space for the cover.
+      curtainMark: "/templates/custom-neelam-hk/mark.webp",
     },
     built: false,
   },
