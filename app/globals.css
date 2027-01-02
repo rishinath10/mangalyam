@@ -1260,8 +1260,9 @@ section[id],header[id]{scroll-margin-top:112px}
   display:flex;gap:.1rem;padding:.38rem .45rem;border-radius:999px;
   background:
     linear-gradient(180deg,color-mix(in srgb,#fff 20%,transparent),transparent 55%),
-    color-mix(in srgb,var(--ds-surface) 92%,transparent);
-  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+    color-mix(in srgb,var(--ds-surface) 97%,transparent);
+  /* No blur behind it. Under a ground this solid it could hardly be seen, and
+     with petals falling past it was redone on every frame. */
   border:1px solid color-mix(in srgb,#fff 50%,var(--ds-rule));
   box-shadow:
     inset 0 1px 0 var(--glass-lit),
@@ -1273,7 +1274,7 @@ section[id],header[id]{scroll-margin-top:112px}
   --glass-lit:rgba(255,255,255,.14);
   background:
     linear-gradient(180deg,rgba(255,255,255,.07),transparent 55%),
-    color-mix(in srgb,var(--ds-surface) 92%,transparent);
+    color-mix(in srgb,var(--ds-surface) 97%,transparent);
   border-color:color-mix(in srgb,#fff 14%,var(--ds-rule));
 }
 .inv-bar-btn{
@@ -2468,7 +2469,11 @@ header:has(> .inv-frame-stage){place-content:center}
   100%{opacity:0;transform:translate3d(var(--drift),min(112cqw * 1.78,105svh),0) rotate(var(--spin))}
 }
 /* Pale petals on a pale page keep a hairline of the design's own colour. */
-.art-particles[data-edge] span{filter:drop-shadow(0 0 .6px var(--petal-edge)) drop-shadow(0 1px 1px var(--petal-edge))}
+/* A box shadow follows the petal's own curves. Two drop-shadow filters did the
+   same and were worked out again for every petal on every frame: with two
+   showers in the air that was the most costly thing on the page, and phones
+   stuttered under it. */
+.art-particles[data-edge] span{box-shadow:0 0 .6px .4px var(--petal-edge),0 1px 2px var(--petal-edge)}
 /* The page layer: pinned to the guest's screen however far they scroll, taking
    no room in the flow, and slower and sparser than the cover's shower. */
 .art-page-petals{

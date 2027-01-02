@@ -158,11 +158,12 @@ export function InvitationShell({
           stop();
           return;
         }
-        // Whole pixels only: a fractional scrollTop is rounded by the browser
-        // and the leftover would be lost on every frame.
-        const y = Math.round(position);
-        if (scroller) scroller.scrollTop = y;
-        else window.scrollTo(0, y);
+        // The true position, fractions and all: a phone's screen has two or
+        // three dots to a pixel, and whole pixels made the page tick downwards
+        // instead of glide. What is left over is kept in `position`, never read
+        // back. "instant" because the site asks for smooth scrolling, and that
+        // would begin a new little animation on every frame.
+        (scroller ?? window).scrollTo({ top: position, behavior: "instant" });
       }
       previous = now;
       frame = requestAnimationFrame(step);
